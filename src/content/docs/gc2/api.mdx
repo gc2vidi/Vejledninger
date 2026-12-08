@@ -1,0 +1,283 @@
+---
+title: GC2's API'er
+description: Overblik over GC2's API'er med eksempler til scripts, adgang med API-nøgle og OAuth og links til den fulde reference
+---
+
+import swaggerSvg from './resources/gc2-swagger-ui.svg?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+GC2 har flere API'er, som scripts og andre systemer kan bruge til at hente og rette data. Denne side giver et overblik og viser de mest brugte kald med eksempler. Alle eksempler bruger adressen `https://gc2.example.dk`, databasen `kommune` og skemaet `natur`. Erstat dem med jeres egne.
+
+## Hvilket API skal jeg bruge?
+
+| Opgave | API |
+|---|---|
+| Hente data til et script, en rapport eller et andet system | [SQL API](#sql-api) |
+| Rette, tilføje eller slette data fra et script | [SQL API](#sql-api) med API-nøgle |
+| Vise eller hente lag i QGIS, ArcGIS eller et webkort | WMS og WFS, se [Tjenester og API](/gc2/skemaindstillinger/database/tjenester-og-api), eller [OGC API Features](#ogc-api-features) |
+| Rette data fra QGIS | WFS-T, se [QGIS og eksterne datakilder](/gc2/qgis-og-eksterne-datakilder) |
+| Oprette og ændre skemaer, tabeller, brugere og privilegier | [REST API (v4)](#rest-api-v4) med OAuth |
+
+## Den fulde reference
+
+Alle kald i GC2's API'er er beskrevet i **Swagger UI**, som følger med GC2. Den findes på installationens adresse efterfulgt af `/swagger-ui/`, f.eks. `https://gc2.example.dk/swagger-ui/`. Her kan du se alle parametre og afprøve kaldene direkte i browseren.
+
+Swagger UI viser kun REST API'et (v4). SQL API'et hører til det ældre API (v2), som ikke er beskrevet i Swagger UI. Dets parametre står i stedet under [SQL API](#sql-api) på denne side.
+
+For at afprøve et kald, der kræver login, klikker du på **Authorize** og indsætter et token fra [OAuth](#log-ind-med-oauth).
+
+<figure class="centered-figure">
+  <img src={swaggerSvg} alt="Swagger UI med overskriften GC2 API, knappen Authorize, som er markeret, og under den listen over kald i REST API'et" style={{ width: '640px', maxWidth: '100%' }} />
+  <figcaption>Swagger UI med kaldene i REST API'et. Med Authorize logger du ind, så kaldene kan afprøves.</figcaption>
+</figure>
+
+:::note[Hvis Swagger UI er tom]
+Viser Swagger UI "Failed to load API definition" eller "No operations defined in spec", kan serveren ikke lave beskrivelsen af API'et. Det er en fejl på serveren, så kontakt den, der driver den. API'et virker stadig, selv om beskrivelsen mangler.
+:::
+
+## Adgang
+
+Hvad et kald må, afhænger af lagets [Authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication) og af brugerens privilegier:
+
+| Kald | Kræver |
+|---|---|
+| Læse et lag med **Authentication** `Write` | Ingen nøgle |
+| Læse et lag med `Read/write` | API-nøgle eller token |
+| Rette i et lag med `Write` eller `Read/write` | API-nøgle eller token |
+
+Et lag med `None` har ingen adgangskontrol, så alle kan læse og rette i det uden nøgle. SQL API'et bruger en **API-nøgle**, og REST API'et bruger et **token** fra [OAuth](#log-ind-med-oauth).
+
+### API-nøglen
+
+Databasebrugeren og hver sub-bruger har deres egen API-nøgle. Nøglen ses i dialogen med tjenester i administrationsmodulet, se [Tjenester og API](/gc2/skemaindstillinger/database/tjenester-og-api). Knappen **New API key** laver en ny nøgle, og den gamle holder op med at virke med det samme.
+
+En sub-bruger kalder API'et med `sub-bruger@database` i adressen og sin egen nøgle. Kaldet får så sub-brugerens privilegier. En sub-bruger, der kun må læse et lag, kan derfor ikke rette i det, heller ikke med en gyldig nøgle.
+
+:::caution[Nøglen er et password]
+Alle, der har nøglen, kan rette data med brugerens rettigheder. Læg den i en miljøvariabel eller en hemmelighed i det system, der kører scriptet. Skriv den aldrig i en Vidi-konfiguration, i en hjemmeside eller i kode, der deles.
+:::
+
+## SQL API
+
+SQL API'et kører én SQL-sætning ad gangen mod databasen og sender resultatet tilbage. Adressen er:
+
+```text
+https://gc2.example.dk/api/v2/sql/<bruger>
+```
+
+`<bruger>` er databasens navn, eller `sub-bruger@database` for en sub-bruger.
+
+### Hent data
+
+Eksemplet herunder henter to udsigtspunkter som GeoJSON i WGS84:
+
+```bash
+curl -G "https://gc2.example.dk/api/v2/sql/kommune" \
+  --data-urlencode "q=select gid, navn, the_geom from natur.udsigtspunkter limit 2" \
+  --data-urlencode "srs=4326"
+```
+
+Svaret er en GeoJSON FeatureCollection. Ud over `type` og `features` indeholder den `success` og oplysninger om felterne. Herunder er svaret forkortet til ét objekt:
+
+```json
+{
+  "success": true,
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [9.613687914, 56.132182125] },
+      "properties": { "gid": 1, "navn": "Udsigtspunkt 1" }
+    }
+  ]
+}
+```
+
+:::caution[Uden srs kommer koordinaterne i EPSG:3857]
+SQL API'et sender geometrien i Web Mercator (EPSG:3857), hvis `srs` ikke er sat. Sæt `srs=4326` for længde- og breddegrad, eller `srs=25832` for UTM 32.
+:::
+
+### Parametre
+
+| Parameter | Betydning |
+|---|---|
+| `q` | SQL-sætningen. Én sætning pr. kald. |
+| `srs` | EPSG-koden, geometrien sendes i. Standard er `3857`. |
+| `format` | `geojson` (standard), `json`, `ndjson`, `csv`, `excel` eller `ogr/<format>`, se [Formater](#formater). |
+| `geoformat` | Geometrien i CSV og Excel: `wkt` eller `geojson`. Uden den kommer geometrien ikke med. |
+| `key` | API-nøglen, når kaldet kræver den. |
+| `params` | Værdier til pladsholdere i `q`, se [Værdier i SQL'en](#værdier-i-sqlen). |
+| `lifetime` | Gemmer svaret i det angivne antal sekunder, så samme forespørgsel svarer hurtigere næste gang. |
+
+### Formater
+
+- **CSV** bruger semikolon og starter med et BOM-tegn, så Excel læser æ, ø og å rigtigt. Geometrien kommer kun med, når `geoformat` er sat.
+- **Excel** sender en `.xlsx`-fil.
+- **`ogr/<format>`** laver en fil med GDAL i et af GDAL's formater og sender den som en zip-fil. Eksemplet herunder henter udsigtspunkterne som GeoPackage i UTM 32:
+
+```bash
+curl -G "https://gc2.example.dk/api/v2/sql/kommune" \
+  --data-urlencode "q=select gid, navn, the_geom from natur.udsigtspunkter" \
+  --data-urlencode "format=ogr/GPKG" \
+  --data-urlencode "srs=25832" \
+  -o udsigtspunkter.zip
+```
+
+:::note[Grænser for antal rækker]
+SQL API'et sender højst 100.000 rækker som GeoJSON, JSON og CSV og højst 10.000 rækker som Excel. Grænserne sættes med `limits` i GC2's `App.php`, se [Serverkonfiguration](/gc2/serverkonfiguration).
+:::
+
+### Værdier i SQL'en
+
+Sæt aldrig værdier direkte ind i SQL-teksten, f.eks. fra en formular eller en fil. Brug i stedet pladsholdere med kolon, og send værdierne i `params`. Så sørger GC2 for, at værdien ikke kan ændre SQL'en.
+
+Med pladsholdere er det nemmest at sende kaldet som POST med JSON. Eksemplet herunder henter udsigtspunktet med `gid` 3:
+
+```bash
+curl -X POST "https://gc2.example.dk/api/v2/sql/kommune" \
+  -H "Content-Type: application/json" \
+  -d '{"q": "select gid, navn from natur.udsigtspunkter where gid = :gid", "params": {"gid": 3}, "srs": 4326}'
+```
+
+Alle parametrene fra tabellen ovenfor kan sendes i JSON på samme måde.
+
+### Ret data
+
+`insert`, `update` og `delete` kræver API-nøglen, medmindre laget har **Authentication** `None`. Svaret fortæller, hvor mange rækker der blev ændret. Eksemplet herunder retter navnet på et udsigtspunkt:
+
+```bash
+curl -X POST "https://gc2.example.dk/api/v2/sql/kommune" \
+  -H "Content-Type: application/json" \
+  -d '{"q": "update natur.udsigtspunkter set navn = :navn where gid = :gid", "params": {"navn": "Udsigt over søen", "gid": 3}, "key": "'"$GC2_API_KEY"'"}'
+```
+
+Svaret ser sådan ud, forkortet:
+
+```json
+{ "success": true, "affected_rows": 1 }
+```
+
+`params` kan også være en liste. Så køres sætningen én gang for hvert sæt værdier, og alle ændringerne gemmes samlet:
+
+```json
+"params": [{"navn": "Nord", "gid": 3}, {"navn": "Syd", "gid": 4}]
+```
+
+Skal flere forskellige sætninger køres samlet, så send dem som almindelig tekst med én sætning pr. linje og nøglen i headeren `GC2-API-KEY`. Fejler én af sætningerne, rulles de alle tilbage:
+
+```bash
+curl -X POST "https://gc2.example.dk/api/v2/sql/kommune" \
+  -H "Content-Type: text/plain" \
+  -H "GC2-API-KEY: $GC2_API_KEY" \
+  --data-binary @aendringer.sql
+```
+
+### Eksempel i Python
+
+Eksemplet herunder henter udsigtspunkter, hvis navn starter med "Udsigtspunkt 1", og skriver dem ud. Det bruger biblioteket `requests` og læser API-nøglen fra miljøvariablen `GC2_API_KEY`:
+
+```python
+import os
+
+import requests
+
+GC2 = "https://gc2.example.dk"
+BRUGER = "kommune"  # databasens navn, eller sub-bruger@database
+
+svar = requests.post(
+    f"{GC2}/api/v2/sql/{BRUGER}",
+    json={
+        "q": "select gid, navn, the_geom from natur.udsigtspunkter where navn like :tekst",
+        "params": {"tekst": "Udsigtspunkt 1%"},
+        "srs": 4326,
+        "key": os.environ["GC2_API_KEY"],
+    },
+    timeout=60,
+)
+data = svar.json()
+if not svar.ok:
+    raise SystemExit(f"Fejl {svar.status_code}: {data.get('message')}")
+
+for objekt in data["features"]:
+    egenskaber = objekt["properties"]
+    print(egenskaber["gid"], egenskaber["navn"], objekt["geometry"]["coordinates"])
+```
+
+### Fejl
+
+Ved en fejl sender API'et en HTTP-statuskode og JSON med `"success": false` og en forklaring i `message`:
+
+| Status | Betydning |
+|---|---|
+| 403 `Forbidden` | Laget kræver en nøgle, og nøglen mangler eller er forkert. |
+| 403 `INSUFFICIENT_PRIVILEGES` | Nøglen er gyldig, men brugeren må ikke rette i laget. |
+| 403 `MISSING_PARAMETER` | `q` mangler. |
+| 500 | Fejl i SQL'en. `message` indeholder PostgreSQL's fejlbesked, f.eks. at en kolonne ikke findes. |
+
+En forkert nøgle afvises kun, når kaldet kræver en nøgle. Læser et script fra et åbent lag, virker det derfor også med en forkert nøgle. Test nøglen mod et lag med `Read/write`, eller med en sætning, der retter data.
+
+## REST API (v4)
+
+REST API'et kan det meste af det, Kontrolcentret og administrationsmodulet kan, f.eks. oprette skemaer og tabeller, ændre kolonner, styre privilegier og oprette brugere. Det har også sit eget SQL-kald. Kaldene i dette afsnit kræver et token.
+
+### Log ind med OAuth
+
+Et script får et token ved at sende brugernavn og adgangskode til `/api/v4/oauth`. Eksemplet herunder logger ind som databasebrugeren og læser adgangskoden fra en miljøvariabel:
+
+```bash
+curl -X POST "https://gc2.example.dk/api/v4/oauth" \
+  -H "Content-Type: application/json" \
+  -d '{"grant_type": "password", "username": "kommune", "password": "'"$GC2_PASSWORD"'", "database": "kommune", "client_id": "gc2-cli"}'
+```
+
+`client_id` er en OAuth-klient i databasen. `gc2-cli` er den klient, Kontrolcentret selv bruger, se [Login og OAuth-klienter](/gc2/admin-drift-og-fejlsoegning#login-og-oauth-klienter). Svaret indeholder `access_token`, som gælder i en time, og `refresh_token`, som kan bruges til at få et nyt token uden at sende adgangskoden igen.
+
+Tokenet sendes med i headeren `Authorization` i alle kald. Eksemplet herunder kører en SQL-sætning med REST API'et:
+
+```bash
+curl -X POST "https://gc2.example.dk/api/v4/sql" \
+  -H "Authorization: Bearer $GC2_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"q": "select gid, navn from natur.udsigtspunkter where gid = :gid", "params": {"gid": 3}}'
+```
+
+Svaret er almindelig JSON med felternes typer i `schema` og rækkerne i `data`:
+
+```json
+{
+  "schema": { "gid": { "type": "int4", "array": false }, "navn": { "type": "varchar", "array": false } },
+  "data": [{ "gid": 3, "navn": "Udsigtspunkt 3" }]
+}
+```
+
+### De vigtigste kald
+
+| Kald | Bruges til |
+|---|---|
+| `/api/v4/schemas` | Skemaer og deres tabeller |
+| `/api/v4/schemas/{skema}/tables/{tabel}` | En tabel med kolonner, indeks og begrænsninger |
+| `/api/v4/schemas/{skema}/tables/{tabel}/privileges` | Hvem der må læse og rette i tabellen |
+| `/api/v4/schemas/{skema}/tables/{tabel}/features/{id}` | Et enkelt objekt. Mange objekter hentes med SQL API'et eller WFS. |
+| `/api/v4/users` | Sub-brugere |
+| `/api/v4/clients` | OAuth-klienter |
+| `/api/v4/sql` | SQL med token |
+
+Alle kald og deres parametre står i [Swagger UI](#den-fulde-reference).
+
+## OGC API Features
+
+OGC API Features er en åben standard for at hente objekter som GeoJSON over HTTP. Mange programmer og biblioteker kan bruge den direkte, f.eks. QGIS. Adressen er:
+
+```text
+https://gc2.example.dk/api/v4/ogc/database/<database>/collections
+```
+
+Hvert lag er en *collection* med navnet `skema.tabel`. Eksemplet herunder henter de første ti udsigtspunkter:
+
+```bash
+curl "https://gc2.example.dk/api/v4/ogc/database/kommune/collections/natur.udsigtspunkter/items?limit=10" \
+  -H "Accept: application/geo+json"
+```
+
+Koordinaterne er i WGS84. Svaret indeholder `numberMatched` med det samlede antal objekter og et link til næste side. Lag med **Authentication** `Read/write` kræver et token fra [OAuth](#log-ind-med-oauth).

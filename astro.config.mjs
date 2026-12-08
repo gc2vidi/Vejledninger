@@ -228,6 +228,7 @@ export default defineConfig({
                 { label: "Teknisk arkitektur og lagvisning", link: "/gc2/teknisk-arkitektur-og-lagvisning" },
                 { label: "QGIS og eksterne datakilder", link: "/gc2/qgis-og-eksterne-datakilder" },
                 { label: "Serverkonfiguration", link: "/gc2/serverkonfiguration" },
+                { label: "GC2's API'er", link: "/gc2/api" },
                 { label: "Admin-drift og fejlsøgning", link: "/gc2/admin-drift-og-fejlsoegning" },
               ],
             },
