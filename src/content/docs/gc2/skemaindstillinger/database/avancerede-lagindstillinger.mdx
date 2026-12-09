@@ -4,6 +4,7 @@ description: Hvad felterne i dialogen Avanceret gør, og hvilke af dem GC2 selv 
 ---
 
 import avanceretSvg from '../../resources/gc2-database-avanceret.svg?url';
+import hoejdekurverImg from '../../resources/vidi-wms-kilde-hoejdekurver.png';
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
@@ -27,7 +28,7 @@ GC2 skriver "Indstillinger opdateret", når felterne er gemt. Dialogen bliver st
 | Felt | Hvad det gør |
 |---|---|
 | **Meta data URL** | En adresse med mere om laget, f.eks. en side med metadata. I Vidis [Konfliktsøgning](/vidi/vidi-menuen/konfliksoegning) bliver lagets navn i resultatet et link til adressen. |
-| **WMS kilde** | En WMS-adresse, som GC2 henter lagets kortbilleder fra i stedet for at tegne lagets egne data. GC2 udfylder feltet, når du importerer et QGIS-projekt. |
+| **WMS kilde** | En WMS-adresse, som GC2 henter lagets kortbilleder fra i stedet for at tegne lagets egne data. GC2 udfylder feltet, når du importerer et QGIS-projekt. Se [Vis et lag fra en anden WMS](#vis-et-lag-fra-en-anden-wms) herunder. |
 | **WMS EPSGs** | Koordinatsystemer, som lagets WMS og WFS tilbyder ud over lagets eget, f.eks. `EPSG:4326 EPSG:3857`. Adskil dem med mellemrum. GC2 udfylder feltet, når du importerer et QGIS-projekt. |
 | **Not queryable** | `true` slår klik-info fra, når laget er tændt som tile-lag i Vidi. Er laget tændt som vektorlag, viser Vidi stadig en popup. |
 | **Is baselayer** | Lad den stå på `false`. Med `true` forsvinder laget fra Vidis lagtræ og står i stedet under **Baggrund**, hvor det ikke kan vises. Baggrundskort i Vidi sættes op med [`baseLayers`](/gc2/konfigurationer/alle-indstillinger#baselayers). |
@@ -41,6 +42,29 @@ GC2 skriver "Indstillinger opdateret", når felterne er gemt. Dialogen bliver st
 
 Ret ikke **WMS kilde**, **WMS EPSGs** eller **File source** på et lag, som GC2 har udfyldt ved en import. Laget viser så ikke længere det importerede projekt eller billede.
 
+## Vis et lag fra en anden WMS
+
+Med **WMS kilde** kan et lag i GC2 vise kortbilleder fra en anden WMS, f.eks. fra Datafordeleren. Laget kan så bruges i Vidi som alle andre lag.
+
+1. Opret et tomt punktlag, f.eks. `hoejdekurver`, under <MenuPath items="Nyt lag" /> og <MenuPath items="Tomt lag" />. Laget skal ikke have data, men GC2 skal have en tabel at knytte laget til. Se [Tomt lag](/gc2/skemaindstillinger/database/opret-og-importer-lag#tomt-lag).
+2. Vælg laget, og klik på <MenuPath items="Avanceret" />.
+3. Skriv WMS'ens adresse i **WMS kilde** med navnet på det ønskede lag i `LAYERS`. Eksemplet herunder viser Datafordelerens højdekurver med 0,5 m ækvidistance:
+
+   ```
+   https://wms.datafordeler.dk/DHMNedboer/dhm/1.0.0/WMS?apikey=<din-nøgle>&LAYERS=dhm_kurve_0_5_m
+   ```
+
+4. Klik på <MenuPath items="Opdater" />, og genindlæs GC2 med <Key items="F5" />. Så skriver GC2 lagets kortdefinition med den nye kilde.
+
+GC2 tilføjer selv resten af forespørgslen, f.eks. `REQUEST=GetMap`, udsnittet og koordinatsystemet. `apikey` skal kun med, hvis tjenesten kræver en nøgle, og det gør Datafordeleren.
+
+<figure class="centered-figure">
+  <img src={hoejdekurverImg.src} alt="Vidi ved Fælledparken i Silkeborg med brune højdekurver fra Datafordeleren lagt gennemsigtigt over OpenStreetMap" style={{ width: '100%' }} />
+  <figcaption>Laget hoejdekurver i Vidi. Kurverne kommer fra Datafordeleren via GC2.</figcaption>
+</figure>
+
+Tjenesten bestemmer selv, hvornår laget tegnes. Datafordelerens 0,5 m-kurver vises kun, når du er zoomet langt ind. Længere ude er laget tomt, uden en fejlbesked.
+
 ## SQL where clause
 
 Feltet tager en betingelse som efter `WHERE` i SQL, men uden ordet `WHERE`. Eksemplet herunder viser kun bålpladser af typen Bålplads i laget `balpladser_2026`:
@@ -49,7 +73,7 @@ Feltet tager en betingelse som efter `WHERE` i SQL, men uden ordet `WHERE`. Ekse
 type = 'Bålplads'
 ```
 
-Filteret virker kun på lagets kortbilleder fra WMS, dvs. kortet i GC2 og tile-lag i Vidi. I eksemplet viser kortet 3 af de 6 bålpladser. WFS, SQL API'et og Vidis vektorlag giver stadig alle 6, så filteret skjuler ikke data. Brug [privilegier og Authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication), hvis data ikke må ses.
+Filteret virker kun på lagets kortbilleder fra WMS, dvs. kortet i GC2 og tile-lag i Vidi. I eksemplet viser kortet kun bålpladser af typen Bålplads og ikke f.eks. bålhytter. WFS, SQL API'et og Vidis vektorlag giver stadig alle typer, så filteret skjuler ikke data. Brug [privilegier og Authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication), hvis data ikke må ses.
 
 Filteret virker først, når GC2 har skrevet lagets kortdefinition igen:
 
