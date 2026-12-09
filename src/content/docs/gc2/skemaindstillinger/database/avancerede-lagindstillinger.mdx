@@ -1,50 +1,68 @@
 ---
 title: Avancerede lagindstillinger
-description: Brug tekniske kilder, SQL-afgrænsning, feature-id og viewdefinition med forsigtighed
+description: Hvad felterne i dialogen Avanceret gør, og hvilke af dem GC2 selv udfylder
 ---
+
+import avanceretSvg from '../../resources/gc2-database-avanceret.svg?url';
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
-:::note[Krævet adgang]
-Dialogen kræver administrative lagrettigheder. Flere felter påvirker tjenester og alle klienter. Hav en kendt fungerende værdi og en tilbagerulningsplan.
-:::
+Dialogen **Avanceret** samler tekniske indstillinger for ét lag. GC2 udfylder selv flere af felterne, når du importerer et QGIS-projekt eller et billede. På de fleste lag er resten tomme. Ret kun et felt, når du ved, hvad det gør.
 
-Brug først `Avanceret`, når lagets almindelige Database- og Meta-indstillinger ikke løser opgaven.
+## Åbn dialogen
 
-<MediaPlaceholder
-  title="Dialogen Avanceret"
-  file="gc2-database-advanced-dialog.png"
-  format="PNG"
->
-  Vis hele dialogen for et syntetisk testlag. Felter med URL, SQL, QML eller viewdefinition må ikke vise produktionsadresser eller følsomme forespørgsler.
-</MediaPlaceholder>
+1. Under <MenuPath items="Database" /> vælger du ét lag i listen.
+2. Klik på <MenuPath items="Avanceret" /> i værktøjslinjen.
+3. Ret felterne, og klik på <MenuPath items="Opdater" />.
 
-## Felter i den medfølgende kilde
+<figure class="centered-figure">
+  <img src={avanceretSvg} alt="Under Database er laget balpladser_2026 valgt, og dialogen Avanceret opsætning af 'balpladser_2026' er åben med type = 'Bålplads' i feltet SQL where clause. Knappen Avanceret i værktøjslinjen og feltet SQL where clause er markeret" style={{ width: '100%' }} />
+  <figcaption>Dialogen Avanceret for laget balpladser_2026 med filteret fra eksemplet nedenfor i SQL where clause.</figcaption>
+</figure>
 
-| Felt | Anvendelse og risiko |
+GC2 skriver "Indstillinger opdateret", når felterne er gemt. Dialogen bliver stående, så du lukker den selv.
+
+## Felterne
+
+| Felt | Hvad det gør |
 |---|---|
-| `Meta data URL` | Ekstern metadataadresse. Kontrollér tilgængelighed og langsigtet ejerskab. |
-| `WMS source` | Ekstern eller særlig WMS-kilde. Fejl rammer alle visninger af laget. |
-| `WMS EPSGs` | Koordinatsystemer, som kilden understøtter. Angiv kun verificerede værdier. |
-| `Not queryable` | Slår forespørgsel på laget fra, når info ikke må eller kan hentes. |
-| `Is baselayer` | Behandler laget som baggrundskort i relevante sammenhænge. |
-| `SQL where clause` | Permanent dataafgrænsning på serverniveau. Test null-værdier og rettigheder. |
-| `File source` | Filbaseret kilde eller reference, afhængigt af lagtypen. |
-| `Enable SQL filtering in Viewer` | Tillader viewer-relateret SQL-filtrering. Brug kun med en forstået sikkerhedsmodel. |
-| `ES trigger table` | Knytter Elasticsearch-opdatering til en tabel. Kræver fungerende indeksdrift. |
-| `Feature id` | Gemmes, men bruges ikke af GC2. Et view skal derfor have kolonnen `gid`, se [Database view](/gc2/skemaindstillinger/database/opret-og-importer-lag#database-view). |
-| `QML` | QGIS-stil knyttet til laget. Se [QML og QGIS-styling](/gc2/skemaindstillinger/kort/qml-og-qgis-styling). |
-| `View definition` | Skrivebeskyttet visning af SQL-definitionen for et view. |
+| **Meta data URL** | En adresse med mere om laget, f.eks. en side med metadata. I Vidis [Konfliktsøgning](/vidi/vidi-menuen/konfliksoegning) bliver lagets navn i resultatet et link til adressen. |
+| **WMS kilde** | En WMS-adresse, som GC2 henter lagets kortbilleder fra i stedet for at tegne lagets egne data. GC2 udfylder feltet, når du importerer et QGIS-projekt. |
+| **WMS EPSGs** | Koordinatsystemer, som lagets WMS og WFS tilbyder ud over lagets eget, f.eks. `EPSG:4326 EPSG:3857`. Adskil dem med mellemrum. GC2 udfylder feltet, når du importerer et QGIS-projekt. |
+| **Not queryable** | `true` slår klik-info fra, når laget er tændt som tile-lag i Vidi. Er laget tændt som vektorlag, viser Vidi stadig en popup. |
+| **Is baselayer** | Lad den stå på `false`. Med `true` forsvinder laget fra Vidis lagtræ og står i stedet under **Baggrund**, hvor det ikke kan vises. Baggrundskort i Vidi sættes op med [`baseLayers`](/gc2/konfigurationer/alle-indstillinger#baselayers). |
+| **SQL where clause** | Et filter på lagets kortbilleder. Se [SQL where clause](#sql-where-clause) herunder. |
+| **File source** | Filnavnet på billedet bag et lag fra <MenuPath items="Tilføj billeder" />. GC2 udfylder feltet ved importen, se [Tilføj raster og billede](/gc2/skemaindstillinger/database/opret-og-importer-lag#tilføj-raster-og-billede). |
+| **Enable sql filtering in Viewer** | Bruges kun af GC2's gamle viewer, ikke af Vidi. |
+| **ES trigger table** | Bruges, når laget indekseres i Elasticsearch. Se [ES trigger table](#es-trigger-table) herunder. |
+| **Feature id** | Gemmes, men bruges ikke af GC2. Et view skal derfor have kolonnen `gid`, se [Database view](/gc2/skemaindstillinger/database/opret-og-importer-lag#database-view). |
+| **QML** | Lagets QGIS-stil. Det er det samme felt som fanen QML under Kort, se [QML og QGIS-styling](/gc2/skemaindstillinger/kort/qml-og-qgis-styling). |
+| **View definition** | SQL'en bag laget, hvis laget er et view. Feltet kan ikke rettes her. |
 
-## Sikker ændringsmetode
+Ret ikke **WMS kilde**, **WMS EPSGs** eller **File source** på et lag, som GC2 har udfyldt ved en import. Laget viser så ikke længere det importerede projekt eller billede.
 
-1. Beskriv det konkrete problem, indstillingen skal løse.
-2. Gem den nuværende værdi sikkert.
-3. Test ændringen på et ikke-kritisk lag eller skema.
-4. Kontrollér direkte service, GC2 Kort og Vidi.
-5. Kontrollér Log og serverfejl.
-6. Rul tilbage, hvis effekten ikke kan forklares.
+## SQL where clause
 
-:::caution[SQL og eksterne kilder]
-Et forkert SQL-filter kan skjule data uden at slette dem, mens en defekt ekstern kilde kan gøre laget utilgængeligt. Undgå prøve-og-fejl i produktion.
+Feltet tager en betingelse som efter `WHERE` i SQL, men uden ordet `WHERE`. Eksemplet herunder viser kun bålpladser af typen Bålplads i laget `balpladser_2026`:
+
+```sql
+type = 'Bålplads'
+```
+
+Filteret virker kun på lagets kortbilleder fra WMS, dvs. kortet i GC2 og tile-lag i Vidi. I eksemplet viser kortet 3 af de 6 bålpladser. WFS, SQL API'et og Vidis vektorlag giver stadig alle 6, så filteret skjuler ikke data. Brug [privilegier og Authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication), hvis data ikke må ses.
+
+Filteret virker først, når GC2 har skrevet lagets kortdefinition igen:
+
+1. Klik på <MenuPath items="Opdater" /> i dialogen.
+2. Genindlæs GC2 i browseren med <Key items="F5" />. GC2 skriver kortdefinitionen, når siden åbner.
+3. Ryd lagets tile cache, hvis laget bruger tile cache. Se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache).
+
+:::caution[En fejl i filteret giver ingen fejlbesked]
+Staver du f.eks. et kolonnenavn forkert, bliver laget bare tomt i kortet. Andre lag i samme kort vises som normalt. Er laget tomt efter en ændring, så tjek filteret først.
 :::
+
+## ES trigger table
+
+Når et lag indekseres i Elasticsearch, lægger GC2 en trigger på laget, så ændringer i data også kommer med i indekset. En trigger kan ikke ligge på et view. Er laget et view, skriver du derfor den tabel, viewet bygger på, som `skema.tabel`. Tabellen skal have en kolonne med samme navn og værdi som viewets nøgle, normalt `gid`. Bruger viewet en anden kolonne som nøgle, tilføjer du den til sidst: `skema.tabel.kolonne`.
+
+Feltet bruges kun, hvis Elasticsearch er sat op på serveren.
