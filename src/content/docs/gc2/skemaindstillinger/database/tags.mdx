@@ -1,54 +1,69 @@
 ---
 title: Tags
-description: Organiser lag på tværs af skemaer og genbrug udvalget i Vidi-konfigurationer
+description: Saml lag på tværs af skemaer med tags, og brug dem i en Vidi-konfiguration
 ---
+
+import tagsSvg from '../../resources/gc2-database-tags.svg?url';
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
-:::note[Krævet adgang]
-Du skal kunne ændre metadata på de valgte lag. Test altid resultatet, hvis tags ændres på flere lag samtidig.
+Et tag er et mærke på et lag. Et lag kan have flere tags, og det samme tag kan sidde på lag i forskellige skemaer. En Vidi-konfiguration kan derefter vise alle lag med et bestemt tag i stedet for et helt skema. Lagene med tagget `friluftsliv` kan f.eks. udgøre et friluftskort, selv om de ligger i hver sit skema.
+
+## Sæt tags på lag
+
+1. Under <MenuPath items="Database" /> vælger du et eller flere lag i listen. Hold <Key items="Ctrl" /> nede for at vælge flere.
+2. Klik på <MenuPath items="Tags" /> i værktøjslinjen.
+3. Skriv tagget i feltet **Tags**, og tryk på <Key items="Enter" />. Feltet foreslår de tags, der allerede findes i databasen.
+4. Klik på <MenuPath items="Opdater" />.
+
+<figure class="centered-figure">
+  <img src={tagsSvg} alt="Under Database er lagene balpladser_2026 og fredede_omraader valgt, og dialogen Add tags on 2 tabel(ler) er åben med friluftsliv i feltet Tags og fluebenet Tilføj sat. Knappen Tags i værktøjslinjen og felterne i dialogen er markeret" style={{ width: '100%' }} />
+  <figcaption>Tagget friluftsliv sættes på to lag på én gang. Tilføj er sat, fordi flere lag er valgt.</figcaption>
+</figure>
+
+Lagets tags står nederst under <MenuPath items="Database" />, når laget er valgt. Har laget ingen tags, står der "Ingen tags".
+
+### Erstat eller tilføj
+
+Hvad der sker med lagenes tags, afhænger af, hvor mange lag der er valgt:
+
+| Valgt | Virkning |
+|---|---|
+| Ét lag | Feltet viser lagets tags. Det, der står i feltet, når du klikker på <MenuPath items="Opdater" />, bliver lagets tags. |
+| Flere lag | Feltet er tomt, og **Tilføj** er sat. De nye tags lægges til lagenes tags. Uden **Tilføj** erstatter de nye tags alle tags på de valgte lag. |
+
+:::caution[Kendt fejl i Tilføj]
+**Tilføj** gemmer et tag igen, selv om laget allerede har det. Et lag med `friluftsliv` får f.eks. `friluftsliv, friluftsliv`. Laget findes stadig med tagget, men det står to gange. Ret det ved at vælge laget alene, sørge for, at tagget kun står én gang i feltet, og klikke på **Opdater**.
 :::
 
-Tags er maskinlæsbare mærkater, som kan samle lag efter formål i stedet for deres fysiske skema. De er særligt nyttige i Vidi-konfigurationer.
+Tags kan også kopieres fra et andet lag med <MenuPath items="Kopier egenskaber" />, hvor **Tags** er et af fluebenene.
 
-## Eksempel
+## Brug tags i Vidi
 
-Lagene:
-
-- `plan.lokalplan`
-- `miljoe.naturbeskyttelse`
-- `trafik.vejarbejde`
-
-kan alle få tagget `borgerkort`. Vidi kan derefter hente dem med:
+Skriv `tag:` foran tagget i [`schemata`](/gc2/konfigurationer/alle-indstillinger#schemata) i en Vidi-konfiguration. Eksemplet herunder viser alle lag i skemaet `natur` og alle lag med tagget `friluftsliv`:
 
 ```json
-{
-  "schemata": ["tag:borgerkort"]
-}
+{ "schemata": ["natur", "tag:friluftsliv"] }
 ```
 
-## Arbejdsgang
+- **Store og små bogstaver tæller.** `tag:Friluftsliv` finder ikke lag med `friluftsliv`.
+- **Et tag, som ingen lag har, ignoreres** uden en fejl.
+- **Et lag vises kun én gang,** også hvis det både ligger i et af skemaerne og har tagget.
+- **Lag med Authentication `Read/write`** vises kun for brugere, der er logget ind, ligesom ved skemaer. Se [Authentication og privilegier](/gc2/skemaindstillinger/database/privilegier-og-authentication).
+- **Lagtræet** bruger lagenes egen **Gruppe**. Tagget bestemmer kun, hvilke lag der kommer med, ikke hvordan de grupperes.
 
-1. Vælg ét eller flere lag i Database-oversigten.
-2. Åbn `Tags`.
-3. Vælg om nye tags skal erstatte eller tilføjes til eksisterende tags.
-4. Brug korte, stabile navne uden miljø- eller årstal, medmindre dette er en del af formålet.
-5. Gem og genindlæs lagoversigten.
-6. Test en Vidi-konfiguration, som bruger `tag:<navn>`.
+Et tag kan også bruges i [`activeLayers`](/gc2/konfigurationer/alle-indstillinger#activelayers). Eksemplet herunder tænder alle lag med tagget `friluftsliv`, når kortet åbner:
 
-<MediaPlaceholder
-  title="Tildel tags til flere lag"
-  file="gc2-database-tags.png"
-  format="PNG"
->
-  Vis to valgte testlag og Tags-dialogen. Demonstrér tydeligt forskellen mellem at erstatte og tilføje tags med syntetiske navne som borgerkort og intern-drift.
-</MediaPlaceholder>
+```json
+{ "activeLayers": ["tag:friluftsliv"] }
+```
+
+## Tags via API'et
+
+Et script kan sætte og læse tags med REST API'et. `PATCH /api/v4/meta` erstatter et lags tags, og `GET /api/v4/meta/tag:friluftsliv` henter alle lag med tagget. Se [GC2's API'er](/gc2/api#rest-api-v4).
 
 ## Navngivning
 
-- Brug ét begreb pr. tag, f.eks. `borgerkort` eller `intern-drift`.
-- Dokumentér hvem der vedligeholder tagget.
+- Brug små bogstaver og ét begreb pr. tag, f.eks. `friluftsliv` eller `intern-drift`.
 - Undgå næsten ens varianter som `borger`, `borgerkort` og `borger_kort`.
-- Fjern ikke et tag, før du har fundet alle konfigurationer, der bruger det.
-
-Tags erstatter ikke `Group` eller Meta-undergrupper. Tags vælger lag; `Group` og lagtræ-Meta bestemmer, hvordan de organiseres for brugeren.
+- Fjern ikke et tag, før du har fundet alle konfigurationer, der bruger det. Søg efter `tag:<navn>` i konfigurationerne.
