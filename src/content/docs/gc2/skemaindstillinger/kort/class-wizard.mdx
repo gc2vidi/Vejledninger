@@ -1,0 +1,195 @@
+---
+title: Class wizard
+description: Lav klasser automatisk ud fra et felts værdier, intervaller eller klynger af punkter
+---
+
+import aabnSvg from '../../resources/gc2-kort-wizard-1-aabn.svg?url';
+import uniqueSvg from '../../resources/gc2-kort-wizard-2-unique.svg?url';
+import symbolSvg from '../../resources/gc2-kort-wizard-3-symbol.svg?url';
+import opretSvg from '../../resources/gc2-kort-wizard-4-opret.svg?url';
+import resultatSvg from '../../resources/gc2-kort-wizard-5-resultat.svg?url';
+import intervallerSvg from '../../resources/gc2-kort-wizard-6-intervaller.svg?url';
+import intervallerResultatSvg from '../../resources/gc2-kort-wizard-7-intervaller-resultat.svg?url';
+import clustersSvg from '../../resources/gc2-kort-wizard-8-clusters.svg?url';
+import clustersResultatSvg from '../../resources/gc2-kort-wizard-9-clusters-resultat.svg?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Class wizard laver et lags klasser for dig. Den kan lave én klasse for hele laget, en klasse for hver værdi i et felt, en klasse for hvert interval i et talfelt eller klynger af punkter. Wizarden udfylder navn, udtryk og symbol i hver klasse. Bagefter kan du rette klasserne som andre klasser under fanen <MenuPath items="Klasser" />.
+
+Læs [Sådan virker styling](/gc2/skemaindstillinger/kort/styling) først, hvis du ikke kender klasser, symboler og labels.
+
+## Åbn Class wizard
+
+1. Klik på <MenuPath items="Kort" />, og klik på laget i lagtræet.
+2. Klik på <MenuPath items="Class wizard" /> i højre side af vinduet. Panelet folder ud over kortet.
+
+<figure class="centered-figure">
+  <img src={aabnSvg} alt="Kort-fanen med laget Beskyttede naturtyper (§3) valgt og afkrydset i lagtræet. I højre kant står Class wizard lodret med en dobbeltpil. Laget og Class wizard er markeret" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Class wizard er foldet sammen i højre side, indtil du klikker på den.</figcaption>
+</figure>
+
+Wizarden har fire faner:
+
+| Fane | Laver | Bruges f.eks. til |
+| --- | --- | --- |
+| <MenuPath items="Enkelt" /> | Én klasse uden udtryk. Klassen får lagets titel som navn. | Et lag, hvor alle objekter skal se ens ud |
+| <MenuPath items="Unique" /> | En klasse for hver værdi i et felt | Naturtyper, vejklasser, status |
+| <MenuPath items="Intervaller" /> | En klasse for hvert interval i et talfelt | Areal, længde, antal |
+| <MenuPath items="Clusters" /> | To klasser, som samler punkter, der ligger tæt | Mange punkter i et lille område |
+
+Under fanerne <MenuPath items="Enkelt" />, <MenuPath items="Unique" /> og <MenuPath items="Intervaller" /> er der to valgfrie sektioner, **Symbol (Optional)** og **Label (Optional)**. Det, du skriver her, kommer med i alle klasser, som wizarden laver. Felterne svarer til felterne på fanerne <MenuPath items="Symbols" /> og <MenuPath items="Labels" />. De er beskrevet i [Symboler](/gc2/skemaindstillinger/kort/symboler) og [Labels](/gc2/skemaindstillinger/kort/labels). Lader du **Symbol** stå tomt, får punktlag en cirkel med størrelsen 10. Flader og linjer tegnes uden symbol, dvs. som en fyldt flade eller en hel linje.
+
+:::caution[Kendt fejl: tre felter gemmes ikke]
+Wizarden gemmer ikke **Pattern**, **Line cap** og **Geotransform** fra sektionen **Symbol (Optional)**. Udfyld dem på fanen <MenuPath items="Symbols" /> bagefter.
+:::
+
+## Force: overskriv eller flet
+
+Under knappen, der laver klasserne, står **Force**. Den bestemmer, hvad der sker med lagets klasser i forvejen:
+
+- **Force sat**: Wizarden sletter alle lagets klasser og laver nye.
+- **Force ikke sat**: Wizarden fletter de nye klasser med de gamle efter klassens navn.
+  - En klasse med samme navn som en ny klasse opdateres, men kun i de dele, som du ikke selv har rettet siden sidste kørsel. Har du f.eks. rettet farven på klassen `Sø`, beholder `Sø` din farve, også selvom du vælger et andet farveskema.
+  - Klasser, der ikke findes i den nye kørsel, bliver liggende.
+
+Slå **Force** til, når du skifter fra en fane til en anden, f.eks. fra <MenuPath items="Enkelt" /> til <MenuPath items="Unique" />. Ellers ligger den gamle klasse tilbage sammen med de nye. Den gamle klasse har intet udtryk og passer derfor på alle objekter.
+
+Slå **Force** fra, når du kører wizarden igen på samme felt og vil beholde dine egne rettelser.
+
+## Eksempel: Naturtyper med Unique
+
+Laget `beskyttede_naturtyper` er § 3-beskyttede naturtyper. Feltet `natyp_navn` har fem værdier: Eng, Hede, Mose, Overdrev og Sø. I eksemplet får hver naturtype sin egen farve.
+
+### Vælg felt og farver
+
+1. Åbn Class wizard for laget som beskrevet ovenfor.
+2. Klik på fanen <MenuPath items="Unique" />.
+3. Vælg `natyp_navn` i **Felt**.
+4. Vælg et farveskema. Skemaet i eksemplet giver Sø en blå farve. Vælger du **Random colors**, får hver klasse en tilfældig farve.
+
+<figure class="centered-figure">
+  <img src={uniqueSvg} alt="Fanen Unique i Class wizard. Felt er natyp_navn, og det første farveskema i anden række er valgt. Fanen, feltet og farveskemaet er markeret" style={{ width: '440px', maxWidth: '100%' }} />
+  <figcaption>Felt og farveskema vælges under (Required).</figcaption>
+</figure>
+
+Et farveskema har 8 til 12 farver. Har feltet flere værdier end skemaet har farver, får de sidste klasser en tilfældig farve. Wizarden laver højst 1000 klasser.
+
+### Udfyld symbolet
+
+Udfyld de felter under **Symbol (Optional)**, som skal være ens for alle klasser. I eksemplet får fladerne en grå kant og bliver lidt gennemsigtige:
+
+| Felt | Værdi | Betydning |
+| --- | --- | --- |
+| **Outline farve** | `#757575` | Grå kant om fladerne |
+| **Gennemsigtighed** | `80` | Fladerne er 80 % dækkende, så baggrundskortet anes |
+
+<figure class="centered-figure">
+  <img src={symbolSvg} alt="Sektionen Symbol (Optional) med Outline farve #757575 og Gennemsigtighed 80. De to felter er markeret" style={{ width: '440px', maxWidth: '100%' }} />
+  <figcaption>Symbolet gælder for alle klasser, som wizarden laver.</figcaption>
+</figure>
+
+### Lav klasserne
+
+1. Rul ned under **Label (Optional)**. Eksemplet har ingen label.
+2. Sæt flueben i **Force**, så lagets gamle klasse forsvinder.
+3. Klik på <MenuPath items="Create unique values" />.
+
+<figure class="centered-figure">
+  <img src={opretSvg} alt="Bunden af fanen Unique med knappen Create unique values og et flueben i Force. Knappen og Force er markeret" style={{ width: '440px', maxWidth: '100%' }} />
+  <figcaption>Force sletter lagets klasser, før wizarden laver de nye.</figcaption>
+</figure>
+
+GC2 skriver "Updated 5 classes" og gemmer klasserne med det samme. Du skal ikke trykke på <MenuPath items="Opdater" />.
+
+### Kontrollér resultatet
+
+Listen under <MenuPath items="Klasser" /> viser nu en klasse for hver naturtype. Hver klasse har værdien som navn og et udtryk som `'[natyp_navn]'='Sø'`. **Sort id** er 10, 20, 30 osv. i alfabetisk rækkefølge.
+
+<figure class="centered-figure">
+  <img src={resultatSvg} alt="Fanen Klasser med fem klasser: Eng, Hede, Mose, Overdrev og Sø, hver med et udtryk på natyp_navn. Kortet til højre viser naturtyperne omkring Silkeborg i forskellige farver, søerne i blåt. Klasselisten er markeret" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Fem klasser, en for hver naturtype.</figcaption>
+</figure>
+
+Navnene står også i signaturforklaringen. Vil du rette en farve eller et navn, gør du det på klassen som beskrevet i [Klasser og udtryk](/gc2/skemaindstillinger/kort/klasser-og-udtryk).
+
+<MediaPlaceholder
+  title="Unique-klasser fra start til slut"
+  file="gc2-kort-wizard-unique.gif"
+  format="GIF"
+>
+Vælg Beskyttede naturtyper (§3), åbn Class wizard, vælg Unique, Felt natyp_navn og et farveskema, sæt Outline farve og Gennemsigtighed, sæt Force og klik Create unique values. Vis klasselisten og kortet bagefter.
+</MediaPlaceholder>
+
+:::note[Felter uden værdi]
+Har nogle objekter ingen værdi i et tekstfelt, laver wizarden en klasse med et tomt navn og udtrykket `'[felt]'=''`. Klassen tegner objekterne uden værdi. Giv den et navn som `Ukendt`, så den kan læses i signaturforklaringen.
+:::
+
+## Intervaller
+
+Fanen <MenuPath items="Intervaller" /> deler et talfelt op i intervaller og giver hvert interval en farve på en skala mellem to farver.
+
+| Felt | Betydning |
+| --- | --- |
+| **Type** | `Equal` giver lige store intervaller mellem feltets mindste og største værdi. `Quantile` giver intervaller med lige mange objekter i hvert. |
+| **Nummerisk felt** | Feltet. Kun talfelter kan vælges. |
+| **Antal af farver** | Antallet af intervaller |
+| **Start farve** og **Slut farve** | Farven for det første og det sidste interval. Farverne imellem beregnes. |
+
+Vælg `Quantile`, når nogle få objekter har meget store værdier. Med `Equal` havner de fleste objekter ellers i det første interval.
+
+### Eksempel: Fredninger efter areal
+
+Laget `fredede_omraader` har 13 fredninger. Feltet `areal_ha` går fra 0,29 til 784 ha. Med `Equal` ville 10 af de 13 fredninger havne i det første interval. Eksemplet bruger derfor `Quantile` med 4 intervaller fra lys til mørk lilla.
+
+1. Vælg laget `Fredede områder`, og åbn Class wizard.
+2. Klik på fanen <MenuPath items="Intervaller" />.
+3. Udfyld felterne under **(Required)**: **Type** `Quantile`, **Nummerisk felt** `areal_ha`, **Antal af farver** `4`, **Start farve** `#E1BEE7` og **Slut farve** `#4A148C`.
+4. Udfyld evt. **Symbol (Optional)**. Eksemplet bruger **Outline farve** `#4A148C` og **Gennemsigtighed** `60`.
+5. Sæt flueben i **Force**, og klik på <MenuPath items="Create intervals" />.
+
+<figure class="centered-figure">
+  <img src={intervallerSvg} alt="Fanen Intervaller med Type Quantile, Nummerisk felt areal_ha, Antal af farver 4, Start farve #E1BEE7 og Slut farve #4A148C. Fanen og felterne er markeret" style={{ width: '440px', maxWidth: '100%' }} />
+  <figcaption>Fire intervaller med lige mange fredninger i hvert.</figcaption>
+</figure>
+
+Hver klasse får et navn som `< 3.18`, dvs. intervallets øvre grænse, og et udtryk som `[areal_ha]>=0.97 AND [areal_ha]<3.18`. Det sidste interval tager også den største værdi med (`<=`).
+
+<figure class="centered-figure">
+  <img src={intervallerResultatSvg} alt="Fanen Klasser med fire klasser fra < 0.97 til < 784.02 og udtryk på areal_ha. Kortet viser fredningerne omkring Silkeborg i lilla, de største mørkest. Klasselisten er markeret" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>De største fredninger får den mørkeste farve.</figcaption>
+</figure>
+
+Navne som `< 3.18` er ikke lette at læse i signaturforklaringen. Ret dem til f.eks. `1–3 ha` på fanen <MenuPath items="Base" />. Grænserne er beregnet ud fra data, som de så ud, da du kørte wizarden. Kommer der nye objekter med større værdier, tegnes de ikke, før du kører wizarden igen eller retter det sidste udtryk.
+
+## Clusters
+
+Fanen <MenuPath items="Clusters" /> samler punkter, der ligger tæt på hinanden i kortet, til én cirkel med antallet af punkter. Den virker kun på punktlag.
+
+1. Vælg punktlaget, og åbn Class wizard.
+2. Klik på fanen <MenuPath items="Clusters" />.
+3. Skriv afstanden i pixel i **Cluster distance**. Punkter, der ligger tættere end afstanden, samles.
+4. Sæt flueben i **Force**, og klik på <MenuPath items="Create clusters" />.
+
+<figure class="centered-figure">
+  <img src={clustersSvg} alt="Fanen Clusters med Cluster distance 50, knappen Create clusters og et flueben i Force. Fanen, afstanden og knappen er markeret" style={{ width: '440px', maxWidth: '100%' }} />
+  <figcaption>Udsigtspunkter, der ligger tættere end 50 pixel, samles.</figcaption>
+</figure>
+
+Wizarden laver to klasser:
+
+| Klasse | Udtryk | Tegnes som |
+| --- | --- | --- |
+| `Single` | `[Cluster_FeatureCount]=1` | Et blåt punkt for et punkt, der ligger alene |
+| `Cluster` | `[Cluster_FeatureCount]>1` | En grøn cirkel med antallet af punkter som label |
+
+Wizarden sætter også **Clustering distance** under fanen <MenuPath items="Indstillinger" />. Se [Lagindstillinger](/gc2/skemaindstillinger/kort/lagindstillinger).
+
+<figure class="centered-figure">
+  <img src={clustersResultatSvg} alt="Fanen Klasser med klasserne Single og Cluster. Kortet viser grønne cirkler med tal som 3, 6 og 11 og enkelte blå punkter. Klasselisten er markeret" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>39 udsigtspunkter samlet i klynger.</figcaption>
+</figure>
+
+Klyngerne laves, når kortbilledet tegnes. Zoomer du ind, deles klyngerne op. Vises laget som vektor i Vidi, bruges klyngerne ikke.
+
+Kører du <MenuPath items="Enkelt" />, <MenuPath items="Unique" /> eller <MenuPath items="Intervaller" /> med `Equal` bagefter, fjerner wizarden **Clustering distance** igen. Det gør `Quantile` ikke, så her skal du selv tømme feltet under <MenuPath items="Indstillinger" />.

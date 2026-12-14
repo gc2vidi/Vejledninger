@@ -1,57 +1,80 @@
 ---
 title: Lagtræ og kortvisning
-description: Vælg, vis og kontrollér lag sikkert i GC2s Kort-fane
-sidebar:
-  order: 2
+description: "Fanen Kort i GC2: lagtræet, kortet og værktøjerne over kortet"
 ---
+
+import oversigtSvg from '../../resources/gc2-kort-lagtrae-1-oversigt.svg?url';
+import lagSvg from '../../resources/gc2-kort-lagtrae-2-lag.svg?url';
+import udsnitSvg from '../../resources/gc2-kort-lagtrae-3-udsnit.svg?url';
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
-Lagtræet i `Kort` grupperer skemaets kortlag. Et klik vælger laget og indlæser dets indstillinger; afkrydsningsfeltet styrer lagets synlighed i forhåndsvisningen.
+Fanen <MenuPath items="Kort" /> har tre dele:
 
-:::note[Krævet adgang]
-Du skal have adgang til skemaet og mindst læseadgang til laget. Knapper og indstillinger til redigering kræver højere privilegier.
-:::
+- **Lagtræet** til venstre med skemaets lag i deres grupper
+- **Stylingpanelet** i midten med fanerne <MenuPath items="Klasser" />, <MenuPath items="Indstillinger" />, <MenuPath items="Tile cache" />, <MenuPath items="Signatur" /> og <MenuPath items="QML" /> for det valgte lag
+- **Kortet** til højre med værktøjslinjen over sig. Kortet viser lagene, som GC2 tegner dem.
 
-## Vælg og vis et lag
+<MenuPath items="Class wizard" /> ligger sammenklappet yderst til højre. Se [Class wizard](/gc2/skemaindstillinger/kort/class-wizard).
 
-1. Udvid den relevante laggruppe.
-2. Klik på lagets navn for at vælge det. GC2 åbner style-panelet til højre.
-3. Markér afkrydsningsfeltet for at vise laget i kortet.
-4. Klik på ikonet for lagets udbredelse, hvis du vil zoome til hele vektorlaget.
-5. Slå andre lag fra, hvis du skal vurdere netop dette lags stil eller labels.
+<figure class="centered-figure">
+  <img src={oversigtSvg} alt="Fanen Kort med lagtræet til venstre, stylingpanelet for Fredede områder i midten og kortet til højre" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Fanen Kort med laget Fredede områder valgt.</figcaption>
+</figure>
 
-Valg og synlighed er to forskellige handlinger. Et lag kan derfor være valgt uden at være synligt, eller synligt mens et andet lag er valgt.
+## Lagtræet
 
-Ved det valgte lag viser GC2 også et ikon til at skifte mellem almindelig WMS og tile cache. Skift kun visningstype som en kontrolleret test: cachede tiles kan vise en ældre gengivelse end den direkte WMS-visning.
+Lagene står i de grupper, de har fået under <MenuPath items="Database" />. Lag uden gruppe står under **Ungrouped**. Se [Lagets grundindstillinger](/gc2/skemaindstillinger/database/lagets-grundindstillinger).
 
-## Kort og attributter
+- **Klik på lagets navn** for at vælge laget. Stylingpanelet viser så lagets indstillinger.
+- **Afkrydsningsfeltet** viser og skjuler laget i kortet.
 
-Kortvisningen er en administrativ forhåndsvisning. Brug den til at kontrollere:
+Et lag kan godt være valgt uden at være vist, og omvendt. Det anbefales at vise det lag, du styler, og skjule de andre, så du kan se, hvad dine ændringer gør.
 
-- om laget tegnes og har forventet udbredelse
-- om klasser og symboler er synlige ved det aktuelle målforhold
-- om labels overlapper eller forsvinder
-- om direkte WMS og tile cache giver samme faglige resultat
+Det valgte lag har to ikoner yderst til højre:
 
-`Attribute table` ligger sammenfoldet under kortet. Panelet bruges af GC2s redigeringsflow, når features indlæses. Det er ikke det samme som `Data`-fanen under hovedfanen `Database`, og det er heller ikke Vidi-brugerens tabelvisning.
+| Ikon | Virkning |
+| --- | --- |
+| <UiIcon set="bi" name="square" title="WMS" /> eller <UiIcon set="bi" name="grid" title="Tile cache" /> | Skifter mellem at vise laget direkte fra WMS og fra [tile cache](/gc2/skemaindstillinger/kort/tile-cache). En hel firkant betyder WMS, og en firkant delt i fire betyder tile cache. |
+| <UiIcon set="bi" name="arrows-move" title="Zoom til laget" /> | Zoomer til lagets udbredelse |
 
-## Reload
+<figure class="centered-figure">
+  <img src={lagSvg} alt="Lagtræet med Fredede områder valgt og vist. Afkrydsningsfeltet, de to ikoner ved laget og Reload er markeret" style={{ width: '265px', maxWidth: '100%' }} />
+  <figcaption>Afkrydsningsfeltet viser laget, og ikonerne skifter visning og zoomer til laget.</figcaption>
+</figure>
 
-`Reload` stopper en eventuel aktiv kortredigering og genindlæser laglisten. Brug den efter ændringer, der skal slå igennem i træet, men ikke som erstatning for at trykke `Update` eller en anden gemmeknap i det aktive panel.
+Kortet i GC2 viser som standard lagene direkte fra WMS, så du ser dine ændringer med det samme. Skifter du til tile cache, ser du det samme som brugerne af Vidi, når laget vises som tiles.
 
-## Sikker validering
+Over træet er to knapper:
 
-1. Notér lag, visningstype og målforhold før ændringen.
-2. Ændr én indstilling og gem med panelets egen `Update`-knap.
-3. Vent på GC2s succesbesked.
-4. Brug `Reload`, hvis lagtræ eller metadata skal genindlæses.
-5. Slå laget fra og til, og kontrollér mindst to målforhold.
-6. Sammenlign WMS og tile cache, hvis laget publiceres cachet.
-7. Kontrollér Vidi i et nyt browservindue og til sidst relevante print.
+- <MenuPath items="Nyt lag" /> opretter eller importerer et lag. Se [Opret og importer lag](/gc2/skemaindstillinger/database/opret-og-importer-lag).
+- <MenuPath items="Reload" /> henter lagtræet igen, f.eks. efter du har ændret grupper eller titler under <MenuPath items="Database" />. En igangværende [redigering](/gc2/skemaindstillinger/kort/redigering-i-kortet) stoppes, så gem den først.
 
-:::caution[Genindlæsning kan afbryde arbejde]
-`Reload` kalder stop for aktiv redigering. Gem eller afslut derfor alle igangværende featureændringer først.
-:::
+## Værktøjerne over kortet
 
-Hvis laget mangler helt, ikke har en gyldig geometritype eller viser de forkerte felter, skal fejlen som udgangspunkt løses under `Database`, før du fortsætter i `Kort`.
+<figure class="centered-figure">
+  <img src={udsnitSvg} alt="Værktøjslinjen over kortet med Tegn, Slet, Gem, Stop, Attributter, Mål, Find, Gem extent, Lås kortets udstrækning og Locate me. Gem extent er markeret" style={{ width: '100%', maxWidth: '769px' }} />
+  <figcaption>Værktøjslinjen over kortet. Er vinduet smalt, er nogle knapper gemt bag en pil.</figcaption>
+</figure>
+
+| Knap | Virkning |
+| --- | --- |
+| <MenuPath items="Tegn" />, <MenuPath items="Slet" />, <MenuPath items="Gem" />, <MenuPath items="Stop" /> og <MenuPath items="Attributter" /> | Bruges, når du redigerer et lag. Se [Redigering i kortet](/gc2/skemaindstillinger/kort/redigering-i-kortet). |
+| <MenuPath items="Mål" /> | Mål en afstand eller et areal i kortet |
+| <MenuPath items="Find" /> | Søg efter et sted. Virker kun, hvis installationen er sat op til det. |
+| <MenuPath items="Gem extent" /> | Gemmer kortets udsnit som skemaets startudsnit. Se herunder. |
+| <MenuPath items="Lås kortets udstrækning" /> | Låser kortet til det aktuelle udsnit for sub-users i GC2 og for alle brugere i Vidi |
+| <MenuPath items="Locate me" /> | Zoomer til din position, hvis browseren må bruge den |
+
+### Gem et startudsnit til Vidi
+
+Vidi starter i skemaets gemte udsnit, når brugeren åbner Vidi uden et bestemt udsnit, f.eks. uden et link til et sted eller en gemt tilstand.
+
+1. Zoom kortet i GC2 til det område, Vidi skal starte i.
+2. Klik på <MenuPath items="Gem extent" />.
+
+Udsnittet gælder skemaet. Viser Vidi flere skemaer, bruges udsnittet fra det første.
+
+## Kortet viser det, GC2 tegner
+
+Kortet i GC2 viser lagene med GC2's styling. Det er derfor det rigtige sted at kontrollere klasser, symboler og labels. Det viser ikke Vidis indstillinger fra lagets meta, f.eks. om laget vises som vektor i Vidi. Se [Meta](/gc2/skemaindstillinger/database/meta).

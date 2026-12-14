@@ -1,60 +1,51 @@
 ---
 title: Kort
-description: Brug Kort-fanen til at kontrollere lag, styling, signatur og administrativ redigering
+description: Oversigt over fanen Kort i GC2, hvor lagene styles, kontrolleres og redigeres
 sidebar:
   order: 1
 ---
 
+import oversigtSvg from '../../resources/gc2-kort-lagtrae-1-oversigt.svg?url';
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
-`Kort` er GC2 Administrations arbejdsflade for det valgte skemas kortlag. Her mødes lagtræ, kortvisning og de indstillinger, der omsætter data til en publiceret kortpræsentation.
+Under <MenuPath items="Kort" /> bestemmer du, hvordan skemaets lag ser ud på kortet: farver, symboler, ikoner, labels og signaturforklaring. Du kan også se lagene på et kort og rette data direkte i kortet.
 
-:::note[Krævet adgang]
-Du skal være logget ind i GC2 Administration og have adgang til skemaet. Ændring af lagets egenskaber kræver normalt `All`-privilegium eller adgang som databaseejer; redigering af data kræver skriveadgang.
-:::
+<figure class="centered-figure">
+  <img src={oversigtSvg} alt="Fanen Kort med lagtræet til venstre, stylingpanelet i midten og kortet til højre" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Fanen Kort med lagtræet, stylingpanelet og kortet.</figcaption>
+</figure>
 
-## Først Database, derefter Kort
+Lagene skal findes under <MenuPath items="Database" />, før de kan styles. Se [Database](/gc2/skemaindstillinger/database).
 
-Denne dokumentation bruger en bevidst rækkefølge:
+## Hvor bruges stylingen?
 
-1. Klargør tabellen i `Database`: struktur, felter, primærnøgle, geometri og adgang.
-2. Åbn `Kort`: kontrollér at laget kan indlæses, og opsæt præsentation, cache og signatur.
-3. Test resultatet i GC2 og derefter i den Vidi-konfiguration, som brugerne skal anvende.
+Stylingen under <MenuPath items="Kort" /> bruges, når GC2 tegner laget som et kortbillede. Det gælder:
 
-`Kort` reparerer ikke en manglende primærnøgle, en forkert kolonnedatatype eller ugyldige data. Gå tilbage til `Database`, hvis grundlaget ikke er i orden.
+- kortet i GC2
+- lag, som Vidi viser som tiles
+- signaturforklaringen i GC2 og Vidi
+- lagets WMS, f.eks. i QGIS
 
-<MediaPlaceholder
-  title="Overblik over Kort-fanen"
-  file="gc2-kort-overview.png"
-  format="PNG"
->
-  Vis hele Kort-fanen med et valgt og synligt testlag. Lagtræ, kort, Attribute table, Start edit, Quick draw, style-panelet og Class wizard skal kunne identificeres.
-</MediaPlaceholder>
+Viser Vidi laget som vektor, tegner Vidi selv laget med stylingen fra lagets meta. Se [Style function](/gc2/skemaindstillinger/database/meta#style-function).
 
-## Arbejdsfladens dele
+## Artiklerne
 
-| Del | Formål |
-|---|---|
-| Lagtræ | Vælg et lag, slå dets synlighed til eller fra, skift mellem WMS og tile cache og zoom til lagets udbredelse |
-| Kortvisning | Kontrollér udbredelse, symboler, labels og samspil med andre synlige lag |
-| Attribute table | Viser attributter i forbindelse med indlæsning og redigering i kortet; panelet er som udgangspunkt foldet sammen |
-| `Start edit` | Starter det filterbaserede redigeringsflow for et valgt vektorlag |
-| `Quick draw` | Går direkte til oprettelse af ny geometri uden først at udvælge eksisterende objekter |
-| Style panel | Indeholder `Classes`, `Settings`, `Tile cache`, `Legend` og `QML` for det valgte lag |
-| `Class wizard` | Opretter en startklassifikation som `Single`, `Unique`, `Intervals` eller `Clusters` |
+Start med [Sådan virker styling](/gc2/skemaindstillinger/kort/styling), hvis du ikke har stylet et lag i GC2 før. Den forklarer klasser, symboler og labels med et lille eksempel og viser vej til de andre artikler.
 
-Når du klikker på et almindeligt lag i lagtræet, åbner GC2 style-panelet og indlæser lagets klasser og indstillinger. Afkrydsningsfeltet styrer derimod, om laget er synligt i kortet.
+| Artikel | Indhold |
+| --- | --- |
+| [Lagtræ og kortvisning](/gc2/skemaindstillinger/kort/lagtrae-og-kortvisning) | Fanens dele, lagtræet, værktøjerne over kortet og startudsnittet til Vidi |
+| [Sådan virker styling](/gc2/skemaindstillinger/kort/styling) | Klasser, udtryk, symboler og labels, og hvordan de hænger sammen |
+| [Class wizard](/gc2/skemaindstillinger/kort/class-wizard) | Lav mange klasser på én gang, f.eks. en farve for hver værdi eller intervaller |
+| [Klasser og udtryk](/gc2/skemaindstillinger/kort/klasser-og-udtryk) | Opret og ret klasser i hånden, og skriv udtryk |
+| [Symboler](/gc2/skemaindstillinger/kort/symboler) | Farver, linjer, stiplinger, skraveringer og indbyggede symboler, med opskrifter |
+| [SVG- og billedsymboler](/gc2/skemaindstillinger/kort/svg-og-billedsymboler) | Egne ikoner fra en webadresse, og hvor ikonerne kan ligge |
+| [Labels](/gc2/skemaindstillinger/kort/labels) | Tekst fra lagets felter i kortet |
+| [QML-styling fra QGIS](/gc2/skemaindstillinger/kort/qml-og-qgis-styling) | Style laget i QGIS, og brug stilen i GC2 |
+| [Lagindstillinger](/gc2/skemaindstillinger/kort/lagindstillinger) | Gennemsigtighed, målestok og SQL for hele laget |
+| [Tile cache](/gc2/skemaindstillinger/kort/tile-cache) | Hvorfor Vidi kan vise en gammel udgave af laget, og hvordan cachen ryddes |
+| [Signaturforklaring](/gc2/skemaindstillinger/kort/signaturforklaring) | Hvordan signaturforklaringen dannes, og hvordan du bruger dit eget billede |
+| [Redigering i kortet](/gc2/skemaindstillinger/kort/redigering-i-kortet) | Ret, tegn og slet objekter direkte i GC2 |
 
-## Vælg den rigtige vej
-
-- Brug [Lagtræ og kortvisning](/gc2/skemaindstillinger/kort/lagtrae-og-kortvisning), når du skal finde laget og kontrollere resultatet sikkert.
-- Brug [Klasser, symboler og labels](/gc2/skemaindstillinger/kort/klasser-symboler-og-labels), når GC2 skal eje lagets visuelle udtryk.
-- Brug [Lagindstillinger](/gc2/skemaindstillinger/kort/lagindstillinger), når hele laget skal have skala-, type- eller labelrelaterede indstillinger.
-- Brug [Tile cache](/gc2/skemaindstillinger/kort/tile-cache), når cachetypen eller tile-genereringen skal ændres.
-- Brug [Signaturforklaring](/gc2/skemaindstillinger/kort/signaturforklaring), når signaturen skal kontrolleres eller erstattes med en billed-URL.
-- Brug [QML og QGIS-styling](/gc2/skemaindstillinger/kort/qml-og-qgis-styling), hvis styling udveksles med QGIS.
-- Brug [Redigering i kortet](/gc2/skemaindstillinger/kort/redigering-i-kortet) til GC2 Administrations egne `Start edit`- og `Quick draw`-funktioner.
-
-:::caution[Arbejd på ét lag ad gangen]
-Gem en ændring, kontrollér GC2-kortet, og test derefter Vidi. Samtidige ændringer af SQL, klasseudtryk, skala og cache gør fejl svære at isolere.
-:::
+Klasser kan også oprettes og rettes med GC2's API. Se [Klasser](/gc2/api#klasser) under GC2's API'er.

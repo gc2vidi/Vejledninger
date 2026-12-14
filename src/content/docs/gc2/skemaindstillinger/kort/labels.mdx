@@ -1,0 +1,161 @@
+---
+title: Labels
+description: Vis tekst fra lagets felter i kortet, og styr placering, udseende og hvilke objekter der får en label
+---
+
+import tilfoejSvg from '../../resources/gc2-kort-labels-1-tilfoej.svg?url';
+import resultatSvg from '../../resources/gc2-kort-labels-2-resultat.svg?url';
+import udtrykSvg from '../../resources/gc2-kort-labels-3-udtryk.svg?url';
+import resultat2Svg from '../../resources/gc2-kort-labels-4-resultat.svg?url';
+import baggrundImg from '../../resources/gc2-kort-label-baggrund.png';
+import tekstImg from '../../resources/gc2-kort-label-tekst.png';
+import autoImg from '../../resources/gc2-kort-label-auto.png';
+import followImg from '../../resources/gc2-kort-label-follow.png';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+En label er en tekst, som GC2 skriver ved objekterne i kortet, f.eks. et navn eller et areal. Labels hører til en klasse, ligesom symboler. Har laget flere klasser, skal hver klasse have sin egen label. En klasse kan også have flere labels, f.eks. et navn over punktet og et nummer under.
+
+Labels ligger på fanen <MenuPath items="Labels" /> under klasselisten. Fanen virker som fanen <MenuPath items="Symbols" />:
+
+- <MenuPath items="Tilføj" /> tilføjer en label og gemmer klassen med det samme. Den nye label er slået til.
+- <MenuPath items="Slet" /> sletter den valgte label og gemmer klassen med det samme.
+- Ændringer i felterne gemmes først, når du trykker på <MenuPath items="Opdater" />.
+
+GC2 undgår, at labels overlapper hinanden. Er der ikke plads, udelades en label. Det er derfor normalt, at ikke alle objekter har en label, når du er zoomet langt ud.
+
+## Eksempel: Navne på fredningerne
+
+Laget `fredede_omraader` har én klasse uden labels. Feltet `fred_navn` har fredningens navn. I eksemplet skrives navnet med fed, lilla skrift.
+
+### Tilføj labelen
+
+1. Vælg laget `Fredede områder` under <MenuPath items="Kort" />, og klik på klassen.
+2. Klik på fanen <MenuPath items="Labels" />, og klik på <MenuPath items="Tilføj" />.
+3. Klik på den nye label, og udfyld felterne:
+
+   | Felt | Værdi | Betydning |
+   | --- | --- | --- |
+   | **Name** | `Navn` | Navnet i listen |
+   | **Text** | `[fred_navn]` | Værdien i feltet `fred_navn` |
+   | **Size** | `9` | Skriftstørrelse i pixel |
+   | **Font weight** | `Bold` | Fed skrift |
+   | **Color** | `#4A148C` | Tekstens farve |
+   | **Outline color** | `#FFFFFF` | En hvid kant om bogstaverne, så teksten kan læses på kortet |
+
+<figure class="centered-figure">
+  <img src={tilfoejSvg} alt="Fanen Labels med labelen Navn valgt. Text er [fred_navn], Size er 9, Font weight er bold, Color er #4A148C og Outline color er hvid. Tilføj, labelen og felterne er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Feltets navn i firkantede parenteser giver feltets værdi.</figcaption>
+</figure>
+
+### Gem og se resultatet
+
+Tryk på <MenuPath items="Opdater" />. Fredningerne har nu deres navn i kortet.
+
+<figure class="centered-figure">
+  <img src={resultatSvg} alt="Kortet over Silkeborg med fredningerne i lilla og deres navne med fed lilla skrift, f.eks. Svostrup Kirke, Sminge og Hummelsø Fredning. Opdater er markeret" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Alle fredninger, der er plads til, har en label.</figcaption>
+</figure>
+
+### Kun labels på de store fredninger
+
+De små fredninger ved kirkerne fylder meget med deres labels. Med en betingelse i labelens **Expression** får kun de store fredninger en label. Fladerne tegnes stadig alle sammen.
+
+1. Klik på labelen.
+2. Skriv `[areal_ha] > 100` i **Expression**.
+3. Tryk på <MenuPath items="Opdater" />.
+
+<figure class="centered-figure">
+  <img src={udtrykSvg} alt="Labelen Navn med Expression [areal_ha] > 100. Feltet Expression er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Labelens udtryk gælder kun labelen, ikke klassen.</figcaption>
+</figure>
+
+<figure class="centered-figure">
+  <img src={resultat2Svg} alt="Det samme kort, hvor kun Sminge, Gødvad Ådal, Dalene ved Resenbro og Hummelsø Fredning har en label" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Kun fredninger over 100 ha har en label.</figcaption>
+</figure>
+
+Udtrykket skrives som klassens udtryk. Se [Klasser og udtryk](/gc2/skemaindstillinger/kort/klasser-og-udtryk#udtryk).
+
+## Felterne
+
+| Felt | Betydning |
+| --- | --- |
+| **Sort id** og **Name** | Rækkefølgen og navnet i listen |
+| **On** | Slår labelen til og fra uden at slette den |
+| **Text** | Teksten. Se [Tekst fra felter](#tekst-fra-felter). |
+| **Force** | Tegner labelen, selv om den overlapper andre labels |
+| **Min scale denominator** og **Max scale denominator** | Labelen vises kun i et målestoksinterval, på samme måde som for klasser. Se [Klasser og udtryk](/gc2/skemaindstillinger/kort/klasser-og-udtryk#fanen-base). |
+| **Position** | Hvor labelen står i forhold til objektet: en af ni pile eller `.` for midt på. `Auto` (standard) vælger en position med plads. |
+| **Size** | Skriftstørrelse i pixel. Standard er 11. Kan også være et talfelt. |
+| **Font** | `Arial` (standard) eller `Courier new` |
+| **Font weight** | `Normal`, `Bold`, `Italic` eller `Bold italic` |
+| **Color** | Tekstens farve. Standard er sort. |
+| **Outline color** | Kanten om bogstaverne. Standard er hvid. |
+| **Buffer** | Ekstra afstand i pixel, som andre labels skal holde til denne |
+| **Repeat distance** | Gentager labelen langs en linje med denne afstand i pixel |
+| **Angle** | Drejer labelen. Se [Labels på linjer](#labels-på-linjer). |
+| **Background** og **Padding** | En farvet boks bag teksten og afstanden fra teksten til boksens kant |
+| **Offset X** og **Offset Y** | Flytter labelen et antal pixel. Negativ **Offset Y** flytter op. |
+| **Expression** | Kun objekter, der passer på udtrykket, får labelen |
+| **Max size** | Den største skriftstørrelse, når labels skaleres med målestokken |
+| **Min feature size** | Kun objekter, der er større end dette antal pixel i kortet, får en label |
+
+### Tekst fra felter
+
+I **Text** skriver du feltets navn i firkantede parenteser, f.eks. `[fred_navn]`. Du kan blande felter og almindelig tekst:
+
+<figure class="centered-figure">
+  <img src={tekstImg.src} alt="Fredningerne med labels som Sminge (784.02 ha) og Ørnsø (15.43 ha)" style={{ width: '300px', maxWidth: '100%' }} />
+  <figcaption>Text: <code>[fred_navn] ([areal_ha] ha)</code></figcaption>
+</figure>
+
+Er **Text** tomt, bruges feltet i **Label item** under fanen <MenuPath items="Indstillinger" />, hvis det er sat. Se [Lagindstillinger](/gc2/skemaindstillinger/kort/lagindstillinger).
+
+### Baggrund
+
+Med **Background** `#FFFFFF` og **Padding** `3` står teksten i en hvid boks. Det kan være lettere at læse end en kant om bogstaverne, men boksene skjuler mere af kortet.
+
+<figure class="centered-figure">
+  <img src={baggrundImg.src} alt="Fredningerne med navne i hvide bokse" style={{ width: '300px', maxWidth: '100%' }} />
+  <figcaption>Labels med hvid baggrund.</figcaption>
+</figure>
+
+## Labels på linjer
+
+På linjer bestemmer **Angle**, om teksten følger linjen:
+
+| Angle | Virkning |
+| --- | --- |
+| tomt | Teksten står vandret |
+| `auto` | Teksten drejes efter linjens retning, men står lige |
+| `follow` | Teksten bøjer med linjen. Kræver, at linjen er lang nok til hele teksten. |
+| et tal eller et felt | Teksten drejes det antal grader mod uret |
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1rem' }}>
+  <figure class="centered-figure" style={{ marginTop: 0 }}>
+    <img src={autoImg.src} alt="Vandløb med labels drejet efter linjen" style={{ width: '300px', maxWidth: '100%' }} />
+    <figcaption>Angle <code>auto</code></figcaption>
+  </figure>
+  <figure class="centered-figure" style={{ marginTop: 0 }}>
+    <img src={followImg.src} alt="Vandløb med labels, der bøjer med linjen og gentages" style={{ width: '300px', maxWidth: '100%' }} />
+    <figcaption>Angle <code>follow</code> og Repeat distance <code>150</code></figcaption>
+  </figure>
+</div>
+
+## Leader: en streg til labelen
+
+På fanen <MenuPath items="Base" /> har klassen fire felter, der starter med **Leader**. Med **Leader: on** slået til må GC2 flytte en label væk fra objektet, hvis der ikke er plads tæt på. Så tegnes en streg fra labelen til objektet.
+
+| Felt | Betydning |
+| --- | --- |
+| **Leader: on** | Slår stregen til |
+| **Leader: gridstep** | Hvor mange pixel GC2 flytter labelen ad gangen, når den leder efter plads. Standard er 5. |
+| **Leader: maxdistance** | Hvor langt labelen højst må flyttes, i pixel. Standard er 30. |
+| **Leader: color** | Stregens farve. Standard er sort. |
+
+Leader er mest nyttig for punkter, der ligger tæt.
+
+## Labels fra Class wizard
+
+[Class wizard](/gc2/skemaindstillinger/kort/class-wizard) kan give alle de klasser, den laver, den samme label. Udfyld **Label (Optional)**, før du laver klasserne. Det sparer arbejde, når et lag har mange klasser.

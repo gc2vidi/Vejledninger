@@ -1,0 +1,173 @@
+---
+title: Sådan virker styling
+description: Hvordan GC2 tegner et lag ud fra klasser, symboler og labels, og et eksempel fra start til slut
+---
+
+import findSvg from '../../resources/gc2-kort-styling-1-find.svg?url';
+import navnSvg from '../../resources/gc2-kort-styling-2-navn.svg?url';
+import symbolSvg from '../../resources/gc2-kort-styling-3-symbol.svg?url';
+import labelSvg from '../../resources/gc2-kort-styling-4-label.svg?url';
+import resultatGc2Svg from '../../resources/gc2-kort-styling-5-resultat.svg?url';
+import resultatImg from '../../resources/vidi-kort-styling-resultat.png';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+GC2 tegner et lags kortbilleder ud fra lagets **klasser**. En klasse vælger en del af lagets objekter og bestemmer, hvordan de ser ud. Du opsætter klasserne under fanen <MenuPath items="Kort" />.
+
+Den samme styling bruges overalt, hvor laget vises som kortbilleder:
+
+- i kortet i GC2's Administrationsmodul
+- i lagets WMS og tile cache
+- i Vidi, når laget vises som tiles
+- i signaturforklaringen i GC2 og Vidi
+
+Vises laget som vektor i Vidi, bruges stylingen ikke. Så tegner Vidi laget med lagets [Style function](/gc2/skemaindstillinger/database/meta#style-function) under Meta. Det er [Layer type](/gc2/skemaindstillinger/database/meta#layer-type), der bestemmer, om Vidi viser laget som tiles eller vektor.
+
+## Klasser, symboler og labels
+
+Et lag kan have en eller flere klasser. Hver klasse har tre faner:
+
+- <MenuPath items="Base" />: klassens navn og udtryk. Udtrykket i **Expression** bestemmer, hvilke objekter klassen tegner. Er feltet tomt, tegner klassen alle objekter.
+- <MenuPath items="Symbols" />: et eller flere symboler, f.eks. en cirkel med en kant eller en linje med en bestemt farve og bredde.
+- <MenuPath items="Labels" />: ingen, en eller flere tekster, f.eks. objektets navn.
+
+Navnet i **Name** er den tekst, som brugerne ser i signaturforklaringen.
+
+### Hvilken klasse tegner et objekt?
+
+GC2 prøver klasserne i rækkefølge efter **Sort id**, med det laveste tal først. Et objekt tegnes kun med den første klasse, hvis udtryk passer. De andre klasser springes over for det objekt.
+
+```mermaid
+flowchart LR
+    O[Objekt] --> K1{Passer klasse 1?}
+    K1 -->|ja| T1[Tegnes med klasse 1]
+    K1 -->|nej| K2{Passer klasse 2?}
+    K2 -->|ja| T2[Tegnes med klasse 2]
+    K2 -->|nej| X[Tegnes ikke]
+```
+
+Det har to følger:
+
+- En klasse med et tomt udtryk passer på alle objekter. Den skal derfor have det højeste **Sort id**, ellers når GC2 aldrig de andre klasser.
+- Et objekt, som ingen klasse passer på, tegnes ikke. Et lag uden klasser er derfor tomt i kortet.
+
+Symbolerne i en klasse tegnes også efter **Sort id**, med det laveste tal først. Det næste symbol lægges altså oven på det forrige. Det samme gælder labels.
+
+### Udtryk
+
+Et udtryk sammenligner et eller flere felter med en værdi. Feltnavnet skrives i firkantede parenteser. Tekst skal stå i anførselstegn, også om feltnavnet. Tal skrives uden anførselstegn:
+
+| Udtryk | Passer på |
+| --- | --- |
+| `'[type]' = 'Bålplads'` | objekter, hvor `type` er Bålplads |
+| `[areal_ha] > 5` | objekter, der er større end 5 ha |
+| `'[type]' = 'Bålplads' AND [gid] > 3` | begge betingelser skal være opfyldt |
+| (tomt) | alle objekter |
+
+:::caution[Tekst kræver anførselstegn om feltnavnet]
+Skriver du `[type] = 'Bålplads'` uden anførselstegn om feltnavnet, giver GC2 ingen fejl. Klassen passer bare ikke på nogen objekter, og laget ser tomt ud.
+:::
+
+Du behøver ikke skrive udtrykkene selv. [Class wizard](/gc2/skemaindstillinger/kort/class-wizard) laver en klasse pr. værdi eller pr. interval med udtrykkene udfyldt. Alle muligheder i udtryk er beskrevet i [Klasser og udtryk](/gc2/skemaindstillinger/kort/klasser-og-udtryk).
+
+## Når du trykker Opdater
+
+Ændringer i fanerne gemmes først, når du trykker på <MenuPath items="Opdater" /> over fanerne. Knappen gemmer klassen med alle tre faner på én gang. Derefter gør GC2 følgende:
+
+1. Skriver lagets kortdefinition igen, så WMS'en tegner med den nye stil.
+2. Opdaterer signaturforklaringen.
+3. Rydder lagets tile cache, så Vidi henter nye kortbilleder.
+
+<MenuPath items="Tilføj" /> og <MenuPath items="Slet" /> under <MenuPath items="Symbols" /> og <MenuPath items="Labels" /> gemmer med det samme.
+
+Tryk på <MenuPath items="Opdater" />, før du vælger en anden klasse eller et andet lag.
+
+## Eksempel: Style bålpladser
+
+Laget `balpladser_2026` er punkter med bålpladser. Det har bl.a. felterne `navn` og `type`. Da laget blev importeret, gav GC2 det én klasse, `Unnamed class`, med en cirkel i en tilfældig farve. I eksemplet giver du klassen et navn, en orange cirkel med hvid kant og bålpladsens navn som label.
+
+### Find laget
+
+1. Klik på <MenuPath items="Kort" />.
+2. Fold laggruppen ud i lagtræet til venstre. Laget ligger i `Ungrouped`, fordi det ikke har en gruppe.
+3. Klik på lagets navn. Fanen <MenuPath items="Klasser" /> åbner med lagets klasser.
+4. Sæt flueben ved laget, så det vises i kortet. Klik på ikonet med fire pile til højre for laget for at zoome til det.
+
+<figure class="centered-figure">
+  <img src={findSvg} alt="Lagtræet med laget balpladser_2026 valgt og afkrydset under Ungrouped. Til højre er fanen Klasser åben med én klasse, Unnamed class. Laget, fanen Klasser og klassen er markeret" style={{ width: '605px', maxWidth: '100%' }} />
+  <figcaption>Laget er valgt, og fanen Klasser viser lagets ene klasse.</figcaption>
+</figure>
+
+### Giv klassen et navn
+
+1. Klik på `Unnamed class` i listen. Fanerne <MenuPath items="Base" />, <MenuPath items="Symbols" /> og <MenuPath items="Labels" /> under listen bliver aktive.
+2. På fanen <MenuPath items="Base" /> skriver du `Bålpladser` i **Name**.
+
+Lad **Expression** være tomt, så klassen tegner alle bålpladser. Listen viser først det nye navn, når klassen er gemt.
+
+<figure class="centered-figure">
+  <img src={navnSvg} alt="Klassen Unnamed class er valgt, og fanen Base er åben. Name er rettet til Bålpladser. Klassen, fanen Base og feltet Name er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Klassens navn rettes på fanen Base.</figcaption>
+</figure>
+
+### Ret symbolet
+
+1. Klik på fanen <MenuPath items="Symbols" />, og klik på `Symbol 1` i listen.
+2. Ret felterne:
+
+   | Felt | Værdi | Betydning |
+   |---|---|---|
+   | **Color** | `#E65100` | Cirklens farve |
+   | **Outline color** | `#FFFFFF` | Kantens farve |
+   | **Symbol** | `circle` | Symbolet. GC2 har sat det ved importen. |
+   | **Size** | `12` | Cirklens højde i pixel |
+   | **Line width** | `2` | Kantens bredde i pixel |
+
+<figure class="centered-figure">
+  <img src={symbolSvg} alt="Fanen Symbols med Symbol 1 valgt. Color er #E65100, Outline color er hvid, Symbol er circle, Size er 12 og Line width er 2. Fanen Symbols, Symbol 1 og felterne fra Color til Line width er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Symbolet er en orange cirkel med hvid kant.</figcaption>
+</figure>
+
+### Tilføj en label
+
+1. Klik på fanen <MenuPath items="Labels" />, og klik på <MenuPath items="Tilføj" />. GC2 tilføjer en label og gemmer klassen med det samme.
+2. Klik på den nye label i listen.
+3. Ret felterne:
+
+   | Felt | Værdi | Betydning |
+   |---|---|---|
+   | **Name** | `Navn` | Navnet i listen. Det vises ikke i kortet. |
+   | **Text** | `[navn]` | Teksten. `[navn]` er værdien i feltet `navn`. |
+   | **Position** | `↑` | Teksten står over punktet. |
+   | **Size** | `9` | Skriftstørrelse |
+   | **Color** | `#3E2723` | Tekstens farve |
+   | **Outline color** | `#FFFFFF` | En hvid kant om bogstaverne, så teksten kan læses på kortet |
+   | **Offset Y** | `-6` | Flytter teksten 6 pixel op, så den ikke rører cirklen |
+
+<figure class="centered-figure">
+  <img src={labelSvg} alt="Fanen Labels med labelen Navn valgt. Name er Navn, Text er [navn], Position er en pil op, Size er 9, Color er #3E2723, Outline color er hvid og Offset Y er -6. Knappen Tilføj, labelen og de rettede felter er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Labelen viser værdien i feltet navn over punktet.</figcaption>
+</figure>
+
+### Gem og kontrollér resultatet
+
+1. Tryk på <MenuPath items="Opdater" />. GC2 skriver "Stil er opdateret".
+2. Kontrollér kortet i GC2. Bålpladserne er nu orange cirkler med deres navn.
+
+<figure class="centered-figure">
+  <img src={resultatGc2Svg} alt="Fanen Labels med knappen Opdater markeret. Kortet til højre viser seks orange cirkler med navne som Bålplads ved Ørnsø og Bålplads på engen" style={{ width: '100%', maxWidth: '795px' }} />
+  <figcaption>Efter Opdater tegner GC2 laget med den nye stil.</figcaption>
+</figure>
+
+3. Åbn laget i Vidi. Laget vises som tiles, så Vidi viser den samme styling.
+
+<figure class="centered-figure">
+  <img src={resultatImg.src} alt="Vidi over Silkeborg med seks orange cirkler med hvid kant. Over hver cirkel står bålpladsens navn, f.eks. Bålplads ved Ørnsø og Bålplads på engen" style={{ width: '100%' }} />
+  <figcaption>Bålpladserne i Vidi med den nye styling. Baggrundskort © OpenStreetMap-bidragydere.</figcaption>
+</figure>
+
+Klassens navn står nu også i signaturforklaringen. Se [Signaturforklaring](/gc2/skemaindstillinger/kort/signaturforklaring).
+
+:::tip[Ser laget ikke ud som forventet?]
+Er laget tomt i kortet, så tjek først, at det har mindst én klasse, og at klassen har et symbol med en farve. Har laget QML-styling, tegner GC2 det ikke med klasserne. Se [QML-styling fra QGIS](/gc2/skemaindstillinger/kort/qml-og-qgis-styling).
+:::

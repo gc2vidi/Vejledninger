@@ -265,6 +265,36 @@ Svaret er almindelig JSON med felternes typer i `schema` og rækkerne i `data`:
 
 Alle kald og deres parametre står i [Swagger UI](#den-fulde-reference).
 
+### Klasser
+
+Et lags klasser kan læses og rettes med REST API'et. Det er praktisk, når mange lag skal have de samme klasser, eller når stilen skal kopieres mellem to installationer. Klasserne er de samme som under <MenuPath items="Kort" />, se [Klasser og udtryk](/gc2/skemaindstillinger/kort/klasser-og-udtryk).
+
+Laget angives med skema, tabel og geometrikolonne, f.eks. `natur.balpladser_2026.the_geom`. Hver klasse, hvert symbol og hver label har et fast id, som står i svaret.
+
+| Kald | Bruges til |
+|---|---|
+| `GET /api/v4/layers/{lag}/classes` | Alle lagets klasser med symboler og labels |
+| `POST /api/v4/layers/{lag}/classes` | Opret en klasse |
+| `PATCH /api/v4/layers/{lag}/classes/{id}` | Ret en klasse. Felter, du ikke sender med, bevares. |
+| `DELETE /api/v4/layers/{lag}/classes/{id}` | Slet en klasse |
+| `/api/v4/layers/{lag}/classes/{id}/styles` | Klassens symboler |
+| `/api/v4/layers/{lag}/classes/{id}/labels` | Klassens labels |
+
+Eksemplet herunder opretter en klasse med en grøn cirkel for shelterne:
+
+```bash
+curl -X POST "https://gc2.example.dk/api/v4/layers/natur.balpladser_2026.the_geom/classes" \
+  -H "Authorization: Bearer $GC2_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Shelter", "sortid": 5, "expression": "'"'"'[type]'"'"' = '"'"'Shelter og bål'"'"'", "styles": [{"symbol": "circle", "size": 12, "color": "#2E7D32"}]}'
+```
+
+Svaret er `201` med klassens adresse. En rettelse med `PATCH` svarer `303`, og en sletning svarer `204`. Hvert kald skriver lagets kortopsætning igen, så GC2 tegner med det samme laget med de nye klasser.
+
+:::caution[Ryd tile cache bagefter]
+Et kald til API'et rydder ikke lagets tile cache. Ryd cachen bagefter, ellers kan Vidi vise den gamle stil. Se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache).
+:::
+
 ## OGC API Features
 
 OGC API Features er en åben standard for at hente objekter som GeoJSON over HTTP. Mange programmer og biblioteker kan bruge den direkte, f.eks. QGIS. Adressen er:

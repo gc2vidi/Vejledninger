@@ -16,7 +16,7 @@ Du opretter og importerer lag med <MenuPath items="Nyt lag" /> i værktøjslinje
 | <MenuPath items="Tilføj billeder" /> | Brug et billede som lag, f.eks. et ortofoto. |
 | <MenuPath items="Database view" /> | Opret et lag ud fra en SQL-forespørgsel. |
 | <MenuPath items="Tomt lag" /> | Opret en tom tabel, som udfyldes i Vidi eller GC2. |
-| <MenuPath items="QGIS" /> | Hent styling fra et QGIS-projekt, se [QML og QGIS-styling](/gc2/skemaindstillinger/kort/qml-og-qgis-styling). |
+| <MenuPath items="QGIS" /> | Brug et QGIS-projekt til at tegne lag, der findes i GC2, se [QML-styling fra QGIS](/gc2/skemaindstillinger/kort/qml-og-qgis-styling). |
 
 Fanen <MenuPath items="OSM" /> er kun aktiv, hvis installationen er sat op til at importere OpenStreetMap-data.
 
@@ -58,7 +58,7 @@ En CSV-fil skal have koordinaterne i to kolonner. GC2 finder dem, når de hedder
 ### Det gør GC2 ved importen
 
 - Tabellen får primærnøglen `gid` og geometrifeltet `the_geom`.
-- Laget får én klasse med en tilfældig farve. Ret den under [Kort](/gc2/skemaindstillinger/kort/klasser-symboler-og-labels).
+- Laget får én klasse med en tilfældig farve. Ret den under [Kort](/gc2/skemaindstillinger/kort/styling).
 - **Skrivebar** er slået til. Se [Editerbare lag](/gc2/skemaindstillinger/database/editerbare-lag).
 
 Giv derefter laget titel, gruppe og Sort id, se [Lagets grundindstillinger](/gc2/skemaindstillinger/database/lagets-grundindstillinger). Fejl fra importen står under fanen <MenuPath items="Log" />.

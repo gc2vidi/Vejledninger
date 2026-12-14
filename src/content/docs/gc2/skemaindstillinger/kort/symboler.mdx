@@ -1,0 +1,212 @@
+---
+title: Symboler
+description: Felterne på fanen Symbols, flere symboler i én klasse og opskrifter på stiplede linjer, skravering, pile m.m.
+---
+
+import symbol1Svg from '../../resources/gc2-kort-symboler-1-symbol1.svg?url';
+import symbol2Svg from '../../resources/gc2-kort-symboler-2-symbol2.svg?url';
+import resultatSvg from '../../resources/gc2-kort-symboler-3-resultat.svg?url';
+import stipletImg from '../../resources/gc2-kort-symbol-stiplet.png';
+import kantImg from '../../resources/gc2-kort-symbol-kant.png';
+import pileImg from '../../resources/gc2-kort-symbol-pile.png';
+import startSlutImg from '../../resources/gc2-kort-symbol-start-slut.png';
+import fladeImg from '../../resources/gc2-kort-symbol-flade.png';
+import skraveringImg from '../../resources/gc2-kort-symbol-skravering.png';
+import prikkerImg from '../../resources/gc2-kort-symbol-prikker.png';
+import midtpunktImg from '../../resources/gc2-kort-symbol-midtpunkt.png';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Et symbol bestemmer, hvordan en klasses objekter tegnes: farve, kant, stregbredde, et punktsymbol osv. En klasse kan have flere symboler. De tegnes oven på hinanden efter **Sort id**, med det laveste tal nederst. Med to eller flere symboler kan du f.eks. tegne en linje med kant eller en flade med både skravering og omrids.
+
+Symbolerne ligger på fanen <MenuPath items="Symbols" /> under klasselisten. Se [Sådan virker styling](/gc2/skemaindstillinger/kort/styling), hvis du ikke har rettet et symbol før.
+
+## Fanen Symbols
+
+Fanen har en liste med klassens symboler og under den felterne for det valgte symbol.
+
+- <MenuPath items="Tilføj" /> tilføjer et tomt symbol med det næste **Sort id** (10, 20, 30 osv.) og gemmer klassen med det samme.
+- <MenuPath items="Slet" /> sletter det valgte symbol og gemmer klassen med det samme.
+- Ændringer i felterne gemmes først, når du trykker på <MenuPath items="Opdater" />.
+
+### Felterne
+
+| Felt | Betydning |
+| --- | --- |
+| **Sort id** | Symbolets plads. Det laveste tal tegnes nederst. |
+| **Name** | Navnet i listen. Det vises ikke i kortet. |
+| **Color** | Fyldfarven for punkter og flader, og farven på en linje |
+| **Outline color** | Kantfarven om punktsymboler og flader |
+| **Pattern** | Et streg-mønster for linjer og kanter, f.eks. `8 4` for 8 pixel streg og 4 pixel mellemrum |
+| **line cap** | Enden af linjer og streger: `round` (standard), `butt` eller `square` |
+| **Symbol** | Punktsymbolet eller fyldsymbolet. Tomt giver en hel linje eller en fyldt flade. Se [De indbyggede symboler](#de-indbyggede-symboler). |
+| **Size** | Symbolets højde i pixel. For skravering er det afstanden mellem stregerne. |
+| **Line width** | Stregbredden i pixel for linjer og kanter |
+| **Angle** | Drejer symbolet. Vinklen er i grader mod uret. |
+| **Gap** | Afstanden i pixel mellem symboler, der gentages langs en linje eller i en flade. Et negativt tal drejer symbolerne med linjen. |
+| **Opacity** | Dækkevne fra 0 (usynlig) til 100 (helt dækkende) |
+| **Geomtransform** | Tegner symbolet et andet sted end selve objektet, f.eks. i linjens start eller ende eller i fladens midte. Se [Opskrifter](#opskrifter). |
+| **Min size** og **Max size** | Den mindste og største størrelse, når symbolerne skaleres med målestokken. Se **Symbol scale denominator** i [Lagindstillinger](/gc2/skemaindstillinger/kort/lagindstillinger). |
+| **Offset X** og **Offset Y** | Flytter symbolet et antal pixel til højre (X) og ned (Y). Negative tal flytter til venstre og op. |
+| **Polar offset radius** og **Polar offset angle** | Flytter symbolet en afstand i en retning i stedet for X og Y |
+
+**Size**, **Line width**, **Angle** og felterne til offset kan også hente værdien fra et talfelt i laget. Vælg feltet i listen, eller skriv navnet. Med **Size** sat til feltet `gid` tegnes bålplads 1 med 1 pixel og bålplads 6 med 6 pixel.
+
+### De indbyggede symboler
+
+| Symbol | Bruges til |
+| --- | --- |
+| `circle`, `square`, `triangle` | Punkter. Også som fyld med **Gap**, se [Prikker](#prikker). |
+| `star` | En stjerne. Den står ikke i listen, men du kan skrive navnet i feltet. |
+| `hatch1` | Skravering af flader |
+| `arrow`, `arrow2` | Pile, f.eks. langs en linje |
+
+Listen har også `dashed1`, `dot-dot`, `dashed-line-short`, `dashed-line-long`, `dash-dot` og `dash-dot-dot`. De giver ikke stiplede linjer i den nuværende version. Brug **Pattern** i stedet, se [Stiplet linje](#stiplet-linje).
+
+Et symbol kan også være en SVG- eller billedfil. Se [SVG- og billedsymboler](/gc2/skemaindstillinger/kort/svg-og-billedsymboler).
+
+## Eksempel: Vandløb med kant
+
+Laget `beskyttede_vandloeb` er tegnet med én blå linje. I eksemplet får linjen en mørk kant. Det gør du med to symboler: en bred mørk linje nederst og en smal lys linje ovenpå.
+
+### Gør det første symbol bredt og mørkt
+
+1. Vælg laget `Beskyttede vandløb` under <MenuPath items="Kort" />, og klik på klassen.
+2. Klik på fanen <MenuPath items="Symbols" />, og klik på `Symbol 1`.
+3. Ret **Color** til `#0D47A1` og **Line width** til `6`.
+
+<figure class="centered-figure">
+  <img src={symbol1Svg} alt="Fanen Symbols med Symbol 1 valgt. Color er #0D47A1, og Line width er 6. Fanen, Symbol 1 og de to felter er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Det første symbol bliver kanten.</figcaption>
+</figure>
+
+### Tilføj et lyst symbol ovenpå
+
+1. Klik på <MenuPath items="Tilføj" /> over symbollisten. Et nyt symbol uden navn får **Sort id** `20`.
+2. Klik på det nye symbol.
+3. Skriv `Symbol 2` i **Name**, ret **Color** til `#90CAF9` og **Line width** til `2`.
+
+<figure class="centered-figure">
+  <img src={symbol2Svg} alt="Symbollisten med Symbol 1 og Symbol 2. Symbol 2 er valgt med Name Symbol 2, Color #90CAF9 og Line width 2. Tilføj, Symbol 2 og felterne er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Det andet symbol har det højeste Sort id og tegnes derfor ovenpå.</figcaption>
+</figure>
+
+### Gem og se resultatet
+
+Tryk på <MenuPath items="Opdater" />. Vandløbene tegnes nu som en lys linje med mørk kant.
+
+<figure class="centered-figure">
+  <img src={resultatSvg} alt="Kortet over Silkeborg med vandløb tegnet som en lyseblå linje med mørkeblå kant. Klassen har nu Symbol 1 og Symbol 2. Opdater er markeret" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>To symboler oven på hinanden giver en linje med kant.</figcaption>
+</figure>
+
+<MediaPlaceholder
+  title="Tilføj et ekstra symbol"
+  file="gc2-kort-symboler-ekstra-symbol.gif"
+  format="GIF"
+>
+Vælg Beskyttede vandløb, åbn klassen og fanen Symbols. Ret Symbol 1 til mørk og bred, klik Tilføj, vælg det nye symbol, giv det navn, lys farve og bredde 2, og tryk Opdater. Vis kortet bagefter.
+</MediaPlaceholder>
+
+## Opskrifter
+
+Opskrifterne viser de felter, der skal udfyldes. Felter, der ikke er nævnt, er tomme. Står der flere symboler, tilføjer du dem i rækkefølge, så det første har det laveste **Sort id**.
+
+<div class="symbol-recipes" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.5rem' }}>
+
+<div>
+
+### Stiplet linje
+
+Ét symbol: **Color** `#1565C0`, **Line width** `2`, **Pattern** `8 4`.
+
+<img src={stipletImg.src} alt="En blå stiplet linje" style={{ width: '300px', maxWidth: '100%' }} />
+
+</div>
+
+<div>
+
+### Linje med kant
+
+1: **Color** `#0D47A1`, **Line width** `6`.
+2: **Color** `#90CAF9`, **Line width** `2`.
+
+<img src={kantImg.src} alt="En lyseblå linje med mørkeblå kant" style={{ width: '300px', maxWidth: '100%' }} />
+
+</div>
+
+<div>
+
+### Pile langs linjen
+
+1: **Color** `#1565C0`, **Line width** `2`.
+2: **Symbol** `arrow2`, **Color** `#1565C0`, **Size** `10`, **Gap** `-60`.
+
+Pilene peger i den retning, linjen er tegnet i.
+
+<img src={pileImg.src} alt="En blå linje med pile for hver 60 pixel" style={{ width: '300px', maxWidth: '100%' }} />
+
+</div>
+
+<div>
+
+### Start og slut på linjen
+
+1: **Color** `#1565C0`, **Line width** `2`.
+2: **Symbol** `square`, **Color** `#388E3C`, **Size** `8`, **Geomtransform** `start`.
+3: **Symbol** `circle`, **Color** `#D32F2F`, **Size** `8`, **Geomtransform** `end`.
+
+<img src={startSlutImg.src} alt="Blå linjer med en grøn firkant i starten og en rød cirkel i enden" style={{ width: '300px', maxWidth: '100%' }} />
+
+</div>
+
+<div>
+
+### Flade med kant
+
+Ét symbol: **Color** `#CE93D8`, **Outline color** `#6A1B9A`, **Line width** `2`.
+
+**Line width** er kantens bredde.
+
+<img src={fladeImg.src} alt="En lilla flade med mørk lilla kant" style={{ width: '300px', maxWidth: '100%' }} />
+
+</div>
+
+<div>
+
+### Skravering
+
+1: **Symbol** `hatch1`, **Color** `#6A1B9A`, **Size** `10`, **Line width** `1`.
+2: **Outline color** `#6A1B9A`, **Line width** `2`.
+
+**Size** er afstanden mellem stregerne. **Angle** `90` vender stregene den anden vej, og `-45` giver vandrette streger.
+
+<img src={skraveringImg.src} alt="En flade med skrå lilla streger og lilla kant" style={{ width: '300px', maxWidth: '100%' }} />
+
+</div>
+
+<div>
+
+### Prikker
+
+1: **Symbol** `circle`, **Color** `#6A1B9A`, **Size** `4`, **Gap** `12`.
+2: **Outline color** `#6A1B9A`, **Line width** `2`.
+
+<img src={prikkerImg.src} alt="En flade fyldt med lilla prikker og lilla kant" style={{ width: '300px', maxWidth: '100%' }} />
+
+</div>
+
+<div>
+
+### Symbol i fladens midte
+
+1: **Color** `#CE93D8`, **Opacity** `50`, **Outline color** `#6A1B9A`, **Line width** `1`.
+2: **Symbol** `star`, **Color** `#6A1B9A`, **Size** `16`, **Geomtransform** `centroid`.
+
+<img src={midtpunktImg.src} alt="En halvgennemsigtig lilla flade med en stjerne i midten" style={{ width: '300px', maxWidth: '100%' }} />
+
+</div>
+
+</div>
+
+**Geomtransform** har flere muligheder: `vertices` tegner symbolet i hvert knækpunkt, `bbox` tegner objektets omskrevne rektangel, og `labelpnt` og `labelpoly` tegner symbolet ved labelen.

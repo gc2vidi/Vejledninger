@@ -1,0 +1,180 @@
+---
+title: Klasser og udtryk
+description: Tilføj, ret og sortér klasser, og skriv udtryk, der vælger objekterne
+---
+
+import tilfoejSvg from '../../resources/gc2-kort-klasser-1-tilfoej.svg?url';
+import baseSvg from '../../resources/gc2-kort-klasser-2-base.svg?url';
+import forkertSvg from '../../resources/gc2-kort-klasser-3-forkert.svg?url';
+import sortidSvg from '../../resources/gc2-kort-klasser-4-sortid.svg?url';
+import resultatSvg from '../../resources/gc2-kort-klasser-5-resultat.svg?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Denne side beskriver klasselisten, fanen <MenuPath items="Base" /> og de udtryk, som vælger, hvilke objekter en klasse tegner. Hvordan GC2 bruger klasserne, er forklaret i [Sådan virker styling](/gc2/skemaindstillinger/kort/styling). Vil du have GC2 til at lave klasserne, så se [Class wizard](/gc2/skemaindstillinger/kort/class-wizard).
+
+## Klasselisten
+
+Når du klikker på et lag under <MenuPath items="Kort" />, viser fanen <MenuPath items="Klasser" /> lagets klasser sorteret efter **Sort id**. Knapperne over listen:
+
+| Knap | Gør |
+| --- | --- |
+| <MenuPath items="Tilføj" /> | Tilføjer en tom klasse, `Unnamed class`, og gemmer den med det samme. Klassen har intet symbol og tegner derfor intet, før du tilføjer et. |
+| <MenuPath items="Slet" /> | Sletter den valgte klasse, når du har bekræftet det. |
+| <MenuPath items="Kopier fra" /> | Erstatter lagets klasser med klasserne fra det lag, du vælger i listen til højre for knappen. Vælg laget først, og klik så på knappen. |
+
+:::caution[Kopier fra overskriver]
+<MenuPath items="Kopier fra" /> sletter lagets egne klasser uden at spørge. Udtrykkene og labels kopieres, som de er. Bruger de felter, der ikke findes i laget, passer klasserne ikke på nogen objekter.
+:::
+
+## Fanen Base
+
+Klik på en klasse i listen for at åbne den. Fanen <MenuPath items="Base" /> har klassens egne indstillinger:
+
+| Felt | Betydning |
+| --- | --- |
+| **Sort id** | Klassens plads i rækkefølgen. GC2 prøver klasserne fra det laveste tal. |
+| **Name** | Navnet i klasselisten og i signaturforklaringen |
+| **Expression** | Udtrykket, der vælger objekterne. Tomt betyder alle objekter. |
+| **Min scale denominator** | Klassen tegnes kun, når du er zoomet ud til målestokken eller længere. Med `5000` tegnes klassen ved 1:5.000, 1:10.000 osv., men ikke ved 1:2.000. |
+| **Max scale denominator** | Klassen tegnes kun, når du er zoomet ind til målestokken eller længere. Med `25000` tegnes klassen ved 1:25.000, 1:10.000 osv., men ikke ved 1:50.000. |
+| **Leader: on**, **gridstep**, **maxdistance**, **color** | Tegner en streg fra en label til objektet, når GC2 har måttet flytte labelen. Se [Labels](/gc2/skemaindstillinger/kort/labels). |
+
+Med **Min scale denominator** og **Max scale denominator** kan du f.eks. vise et lag forenklet langt ude og detaljeret tæt på. Lav to klasser med samme udtryk, og giv dem hver sit målestoksinterval.
+
+Husk at trykke på <MenuPath items="Opdater" /> efter ændringer på fanen <MenuPath items="Base" />.
+
+## Eksempel: Vis bålhytter i en anden farve
+
+Laget `balpladser_2026` har én klasse, `Bålpladser`, uden udtryk. Den tegner alle bålpladser som orange cirkler, se eksemplet i [Sådan virker styling](/gc2/skemaindstillinger/kort/styling#eksempel-style-bålpladser). I dette eksempel får bålhytterne, dvs. objekter med `type` = `Bålhytte`, deres egen brune klasse.
+
+### Tilføj klassen
+
+Klik på <MenuPath items="Tilføj" /> over klasselisten. En ny klasse, `Unnamed class`, står øverst i listen. Den har ingen **Sort id** endnu.
+
+<figure class="centered-figure">
+  <img src={tilfoejSvg} alt="Fanen Klasser efter et klik på Tilføj. Listen har en ny klasse, Unnamed class, uden Sort id over klassen Bålpladser med Sort id 1. Knappen Tilføj og den nye klasse er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Tilføj laver en tom klasse.</figcaption>
+</figure>
+
+### Giv klassen et udtryk
+
+1. Klik på `Unnamed class`.
+2. Udfyld fanen <MenuPath items="Base" />:
+
+   | Felt | Værdi |
+   | --- | --- |
+   | **Sort id** | `10` |
+   | **Name** | `Bålhytter` |
+   | **Expression** | `'[type]' = 'Bålhytte'` |
+
+<figure class="centered-figure">
+  <img src={baseSvg} alt="Fanen Base for den nye klasse med Sort id 10, Name Bålhytter og Expression '[type]' = 'Bålhytte'. Klassen og de tre felter er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Udtrykket vælger objekter, hvor feltet type er Bålhytte.</figcaption>
+</figure>
+
+### Tilføj symbol og label
+
+Den nye klasse har hverken symbol eller label. Tilføj dem på samme måde som i [Sådan virker styling](/gc2/skemaindstillinger/kort/styling#ret-symbolet):
+
+1. På fanen <MenuPath items="Symbols" /> klikker du på <MenuPath items="Tilføj" />, vælger det nye symbol og sætter **Symbol** `circle`, **Color** `#6D4C41`, **Outline color** `#FFFFFF`, **Size** `12` og **Line width** `2`.
+2. På fanen <MenuPath items="Labels" /> klikker du på <MenuPath items="Tilføj" />, vælger den nye label og udfylder den som labelen på `Bålpladser`, dvs. **Text** `[navn]`, **Position** `↑` osv.
+3. Tryk på <MenuPath items="Opdater" />.
+
+### Kontrollér rækkefølgen
+
+Bålhytterne er stadig orange i kortet. `Bålpladser` har **Sort id** `1` og kommer derfor før `Bålhytter` med `10`. Da `Bålpladser` ikke har et udtryk, passer den på alle objekter, og GC2 når aldrig til `Bålhytter`.
+
+<figure class="centered-figure">
+  <img src={forkertSvg} alt="Klasselisten med Bålpladser med Sort id 1 øverst og Bålhytter med Sort id 10 under. Kortet viser alle seks bålpladser som orange cirkler" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Bålpladser kommer først og tegner alle objekter, også bålhytterne.</figcaption>
+</figure>
+
+1. Klik på `Bålpladser` i listen.
+2. Ret **Sort id** til `20` på fanen <MenuPath items="Base" />.
+3. Tryk på <MenuPath items="Opdater" />.
+
+<figure class="centered-figure">
+  <img src={sortidSvg} alt="Klassen Bålpladser er valgt, og Sort id er rettet til 20 på fanen Base. Klassen, knappen Opdater og feltet Sort id er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Klassen uden udtryk skal have det højeste Sort id.</figcaption>
+</figure>
+
+Nu kommer `Bålhytter` først. De to bålhytter tegnes brune, og resten tegnes stadig orange af `Bålpladser`.
+
+<figure class="centered-figure">
+  <img src={resultatSvg} alt="Klasselisten med Bålhytter med Sort id 10 og Bålpladser med Sort id 20. I kortet er Bålplads ved Ørnsø og Bålplads ved skovsøen brune, de andre fire orange" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>To bålhytter i brunt, resten i orange.</figcaption>
+</figure>
+
+:::tip[Giv klasserne Sort id med afstand]
+Brug 10, 20, 30 osv. Så kan du senere indsætte en klasse imellem, f.eks. med 15, uden at rette de andre. Class wizard gør det samme.
+:::
+
+## Udtryk
+
+Udtrykket i **Expression** er et MapServer-udtryk. Det sammenligner et eller flere felter i objektet med en værdi. Alle eksempler herunder er testet på lagene i eksemplerne.
+
+### Felter og værdier
+
+- Et felt skrives i firkantede parenteser, f.eks. `[type]`.
+- Er feltet tekst, skal både feltet og værdien stå i anførselstegn: `'[type]' = 'Bålplads'`. Dobbelte anførselstegn virker også.
+- Er feltet et tal, skrives både felt og værdi uden anførselstegn: `[areal_ha] > 5`.
+- Store og små bogstaver tæller med. `'[type]' = 'bålplads'` passer ikke på `Bålplads`.
+
+:::caution[Tekst uden anførselstegn passer aldrig]
+`[type] = 'Bålplads'` giver ingen fejl, men passer ikke på nogen objekter. Laget ser tomt ud. Sæt anførselstegn om feltet: `'[type]' = 'Bålplads'`.
+:::
+
+### Sammenligninger
+
+| Udtryk | Passer på |
+| --- | --- |
+| `'[type]' = 'Bålplads'` | `type` er Bålplads |
+| `'[type]' != 'Bålplads'` | `type` er alt andet end Bålplads |
+| `[areal_ha] > 5` | større end 5. Brug også `<`, `>=` og `<=`. |
+| `[x] >= 530000 AND [x] <= 535000` | mellem to værdier |
+| `'[type]' IN 'Bålplads,Bålhytte'` | en af værdierne i listen |
+| `'[besig_dato]' > '2020-01-01'` | datoer efter 1. januar 2020. Skriv datoen som år-måned-dag. |
+| `'[oprindelse]' = ''` | objekter, hvor feltet er tomt (NULL) |
+| `'[oprindelse]' != ''` | objekter, hvor feltet har en værdi |
+
+:::caution[Ingen mellemrum i IN-lister]
+`'[type]' IN 'Bålplads, Bålhytte'` passer kun på Bålplads. Mellemrummet efter kommaet bliver en del af værdien ` Bålhytte`, som ikke findes.
+:::
+
+### Flere betingelser
+
+Kombinér betingelser med `AND`, `OR` og `NOT`. Brug parenteser, når du blander dem:
+
+| Udtryk | Passer på |
+| --- | --- |
+| `'[type]' = 'Bålplads' AND [gid] > 3` | begge dele |
+| `'[type]' = 'Bålplads' OR '[type]' = 'Bålhytte'` | den ene eller den anden |
+| `NOT ('[type]' = 'Bålplads')` | alt andet end Bålplads |
+| `'[natyp_navn]' = 'Sø' AND [areal_ha] > 5` | søer over 5 ha |
+
+### Mønstre
+
+Med `~` passer udtrykket, hvis teksten indeholder et mønster (et regulært udtryk):
+
+| Udtryk | Passer på |
+| --- | --- |
+| `'[navn]' ~ 'ved'` | navne, der indeholder `ved` |
+| `'[navn]' ~ '^Bålplads ved'` | navne, der starter med `Bålplads ved` |
+| `'[status]' ~* 'gældende'` | `~*` er uden forskel på store og små bogstaver |
+
+`~*` virker kun på bogstaverne a–z. `'[status]' ~* 'GÆLDENDE'` passer ikke på `Gældende`, fordi Æ og æ ikke regnes for det samme bogstav.
+
+### Funktioner
+
+Du kan bruge funktioner som `lower()` i udtryk, f.eks. `lower('[type]') = 'bålplads'`. Undgå `length()` på tekst med æ, ø og å. Funktionen tæller bytes, ikke bogstaver, så `Bålplads` har længden 9.
+
+## Class item: en genvej til lag med én værdi pr. klasse
+
+Hvis alle klasser sammenligner det samme felt med en værdi, kan du sætte feltet i **Class item** under fanen <MenuPath items="Indstillinger" />. Så skriver du kun værdien i **Expression**, f.eks. `Bålplads` i stedet for `'[type]' = 'Bålplads'`.
+
+**Class item** gælder for alle lagets klasser. Med **Class item** kan du ikke bruge `AND`, `OR` eller mønstre i udtrykkene. Class wizard bruger ikke **Class item**, så det anbefales at lade feltet være tomt og skrive hele udtryk.
+
+## Klasser via API
+
+Klasserne kan også læses og rettes med GC2's API. Det er praktisk, når mange lag skal have de samme klasser. Se [GC2's API'er](/gc2/api#klasser).
