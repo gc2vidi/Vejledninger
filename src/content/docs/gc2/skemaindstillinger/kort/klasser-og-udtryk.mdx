@@ -3,6 +3,8 @@ title: Klasser og udtryk
 description: Tilføj, ret og sortér klasser, og skriv udtryk, der vælger objekterne
 ---
 
+import listeSvg from '../../resources/gc2-kort-klasser-0-liste.svg?url';
+import baseFaneSvg from '../../resources/gc2-kort-klasser-0b-base.svg?url';
 import tilfoejSvg from '../../resources/gc2-kort-klasser-1-tilfoej.svg?url';
 import baseSvg from '../../resources/gc2-kort-klasser-2-base.svg?url';
 import forkertSvg from '../../resources/gc2-kort-klasser-3-forkert.svg?url';
@@ -22,6 +24,11 @@ Når du klikker på et lag under <MenuPath items="Kort" />, viser fanen <MenuPat
 | <MenuPath items="Tilføj" /> | Tilføjer en tom klasse, `Unnamed class`, og gemmer den med det samme. Klassen har intet symbol og tegner derfor intet, før du tilføjer et. |
 | <MenuPath items="Slet" /> | Sletter den valgte klasse, når du har bekræftet det. |
 | <MenuPath items="Kopier fra" /> | Erstatter lagets klasser med klasserne fra det lag, du vælger i listen til højre for knappen. Vælg laget først, og klik så på knappen. |
+
+<figure class="centered-figure">
+  <img src={listeSvg} alt="Fanen Klasser for Beskyttede naturtyper (§3) med fem klasser, Eng, Hede, Mose, Overdrev og Sø, sorteret efter Sort id. Knapperne Tilføj, Slet og Kopier fra og klasselisten er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Knapperne over klasselisten og klasserne sorteret efter Sort id.</figcaption>
+</figure>
 
 :::caution[Kopier fra overskriver]
 <MenuPath items="Kopier fra" /> sletter lagets egne klasser uden at spørge. Udtrykkene og labels kopieres, som de er. Bruger de felter, der ikke findes i laget, passer klasserne ikke på nogen objekter.
@@ -43,6 +50,11 @@ Klik på en klasse i listen for at åbne den. Fanen <MenuPath items="Base" /> ha
 Med **Min scale denominator** og **Max scale denominator** kan du f.eks. vise et lag forenklet langt ude og detaljeret tæt på. Lav to klasser med samme udtryk, og giv dem hver sit målestoksinterval.
 
 Husk at trykke på <MenuPath items="Opdater" /> efter ændringer på fanen <MenuPath items="Base" />.
+
+<figure class="centered-figure">
+  <img src={baseFaneSvg} alt="Klassen Eng er valgt, og fanen Base viser Sort id 10, Name Eng, Expression [natyp_navn]=Eng, de to målestoksfelter og de fire Leader-felter. Klassen, Opdater og felterne er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Fanen Base for klassen Eng. Opdater gemmer ændringerne.</figcaption>
+</figure>
 
 ## Eksempel: Vis bålhytter i en anden farve
 
@@ -112,7 +124,7 @@ Brug 10, 20, 30 osv. Så kan du senere indsætte en klasse imellem, f.eks. med 1
 
 ## Udtryk
 
-Udtrykket i **Expression** er et MapServer-udtryk. Det sammenligner et eller flere felter i objektet med en værdi. Alle eksempler herunder er testet på lagene i eksemplerne.
+Udtrykket i **Expression** er et MapServer-udtryk. Det sammenligner et eller flere felter i objektet med en værdi. Alle eksempler herunder er testet i den MapServer, som GC2 bruger. Den fulde beskrivelse af udtrykkene står i [MapServers dokumentation om expressions](https://mapserver.org/mapfile/expressions.html) (på engelsk).
 
 ### Felter og værdier
 
@@ -134,6 +146,8 @@ Udtrykket i **Expression** er et MapServer-udtryk. Det sammenligner et eller fle
 | `[areal_ha] > 5` | større end 5. Brug også `<`, `>=` og `<=`. |
 | `[x] >= 530000 AND [x] <= 535000` | mellem to værdier |
 | `'[type]' IN 'Bålplads,Bålhytte'` | en af værdierne i listen |
+| `[areal_ha] IN '1,25'` | et af tallene i listen |
+| `'[type]' =* 'shelter'` | `type` er Shelter, uanset store og små bogstaver. Virker kun på bogstaverne a–z, se [Mønstre](#mønstre). |
 | `'[besig_dato]' > '2020-01-01'` | datoer efter 1. januar 2020. Skriv datoen som år-måned-dag. |
 | `'[oprindelse]' = ''` | objekter, hvor feltet er tomt (NULL) |
 | `'[oprindelse]' != ''` | objekter, hvor feltet har en værdi |
@@ -148,7 +162,7 @@ Kombinér betingelser med `AND`, `OR` og `NOT`. Brug parenteser, når du blander
 
 | Udtryk | Passer på |
 | --- | --- |
-| `'[type]' = 'Bålplads' AND [gid] > 3` | begge dele |
+| `[areal_ha] >= 10 AND [areal_ha] < 100` | objekter mellem 10 og 100 ha. Begge dele skal passe. |
 | `'[type]' = 'Bålplads' OR '[type]' = 'Bålhytte'` | den ene eller den anden |
 | `NOT ('[type]' = 'Bålplads')` | alt andet end Bålplads |
 | `'[natyp_navn]' = 'Sø' AND [areal_ha] > 5` | søer over 5 ha |
@@ -165,9 +179,23 @@ Med `~` passer udtrykket, hvis teksten indeholder et mønster (et regulært udtr
 
 `~*` virker kun på bogstaverne a–z. `'[status]' ~* 'GÆLDENDE'` passer ikke på `Gældende`, fordi Æ og æ ikke regnes for det samme bogstav.
 
-### Funktioner
+### Regning og funktioner
 
-Du kan bruge funktioner som `lower()` i udtryk, f.eks. `lower('[type]') = 'bålplads'`. Undgå `length()` på tekst med æ, ø og å. Funktionen tæller bytes, ikke bogstaver, så `Bålplads` har længden 9.
+Udtryk kan regne med tal og bruge funktioner:
+
+| Udtryk | Passer på |
+| --- | --- |
+| `[areal_ha] * 10000 > 200000` | regning med `+`, `-`, `*` og `/`. Her arealer over 200.000 m² |
+| `[gid] % 2 = 0` | `%` giver resten ved division. Her objekter med et lige `gid` |
+| `area([shape]) / 10000 > 25` | flader over 25 ha, beregnet ud fra geometrien. `[shape]` er objektets geometri, og arealet er i lagets enheder, f.eks. m² i EPSG:25832 |
+| `[shape] intersects fromText('POLYGON((...))')` | objekter, der rører en flade, som du skriver som WKT. Brug også `within`, `contains`, `touches` og `disjoint` |
+| `lower('[type]') = 'bålplads'` | tekst gjort til små bogstaver. `upper()` gør teksten til store bogstaver |
+| `initcap('[type]') = 'Bålplads'` | tekst med stort begyndelsesbogstav i hvert ord |
+| `('[type]' + ' ' + '[navn]') = 'Sø Sø'` | `+` sætter tekster sammen |
+
+`lower()` og `upper()` ændrer kun bogstaverne a–z. `upper('Bålplads')` giver `BåLPLADS`. Undgå også `length()` på tekst med æ, ø og å. Funktionen tæller bytes, ikke bogstaver, så `Bålplads` har længden 9.
+
+Se alle funktioner i [MapServers dokumentation](https://mapserver.org/mapfile/expressions.html#mapserver-expressions).
 
 ## Class item: en genvej til lag med én værdi pr. klasse
 

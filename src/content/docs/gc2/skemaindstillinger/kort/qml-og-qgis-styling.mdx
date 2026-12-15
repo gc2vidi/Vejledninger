@@ -5,6 +5,7 @@ description: Style et lag i QGIS, og brug stilen i GC2 som QML
 
 import indsaetSvg from '../../resources/gc2-kort-qml-1-indsaet.svg?url';
 import resultatSvg from '../../resources/gc2-kort-qml-2-resultat.svg?url';
+import projektGif from '../../resources/gc2-kort-qgis-projekt.gif?url';
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
@@ -98,6 +99,8 @@ GC2 afviser QML'en med en fejl, hvis den ikke er gyldig XML.
 
 ### Kontrollér resultatet
 
+Kortet i GC2 tegner nu laget med stilen fra QGIS:
+
 <figure class="centered-figure">
   <img src={resultatSvg} alt="Kortet i GC2 med de to Natura 2000-områder skraveret med grønne skrå streger, en mørkegrøn kant og navnene Gudenå og Gjern Bakker og Silkeborgskovene" style={{ width: '100%', maxWidth: '800px' }} />
   <figcaption>Laget tegnes nu af QGIS Server.</figcaption>
@@ -139,3 +142,21 @@ Laget tegnes nu igen med de klasser, det havde.
 ## Et helt QGIS-projekt
 
 Under <MenuPath items={["Database", "Nyt lag", "QGIS"]} /> kan du i stedet uploade et helt QGIS-projekt (`.qgs`). GC2 bruger så projektet til alle de lag i projektet, der kommer fra GC2's database. Lagene skal i forvejen findes i GC2. Se [Opret og importer lag](/gc2/skemaindstillinger/database/opret-og-importer-lag).
+
+Knappen <MenuPath items="Nyt lag" /> findes også over lagtræet under <MenuPath items="Kort" />. Sådan gør du:
+
+1. Klik på <MenuPath items={["Nyt lag", "QGIS"]} />.
+2. Klik på **Add Files**, og vælg projektfilen.
+3. Klik på **Start Upload**. GC2 viser bagefter, hvilke lag der nu bruger stilene fra projektet.
+4. Luk vinduet. Kortet viser de gamle billeder, indtil det henter nye. Zoom eller panorer, så ser du den nye stil.
+
+I eksemplet herunder har Natura 2000 grøn skravering og Fredede områder orange flade med stiplet kant i QGIS-projektet:
+
+<figure class="centered-figure">
+  <img src={projektGif} alt="Animation: Kortet viser Natura 2000 og Fredede områder med GC2's klasser. Under Nyt lag og QGIS tilføjes filen natur-stil.qgs, og Start Upload sender den. GC2 svarer, at natur.fredede_omraader og natur.natura2000_habitat nu bruger stilene fra projektet. Efter et zoom tegner kortet Natura 2000 med grøn skravering og Fredede områder med orange flade og stiplet kant" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>To lag får deres stil fra et QGIS-projekt.</figcaption>
+</figure>
+
+Databaseforbindelsen i projektet behøver ikke at virke på serveren. GC2 bruger kun skema- og tabelnavnet og sætter selv sin egen forbindelse ind.
+
+Ligesom med QML sætter GC2 lagenes **WMS kilde** til QGIS-projektet. Vil du tilbage til GC2's klasser, skal du tømme **WMS kilde** og **WMS EPSGs** i lagets avancerede lagindstillinger. Se [Gå tilbage til GC2's klasser](#gå-tilbage-til-gc2s-klasser), trin 2 og 3.

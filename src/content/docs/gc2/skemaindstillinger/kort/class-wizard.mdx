@@ -8,6 +8,7 @@ import uniqueSvg from '../../resources/gc2-kort-wizard-2-unique.svg?url';
 import symbolSvg from '../../resources/gc2-kort-wizard-3-symbol.svg?url';
 import opretSvg from '../../resources/gc2-kort-wizard-4-opret.svg?url';
 import resultatSvg from '../../resources/gc2-kort-wizard-5-resultat.svg?url';
+import uniqueGif from '../../resources/gc2-kort-wizard-unique.gif?url';
 import intervallerSvg from '../../resources/gc2-kort-wizard-6-intervaller.svg?url';
 import intervallerResultatSvg from '../../resources/gc2-kort-wizard-7-intervaller-resultat.svg?url';
 import clustersSvg from '../../resources/gc2-kort-wizard-8-clusters.svg?url';
@@ -113,13 +114,12 @@ Listen under <MenuPath items="Klasser" /> viser nu en klasse for hver naturtype.
 
 Navnene står også i signaturforklaringen. Vil du rette en farve eller et navn, gør du det på klassen som beskrevet i [Klasser og udtryk](/gc2/skemaindstillinger/kort/klasser-og-udtryk).
 
-<MediaPlaceholder
-  title="Unique-klasser fra start til slut"
-  file="gc2-kort-wizard-unique.gif"
-  format="GIF"
->
-Vælg Beskyttede naturtyper (§3), åbn Class wizard, vælg Unique, Felt natyp_navn og et farveskema, sæt Outline farve og Gennemsigtighed, sæt Force og klik Create unique values. Vis klasselisten og kortet bagefter.
-</MediaPlaceholder>
+Hele forløbet fra start til slut:
+
+<figure class="centered-figure">
+  <img src={uniqueGif} alt="Animation: Beskyttede naturtyper (§3) har ingen klasser og vises ikke i kortet. Class wizard åbnes, og på fanen Unique vælges Felt natyp_navn, et farveskema, Outline farve #757575 og Gennemsigtighed 80. Create unique values opretter fem klasser, og kortet tegner naturtyperne i farver" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Unique-klasser fra start til slut på et lag uden klasser.</figcaption>
+</figure>
 
 :::note[Felter uden værdi]
 Har nogle objekter ingen værdi i et tekstfelt, laver wizarden en klasse med et tomt navn og udtrykket `'[felt]'=''`. Klassen tegner objekterne uden værdi. Giv den et navn som `Ukendt`, så den kan læses i signaturforklaringen.

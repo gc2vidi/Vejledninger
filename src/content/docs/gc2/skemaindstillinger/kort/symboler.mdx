@@ -3,9 +3,15 @@ title: Symboler
 description: Felterne på fanen Symbols, flere symboler i én klasse og opskrifter på stiplede linjer, skravering, pile m.m.
 ---
 
+import faneSvg from '../../resources/gc2-kort-symboler-0-fane.svg?url';
 import symbol1Svg from '../../resources/gc2-kort-symboler-1-symbol1.svg?url';
 import symbol2Svg from '../../resources/gc2-kort-symboler-2-symbol2.svg?url';
 import resultatSvg from '../../resources/gc2-kort-symboler-3-resultat.svg?url';
+import ekstraGif from '../../resources/gc2-kort-symboler-ekstra-symbol.gif?url';
+import pattern1Img from '../../resources/gc2-kort-pattern-1-streg.png';
+import pattern2Img from '../../resources/gc2-kort-pattern-2-streg-prik.png';
+import pattern3Img from '../../resources/gc2-kort-pattern-3-round.png';
+import pattern4Img from '../../resources/gc2-kort-pattern-4-prikker.png';
 import stipletImg from '../../resources/gc2-kort-symbol-stiplet.png';
 import kantImg from '../../resources/gc2-kort-symbol-kant.png';
 import pileImg from '../../resources/gc2-kort-symbol-pile.png';
@@ -29,6 +35,11 @@ Fanen har en liste med klassens symboler og under den felterne for det valgte sy
 - <MenuPath items="Slet" /> sletter det valgte symbol og gemmer klassen med det samme.
 - Ændringer i felterne gemmes først, når du trykker på <MenuPath items="Opdater" />.
 
+<figure class="centered-figure">
+  <img src={faneSvg} alt="Fanen Symbols for klassen Beskyttede vandløb. Listen med Symbol 1 og Symbol 2 er markeret, og under den står felterne for Symbol 1, f.eks. Color #0D47A1 og Line width 6" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Klassen har to symboler. Felterne under listen hører til det valgte symbol.</figcaption>
+</figure>
+
 ### Felterne
 
 | Felt | Betydning |
@@ -37,7 +48,7 @@ Fanen har en liste med klassens symboler og under den felterne for det valgte sy
 | **Name** | Navnet i listen. Det vises ikke i kortet. |
 | **Color** | Fyldfarven for punkter og flader, og farven på en linje |
 | **Outline color** | Kantfarven om punktsymboler og flader |
-| **Pattern** | Et streg-mønster for linjer og kanter, f.eks. `8 4` for 8 pixel streg og 4 pixel mellemrum |
+| **Pattern** | Et streg-mønster for linjer og kanter, f.eks. `8 4` for 8 pixel streg og 4 pixel mellemrum. Se [Stiplede linjer med Pattern](#stiplede-linjer-med-pattern). |
 | **line cap** | Enden af linjer og streger: `round` (standard), `butt` eller `square` |
 | **Symbol** | Punktsymbolet eller fyldsymbolet. Tomt giver en hel linje eller en fyldt flade. Se [De indbyggede symboler](#de-indbyggede-symboler). |
 | **Size** | Symbolets højde i pixel. For skravering er det afstanden mellem stregerne. |
@@ -52,6 +63,23 @@ Fanen har en liste med klassens symboler og under den felterne for det valgte sy
 
 **Size**, **Line width**, **Angle** og felterne til offset kan også hente værdien fra et talfelt i laget. Vælg feltet i listen, eller skriv navnet. Med **Size** sat til feltet `gid` tegnes bålplads 1 med 1 pixel og bålplads 6 med 6 pixel.
 
+### Stiplede linjer med Pattern
+
+**Pattern** er en række tal, der skiftevis er længden af en streg og længden af et mellemrum, målt i pixel. `8 4` betyder 8 pixel streg og derefter 4 pixel mellemrum. Når alle tallene er brugt, starter mønsteret forfra og gentages langs hele linjen. Skriv tallene med mellemrum mellem dem. Du kan bruge så mange par, du vil. `10 4 2 4 2 4` giver f.eks. streg, prik, prik. Skriv altid et lige antal tal. Er antallet ulige, springer MapServer det sidste tal over.
+
+| Pattern | line cap | Line width | Resultat |
+| --- | --- | --- | --- |
+| `8 4` | `butt` | `4` | <img src={pattern1Img.src} alt="Blå streger, 8 pixel lange med 4 pixel mellemrum" style={{ width: '240px', maxWidth: '100%' }} /> |
+| `8 4 2 4` | `butt` | `4` | <img src={pattern2Img.src} alt="Blå streg-prik-linje: 8 pixel streg, 4 mellemrum, 2 pixel streg, 4 mellemrum" style={{ width: '240px', maxWidth: '100%' }} /> |
+| `8 8` | tom (`round`) | `4` | <img src={pattern3Img.src} alt="Blå streger med runde ender, 12 pixel lange med 4 pixel mellemrum" style={{ width: '240px', maxWidth: '100%' }} /> |
+| `0.1 8` | tom (`round`) | `5` | <img src={pattern4Img.src} alt="Blå runde prikker med lige stor afstand" style={{ width: '240px', maxWidth: '100%' }} /> |
+
+**line cap** bestemmer, hvordan enderne af hver streg ser ud. Standarden er `round`, og den giver hver streg en rund ende, der stikker en halv stregbredde ud i begge sider. Stregerne bliver derfor en stregbredde længere, og mellemrummene en stregbredde kortere. Med `8 4` og **Line width** `4` forsvinder mellemrummet helt, og linjen ser ud til at være hel. Gør derfor mellemrummet en stregbredde større. I tredje række giver `8 8` streger på 12 pixel med 4 pixel mellemrum. Vælg `butt`, når stregerne skal have præcis de længder, du skriver.
+
+Den runde ende kan også bruges til en prikket linje. En streg på næsten ingenting, `0.1`, bliver til en rund prik, der er lige så bred som stregen. Det andet tal er afstanden fra prik til prik.
+
+Er **Symbol scale denominator** sat på laget, skaleres længderne med målestokken ligesom **Size**. Se også [MapServers beskrivelse af PATTERN](https://mapserver.org/mapfile/style.html#mapfile-style-pattern) (på engelsk).
+
 ### De indbyggede symboler
 
 | Symbol | Bruges til |
@@ -61,7 +89,12 @@ Fanen har en liste med klassens symboler og under den felterne for det valgte sy
 | `hatch1` | Skravering af flader |
 | `arrow`, `arrow2` | Pile, f.eks. langs en linje |
 
-Listen har også `dashed1`, `dot-dot`, `dashed-line-short`, `dashed-line-long`, `dash-dot` og `dash-dot-dot`. De giver ikke stiplede linjer i den nuværende version. Brug **Pattern** i stedet, se [Stiplet linje](#stiplet-linje).
+Listen har også `dashed1`, `dot-dot`, `dashed-line-short`, `dashed-line-long`, `dash-dot` og `dash-dot-dot`. Trods navnene giver de ingen stiplede linjer. Navnene stammer fra ældre versioner af MapServer, hvor stregmønsteret lå i selve symbolet. I dag er de kun cirkler og ellipser:
+
+- `dashed1`, `dot-dot`, `dashed-line-long` og `dash-dot-dot` tegner det samme som `circle`.
+- `dashed-line-short` tegner en meget flad ellipse, og `dash-dot` en aflang ellipse.
+
+Det gælder både på punkter, langs linjer og som fyld i flader. Brug **Pattern** til stiplede linjer, se [Stiplede linjer med Pattern](#stiplede-linjer-med-pattern).
 
 Et symbol kan også være en SVG- eller billedfil. Se [SVG- og billedsymboler](/gc2/skemaindstillinger/kort/svg-og-billedsymboler).
 
@@ -100,13 +133,12 @@ Tryk på <MenuPath items="Opdater" />. Vandløbene tegnes nu som en lys linje me
   <figcaption>To symboler oven på hinanden giver en linje med kant.</figcaption>
 </figure>
 
-<MediaPlaceholder
-  title="Tilføj et ekstra symbol"
-  file="gc2-kort-symboler-ekstra-symbol.gif"
-  format="GIF"
->
-Vælg Beskyttede vandløb, åbn klassen og fanen Symbols. Ret Symbol 1 til mørk og bred, klik Tilføj, vælg det nye symbol, giv det navn, lys farve og bredde 2, og tryk Opdater. Vis kortet bagefter.
-</MediaPlaceholder>
+Hele forløbet fra start til slut:
+
+<figure class="centered-figure">
+  <img src={ekstraGif} alt="Animation: Beskyttede vandløb har ét lyseblåt symbol. På fanen Symbols får Symbol 1 Color #0D47A1 og Line width 6. Tilføj opretter Symbol 2 med Color #90CAF9 og Line width 2. Efter Opdater tegner kortet vandløbene som en lys linje med mørk kant" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Et ekstra symbol giver vandløbene en mørk kant.</figcaption>
+</figure>
 
 ## Opskrifter
 

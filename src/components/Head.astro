@@ -238,3 +238,33 @@ const props = Astro.props as Props;
   document.addEventListener('astro:page-load', initializeImageZoom);
   initializeImageZoom();
 </script>
+
+<script>
+  // A link to a heading (#anchor) jumps before the page has settled: figures load and
+  // Mermaid diagrams are drawn afterwards, so the content above the heading changes
+  // height and the heading slides out of view. This happens most with links inside the
+  // site (client-side navigation). Keep the heading in place while the page settles,
+  // for up to 8 seconds, and stop as soon as the reader scrolls.
+  const settleHashScroll = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+
+    const jump = () => target.scrollIntoView();
+    jump();
+
+    const userEvents = ['wheel', 'touchmove', 'keydown', 'mousedown'];
+    let observer: ResizeObserver | undefined;
+    const stop = () => {
+      observer?.disconnect();
+      userEvents.forEach((e) => window.removeEventListener(e, stop));
+    };
+    userEvents.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    observer = new ResizeObserver(() => jump());
+    const main = document.querySelector('main');
+    if (main) observer.observe(main);
+    setTimeout(stop, 8000);
+  };
+
+  document.addEventListener('astro:page-load', settleHashScroll);
+</script>

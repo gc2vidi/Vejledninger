@@ -3,6 +3,8 @@
 // The icons come from the libraries GC2 and Vidi themselves use:
 //   set="bi"   Bootstrap Icons  (Vidi, GC2 login page)       name = file name, e.g. "trash"
 //   set="mui"  Material Icons   (GC2 Kontrolcenter)          name = file name, e.g. "edit", "delete"
+//   set="fa"   Font Awesome 4.7 (GC2 admin)                 name = icon without fa-, e.g. "arrows-alt";
+//                                                            add the glyph to src/icons/fa4 first
 //   set="draw" Leaflet.draw     (Vidi drawing and measuring) name = polyline, polygon, rectangle,
 //                                                            circle, marker, edit, remove
 // Optional `label` adds text after the icon, e.g. <UiIcon set="mui" name="launch" label="Vidi" />.
@@ -10,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 interface Props {
-  set: 'bi' | 'mui' | 'draw';
+  set: 'bi' | 'mui' | 'fa' | 'draw';
   name: string;
   label?: string;
   title?: string;
@@ -39,6 +41,7 @@ if (set === 'draw') {
   const dirs = {
     bi: 'node_modules/bootstrap-icons/icons',
     mui: 'node_modules/@material-design-icons/svg/filled',
+    fa: 'src/icons/fa4',
   };
   const file = path.join(process.cwd(), dirs[set], `${name}.svg`);
   if (!fs.existsSync(file)) {

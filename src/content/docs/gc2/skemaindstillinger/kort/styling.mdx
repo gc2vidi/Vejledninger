@@ -3,6 +3,7 @@ title: Sådan virker styling
 description: Hvordan GC2 tegner et lag ud fra klasser, symboler og labels, og et eksempel fra start til slut
 ---
 
+import fanerSvg from '../../resources/gc2-kort-styling-0-faner.svg?url';
 import findSvg from '../../resources/gc2-kort-styling-1-find.svg?url';
 import navnSvg from '../../resources/gc2-kort-styling-2-navn.svg?url';
 import symbolSvg from '../../resources/gc2-kort-styling-3-symbol.svg?url';
@@ -33,6 +34,11 @@ Et lag kan have en eller flere klasser. Hver klasse har tre faner:
 
 Navnet i **Name** er den tekst, som brugerne ser i signaturforklaringen.
 
+<figure class="centered-figure">
+  <img src={fanerSvg} alt="Fanen Klasser med klassen Fredede områder valgt. Under listen står fanerne Base, Symbols og Labels, og fanen Base viser Name og Expression. Fanerne og de to felter er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Klassens tre faner. Fanen Base har klassens navn og udtryk.</figcaption>
+</figure>
+
 ### Hvilken klasse tegner et objekt?
 
 GC2 prøver klasserne i rækkefølge efter **Sort id**, med det laveste tal først. Et objekt tegnes kun med den første klasse, hvis udtryk passer. De andre klasser springes over for det objekt.
@@ -61,7 +67,7 @@ Et udtryk sammenligner et eller flere felter med en værdi. Feltnavnet skrives i
 | --- | --- |
 | `'[type]' = 'Bålplads'` | objekter, hvor `type` er Bålplads |
 | `[areal_ha] > 5` | objekter, der er større end 5 ha |
-| `'[type]' = 'Bålplads' AND [gid] > 3` | begge betingelser skal være opfyldt |
+| `'[natyp_navn]' = 'Sø' AND [areal_ha] > 5` | søer, der er større end 5 ha. Begge betingelser skal være opfyldt. |
 | (tomt) | alle objekter |
 
 :::caution[Tekst kræver anførselstegn om feltnavnet]
@@ -72,11 +78,24 @@ Du behøver ikke skrive udtrykkene selv. [Class wizard](/gc2/skemaindstillinger/
 
 ## Når du trykker Opdater
 
+For at forstå, hvad <MenuPath items="Opdater" /> gør, er det godt at vide, hvordan laget kommer frem i Vidi. Vidi tegner ikke selv et tile-lag. Vidi beder GC2 om færdige kortbilleder, også kaldet tiles. GC2 slår først op i lagets tile cache. Findes billedet ikke dér, tegner GC2's kortserver (WMS) det ud fra lagets data og klasser og gemmer det i cachen til næste gang.
+
+```mermaid
+flowchart LR
+    V[Vidi] -->|beder om et kortbillede| C{Findes det i<br/>tile cache?}
+    C -->|ja| V2[Billedet sendes<br/>til Vidi]
+    C -->|nej| W[WMS tegner billedet<br/>ud fra data og klasser]
+    W --> G[Billedet gemmes<br/>i tile cache]
+    G --> V2
+```
+
+Se mere i [Teknisk arkitektur og lagvisning](/gc2/teknisk-arkitektur-og-lagvisning#tile).
+
 Ændringer i fanerne gemmes først, når du trykker på <MenuPath items="Opdater" /> over fanerne. Knappen gemmer klassen med alle tre faner på én gang. Derefter gør GC2 følgende:
 
 1. Skriver lagets kortdefinition igen, så WMS'en tegner med den nye stil.
 2. Opdaterer signaturforklaringen.
-3. Rydder lagets tile cache, så Vidi henter nye kortbilleder.
+3. Rydder lagets tile cache, så Vidi får nye kortbilleder. Se dog [kendt fejl i Tile cache](/gc2/skemaindstillinger/kort/tile-cache#hvornår-ryddes-cachen).
 
 <MenuPath items="Tilføj" /> og <MenuPath items="Slet" /> under <MenuPath items="Symbols" /> og <MenuPath items="Labels" /> gemmer med det samme.
 
