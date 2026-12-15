@@ -217,7 +217,9 @@ export default defineConfig({
                   collapsed: true,
                   items: [
                     { label: "Scheduler", link: "/gc2/skemaindstillinger/scheduler" },
-                    { label: "Opret og administrer jobs", link: "/gc2/skemaindstillinger/scheduler/opret-og-administrer-jobs" },
+                    { label: "Opret et job", link: "/gc2/skemaindstillinger/scheduler/opret-et-job" },
+                    { label: "Datakilder", link: "/gc2/skemaindstillinger/scheduler/datakilder" },
+                    { label: "Sådan opdateres tabellen", link: "/gc2/skemaindstillinger/scheduler/saadan-opdateres-tabellen" },
                     { label: "Overvågning og fejlsøgning", link: "/gc2/skemaindstillinger/scheduler/overvaagning-og-fejlsoegning" },
                   ],
                 },

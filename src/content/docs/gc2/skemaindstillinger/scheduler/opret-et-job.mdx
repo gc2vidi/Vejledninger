@@ -1,0 +1,122 @@
+---
+title: Opret et job
+description: Opret et Scheduler-job, sæt tidsplanen og test jobbet, før det kører af sig selv
+sidebar:
+  order: 2
+---
+
+import nytJobSvg from '../../resources/gc2-scheduler-2-nyt-job.svg?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Et job beskriver, hvor data hentes fra, hvilken tabel de lægges i, og hvornår det sker. Denne artikel opretter et job, der hver nat kl. 3 henter en CSV-fil med bålpladser og lægger den i tabellen `natur.balpladser_2026`.
+
+:::note[Krævet adgang]
+Du skal være logget ind som databaseejer, og Scheduler skal være slået til for databasen. Se [Scheduler](/gc2/skemaindstillinger/scheduler).
+:::
+
+## Eksemplet
+
+Kommunen lægger en CSV-fil med bålpladser på `https://data.example.dk/friluftsliv/baalpladser_2026.csv`. Koordinaterne står i kolonnerne `x` og `y` i EPSG:25832:
+
+```csv
+navn,type,x,y
+Bålplads ved Ørnsø,Bålhytte,532310,6224180
+Bålplads i Nørreskoven,Bålplads,534850,6227420
+Bålplads ved Ålen,Shelter og bål,529960,6221730
+Bålplads på engen,Bålplads,537120,6223560
+Bålplads ved skovsøen,Bålhytte,531480,6219870
+Bålplads ved udsigten,Bålplads,539260,6229940
+```
+
+## Opret jobbet
+
+1. Klik på <MenuPath items="New" /> på fanen <MenuPath items="Scheduler" />.
+2. Sæt tidsplanen i felterne ud for **Cron**: `0` i **Min** og `3` i **Hour**. Lad de tre andre stå på `*`. Se [Tidsplanen](#tidsplanen).
+3. Skriv `balpladser_2026` i **Table**, og vælg `natur` i **Schema**.
+4. Indsæt filens adresse i **Url**.
+5. Skriv `25832` i **Epsg**, og vælg `AUTO` i **Type** og `UTF8` i **Encoding**.
+6. Fjern fluebenet i **Active**, så jobbet ikke kører af sig selv, før du har testet det.
+7. Klik på <MenuPath items="Save" />.
+
+<figure class="centered-figure">
+  <img src={nytJobSvg} alt="Formularen Job udfyldt med Cron 0 3 * * *, Table balpladser_2026, Schema natur, Url https://data.example.dk/friluftsliv/baalpladser_2026.csv, Epsg 25832, Type AUTO og Encoding UTF8. Tidsplanen og det tomme Active er markeret" style={{ width: '600px', maxWidth: '100%' }} />
+  <figcaption>Jobbet kører kl. 3 hver nat, men først når Active er slået til.</figcaption>
+</figure>
+
+Jobbet står nu i listen med `false` i **Active**.
+
+:::caution[Et nyt job kører hvert minut]
+En ny formular har `*` i alle fem tidsfelter, og **Active** er slået til. Gemmer du uden at ændre tidsplanen, kører jobbet hvert minut, indtil du slår det fra.
+:::
+
+## Felterne
+
+| Felt | Betydning |
+| --- | --- |
+| **Cron** | Tidsplanen i fem felter. Se [Tidsplanen](#tidsplanen). |
+| **Table** | Tabellen, som data lægges i. Findes den ikke, opretter jobbet den. GC2 laver navnet om til små bogstaver uden æ, ø, å og mellemrum: `Bålpladser 2026` bliver til `balpladser_2026`. Et navn, der begynder med et tal, får `_` foran. |
+| **Schema** | Skemaet, som tabellen ligger i. Skemaet skal findes i forvejen. |
+| **Url** | Adressen på filen eller tjenesten. Se [Datakilder](/gc2/skemaindstillinger/scheduler/datakilder). |
+| **Epsg** | Koordinatsystemet, som data **har** i kilden, f.eks. `25832` eller `4326`. GC2 omregner ikke koordinaterne. |
+| **Type** | Geometritypen. `AUTO` bruger kildens type. Vælg f.eks. `MULTIPOLYGON`, hvis kilden blander polygoner og multipolygoner. |
+| **Encoding** | Tegnsættet i kilden: `UTF8` eller `LATIN1`. Står der forkerte tegn i stedet for æ, ø og å, eller fejler jobbet med `Non UTF-8 content`, så prøv `LATIN1`. |
+| **Extra fields**, **Delete/append**, **Pre-run SQL**, **Post-run SQL** | Styrer, hvordan tabellen opdateres. Se [Sådan opdateres tabellen](/gc2/skemaindstillinger/scheduler/saadan-opdateres-tabellen). |
+| **Download schema** | Gælder kun WFS og GML. GC2 henter tjenestens beskrivelse af felterne og bruger feltnavne og -typer derfra. Lad den være slået til. |
+| **Active** | Om jobbet kører efter tidsplanen. <MenuPath items="Run" /> virker også, når **Active** er slået fra. |
+
+## Tidsplanen
+
+Tidsplanen består af fem felter: **Min** (0-59), **Hour** (0-23), **Day of month** (1-31), **Month** (1-12) og **Day of week** (0-6, hvor 0 er søndag og 1 er mandag). `*` betyder "alle". Jobbet kører, når alle fem felter passer.
+
+Felterne er lister, men du kan også skrive i dem, f.eks. `*/15` for hvert kvarter, `1-5` for mandag til fredag eller `1,15` for den 1. og den 15.
+
+| Min | Hour | Day of month | Month | Day of week | Jobbet kører |
+| --- | --- | --- | --- | --- | --- |
+| `0` | `3` | `*` | `*` | `*` | hver nat kl. 3.00 |
+| `30` | `5` | `*` | `*` | `1` | hver mandag kl. 5.30 |
+| `*/15` | `6-18` | `*` | `*` | `1-5` | hvert kvarter fra 6.00 til 18.45 på hverdage |
+| `0` | `4` | `1` | `*` | `*` | den 1. i hver måned kl. 4.00 |
+| `0` | `2` | `1` | `1,4,7,10` | `*` | den 1. januar, april, juli og oktober kl. 2.00 |
+
+Er tidsplanen ugyldig, gemmer GC2 ikke jobbet og viser fejlen, f.eks. `Invalid CRON field value 61 at position 0`. Position 0 er **Min**, 1 er **Hour** og så videre.
+
+:::note[Tidspunktet er serverens]
+Tidsplanen regnes i serverens tidszone, ikke i dansk tid. Kører serveren UTC, som GC2's Docker-image gør, kører `0 3 * * *` kl. 4 om vinteren og kl. 5 om sommeren. Spørg leverandøren, hvilken tidszone serveren bruger.
+:::
+
+Læg gerne tunge jobs om natten og på forskellige minutter, så de ikke henter data samtidig.
+
+## Test jobbet
+
+1. Vælg jobbet i listen.
+2. Klik på <MenuPath items="Run" />. GC2 viser kort `Running the job, please wait...`, men jobbet kører videre i baggrunden.
+3. Vent lidt, og klik på <MenuPath items="Reload" />.
+
+Er kørslen gået godt, står der `true` i **Success on latest** og et tidspunkt i **Last success**. Står der `false`, så se i loggen, hvad der gik galt, se [Overvågning og fejlsøgning](/gc2/skemaindstillinger/scheduler/overvaagning-og-fejlsoegning).
+
+Klik kun på <MenuPath items="Run" /> én gang. Et nyt klik, mens jobbet kører, starter ikke en ny kørsel, men det ødelægger logfilen fra den kørsel, der er i gang.
+
+<MediaPlaceholder
+  title="Opret og test et job"
+  file="gc2-scheduler-opret-og-test.gif"
+  format="GIF"
+>
+Klik på New, udfyld formularen som i eksemplet med Active slået fra, og klik på Save. Vælg jobbet, klik på Run, vent et par sekunder, og klik på Reload, så Success on latest skifter til true.
+</MediaPlaceholder>
+
+Kontrollér derefter data. Laget `balpladser_2026` står nu under <MenuPath items="Database" /> og kan ses under <MenuPath items="Kort" />. Giv det titel og gruppe, se [Lagets grundindstillinger](/gc2/skemaindstillinger/database/lagets-grundindstillinger).
+
+## Slå jobbet til
+
+1. Vælg jobbet, og klik på <MenuPath items="Edit" />.
+2. Sæt flueben i **Active**.
+3. Klik på <MenuPath items="Update" />.
+
+Hold øje med **Last success** efter den første nat. Står tidspunktet ikke til den forventede tid, så se [Overvågning og fejlsøgning](/gc2/skemaindstillinger/scheduler/overvaagning-og-fejlsoegning#jobbet-kører-ikke-til-tiden).
+
+## Ret og slet jobs
+
+<MenuPath items="Edit" /> åbner det valgte job i formularen. Ret felterne, og klik på <MenuPath items="Update" />. Ændringen gælder fra næste kørsel.
+
+<MenuPath items="Delete" /> sletter det valgte job efter bekræftelsen `Do you really want to delete the job?`. Tabellen og laget bliver. Slet dem under <MenuPath items="Database" />, hvis de ikke skal bruges mere.

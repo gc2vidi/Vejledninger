@@ -1,99 +1,144 @@
 ---
 title: Overvågning og fejlsøgning
-description: Kontrollér Scheduler-resultater, logs og driftsafhængigheder uden at lække credentials
+description: Følg med i Scheduler-jobs med joblisten, loggen og rapportsiden, og ret de typiske fejl
 sidebar:
-  order: 3
+  order: 5
 ---
+
+import statusSvg from '../../resources/gc2-scheduler-5-status.svg?url';
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
-Et Scheduler-job er først vellykket, når både kørsel, destinationsdata og efterfølgende anvendelse er kontrolleret. En grøn eller sand status alene er ikke en faglig datavalidering.
+Et job kører om natten, mens ingen ser på. Joblisten viser, om den seneste kørsel gik godt, og loggen viser, hvad der skete.
 
 :::note[Krævet adgang]
-Du skal kunne se Scheduler-jobbet og destinationsdata. Adgang til processtatus, serverlogs, lock-filer og runtime-konfiguration kræver normalt serveroperatør.
+Du skal være logget ind som databaseejer for at se joblisten. Loggen og rapportsiden kan åbnes af alle, der kender adressen.
 :::
 
-## Overvåg resultatet
+## Joblisten
 
-Standardjoblisten indeholder kildevaliderede felter som `Success on latest` og `Last success`. Den separate rapportside kan desuden vise seneste kørsel, datamængde, geometrirelaterede mål, dubletter, ventetid og et link til jobloggen, afhængigt af jobtype og installeret version.
+Kolonnen **Success on latest** viser, om den seneste kørsel gik godt (`true`) eller fejlede (`false`). **Last success** er tidspunktet for den seneste kørsel, der gik godt. Fejler et job, bliver tidspunktet stående, så du kan se, hvor længe data har været gamle. Klik på <MenuPath items="Reload" /> for at hente listen igen.
 
-Kontrollér efter en kørsel:
+<figure class="centered-figure">
+  <img src={statusSvg} alt="Joblistens højre del med tre jobs. balpladser_2026 og fugletaarne har true i Success on latest og 2026-12-15 12:29 i Last success. shelters har false og intet tidspunkt. Kolonnerne Success on latest og Last success er markeret" style={{ width: '794px', maxWidth: '100%' }} />
+  <figcaption>Jobbet shelters er fejlet og har aldrig kørt med succes.</figcaption>
+</figure>
 
-1. om jobbet faktisk startede på det forventede tidspunkt
-2. om det afsluttede inden for normal varighed
-3. seneste status og timestamp
-4. loggens første egentlige fejl, ikke kun den sidste følgefejl
-5. featureantal, schema, geometri og kendte kontrolobjekter i destinationen
-6. om Vidi, tjenester og eventuel cache viser de nye data
+**Last success** vises i dansk tid, selv om tidsplanen regnes i serverens tidszone.
 
-<MediaPlaceholder
-  title="Scheduler-status, rapport og log"
-  file="gc2-scheduler-jobs.png"
-  format="PNG"
->
-  UI-VALIDERING KRÆVES: Optag den aktuelle jobliste og installationens rapportvisning for et ufarligt job. Vis seneste status og tidspunkt samt placeringen af loglinket. Slør URL'er, credentials, database-, schema- og tabelnavne og fjern person- eller fagdata fra logudsnittet.
-</MediaPlaceholder>
+## Loggen
 
-## Typiske fejlkategorier
-
-| Symptom | Første kontroller |
-|---|---|
-| Scheduler-fanen mangler | `gc2scheduler`-aktivering for databasen eller globalt, login som databaseejer, installeret UI |
-| Jobbet gemmes ikke | Cronfelter, obligatoriske felter, session og browserens Network-panel |
-| Jobbet starter ikke automatisk | `Active`, cronudtryk, serverens tidszone, Scheduler-proces og databaseaktivering |
-| Manuel `Run` reagerer, men ingen data kommer | Joblog, processtatus, kilde-URL, DNS/TLS/firewall og destinationsrettigheder |
-| Seneste status er fejl | Første fejl i jobloggen, kildeformat, encoding, EPSG, geometritype og ledig diskplads |
-| Data er gamle trods succes | Kildefilens timestamp, featureantal, `Delete/append`, destinationstabel og cache |
-| Jobbet ser fastlåst ud | Kørende proces, Scheduler-lock, timeout, datamængde og serverressourcer |
-
-## Credentials og logs
-
-Kilde-URL'en kan indeholde brugeroplysninger, tokens eller signaturparametre. Opbevar dem efter organisationens secret-procedure og brug helst en serverstyret credentialmekanisme, hvis installationen understøtter det.
-
-Før en log deles:
-
-- fjern hele query-parametre med tokens eller nøgler
-- fjern passwords, cookies og session-id'er
-- fjern persondata og fortrolige attributværdier
-- bevar tidspunkt, HTTP-status, job-id og den sanitiserede fejltekst
-
-Rotér credentials, hvis de ved en fejl er skrevet til et screenshot, en ticket eller en delt log.
-
-## Retry uden dobbeltkørsel
-
-Kilden dokumenterer ikke automatisk retry med backoff. En fejlet planlagt kørsel bliver ikke sikker, blot fordi næste cron-tidspunkt kommer.
-
-1. Gør jobbet inaktivt, hvis fejlen kan gentage sig destruktivt.
-2. Kontrollér om en tidligere proces stadig kører.
-3. Fastslå om destinationen er urørt, delvist opdateret eller fuldt erstattet.
-4. Ret én identificeret årsag.
-5. Tag nødvendig backup eller gendan destinationen.
-6. Kør én manuel test, og følg log og proces til afslutning.
-7. Aktivér først planen efter faglig validering.
-
-Klik ikke gentagne gange på `Run`. Den manuelle handling starter ifølge serverkoden asynkront, og UI'et er ikke en pålidelig køindikator for hurtige gentagelser.
-
-## Faktapakke til eskalation
+Hvert job har en logfil på serveren med jobbets id i navnet, f.eks. job 2:
 
 ```text
-Tidspunkt og tidszone:
-GC2-version og miljø:
-Database (sanitiseret):
-Job-id og aktiv/inaktiv:
-Cronudtryk:
-Manuel eller planlagt start:
-Seneste status og timestamp:
-Forventet og faktisk featureantal:
-Normal og faktisk køretid:
-Første sanitiserede logfejl:
-HTTP-status uden URL-secrets:
-Kører processen stadig? ja/nej/ukendt
-Destination urørt/delvis/erstattet/ukendt:
-Seneste ændring i job eller kilde:
+https://kort.example.dk/logs/2_scheduler.log
 ```
 
-Eskalér med faktapakken, når løsningen kræver ændring af Scheduler-processen, `gc2scheduler`-konfigurationen, systemdatabasen, netværk, certifikater, storage, locks eller serverlogs. Se [Admin-drift og fejlsøgning](/gc2/admin-drift-og-fejlsoegning) for den generelle grænse mellem GC2-administration og serverdrift.
+Id'et står i kolonnen **Id** i joblisten. Filen bliver overskrevet ved hver kørsel, så den viser kun den seneste. Sådan ser loggen ud, når fugletårnene i [Datakilder](/gc2/skemaindstillinger/scheduler/datakilder#geojson) er hentet:
 
-:::caution[Ret ikke driften gennem jobfelter]
-En manglende serverproces, fuld disk eller netværksfejl løses ikke ved at ændre cron, EPSG eller `Delete/append`. Stop og eskalér, når fejlen ligger uden for jobdefinitionen.
+```text
+Info: Started at Tue, 15 Dec 26 11:29:24 +0000
+Info: Run f5f7d5a9-1a97-4376-92e8-c708039d2d58 registered
+
+headers
+ HTTP/1.1 200 OK
+ Content-Type: application/geo+json
+
+Info: Staring inserting in temp table using file download...
+Info: Inserting in temp table done, proceeding...
+Info: Overwrite is enabled.
+Info: Total number of fetched features: 2
+Info: Fields in source: gid, the_geom, navn, hoejde_m
+Info: Create/update final table...
+Info: Running post-SQL: ALTER TABLE natur.fugletaarne ALTER COLUMN the_geom TYPE geometry(Point, 25832) USING ST_Transform(the_geom, 25832)
+Info: Data imported into natur.fugletaarne
+Info: Temp table dropped.
+Info: Last modified value updated
+Info: Clear cache for layer natur.fugletaarne
+```
+
+Læg mærke til tre ting: serverens svar under `headers`, antallet af objekter i `Total number of fetched features` og den sidste linje. Ender loggen med `Clear cache for layer`, gik kørslen godt. Ender den med `Temp table dropped.` lige efter en fejl, blev kørslen rullet tilbage.
+
+Tidspunktet øverst er serverens tid. `+0000` betyder UTC.
+
+:::caution[Loggen kan læses uden login]
+Alle, der kender adressen, kan åbne loggen. Skriv ikke adgangskoder i **Url**. Brug en API-nøgle fra en sub-bruger, der kun kan læse, hvis kilden kræver en nøgle.
 :::
+
+## Rapportsiden
+
+Rapportsiden viser alle aktive jobs i databasen i én tabel med bl.a. seneste kørsel, tid siden seneste succes, antal objekter og et link til loggen:
+
+```text
+https://kort.example.dk/scheduler/report.php?db=demo
+```
+
+Skift `demo` ud med jeres database. Tilføj `&in=1` for at se de inaktive jobs i stedet. Ligesom loggen kan siden åbnes uden login.
+
+## Typiske fejl
+
+| Det ser du | Årsag | Gør det her |
+| --- | --- | --- |
+| `Non UTF-8 content found when writing feature` | Filen er gemt i et andet tegnsæt end UTF-8 | Vælg `LATIN1` i **Encoding** |
+| `HTTP/1.1 404 Not Found` under `headers` og bagefter `Unable to open datasource` | Adressen findes ikke | Ret **Url**. Åbn adressen i en browser for at kontrollere den |
+| `Could not resolve host: data.example.dk` | Serveren kender ikke værtsnavnet eller må ikke nå det | Kontrollér adressen. Virker den i din browser, så spørg leverandøren, om serveren har adgang |
+| `column "…" of relation "…" does not exist` med **Delete/append** | Kilden har fået et nyt felt | Se [Overskriv eller Delete/append](/gc2/skemaindstillinger/scheduler/saadan-opdateres-tabellen#overskriv-eller-deleteappend) |
+| `Error:` efter `Running pre-SQL` eller `Running post-SQL` | SQL'en fejler | Ret SQL'en. Tabellen er uændret |
+| `Job 2 is already running … Exiting.` | Jobbet blev startet, mens det stadig kørte | Ingenting. Den første kørsel fortsætter |
+| Objekterne ligger ud for Afrikas kyst eller langt fra Danmark | Forkert **Epsg** | Skriv kildens koordinatsystem, se [GeoJSON](/gc2/skemaindstillinger/scheduler/datakilder#geojson) |
+| `Invalid CRON field value 61 at position 0`, når du gemmer | Ugyldig tidsplan | Se [Tidsplanen](/gc2/skemaindstillinger/scheduler/opret-et-job#tidsplanen) |
+| **Success on latest** er `true`, men Vidi viser gamle data | Tile cache | Ryd lagets tile cache, se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache) |
+
+## Jobbet kører ikke til tiden
+
+Virker <MenuPath items="Run" />, men står **Last success** ikke til det forventede tidspunkt, så kontrollér:
+
+1. at der er flueben i **Active**
+2. tidszonen. Kører serveren UTC, kører et job med `3` i **Hour** kl. 4 om vinteren. Se [Tidsplanen](/gc2/skemaindstillinger/scheduler/opret-et-job#tidsplanen).
+3. at serverens proces, der starter jobbene, kører. Den kan kun leverandøren se og rette.
+
+Ser alt rigtigt ud, så send leverandøren jobbets id, tidsplanen og tidspunktet, hvor jobbet skulle have kørt.
+
+:::note[GC2 i Docker før 2026.12.0]
+Før GC2 2026.12.0 kunne de tidsstyrede kørsler i GC2's Docker-image ikke forbinde til databasen, når forbindelsen kun var sat med miljøvariabler som `POSTGRES_HOST`. <MenuPath items="Run" /> virkede, men jobbet kørte aldrig til tiden. Kører jeres server en ældre version i Docker, så bed leverandøren om at opdatere eller skrive forbindelsen i `Connection.php`.
+:::
+
+## Klik kun på Run én gang
+
+Klikker du på <MenuPath items="Run" />, mens jobbet kører, starter GC2 ikke en ny kørsel. Det andet klik overskriver dog logfilen, så loggen fra den kørsel, der er i gang, bliver ulæselig. Vent, til **Success on latest** har skiftet, før du kører jobbet igen. Hele loggen fra hver kørsel kan hentes med API'et herunder.
+
+## Kørsler via API'et
+
+REST API'et (v4) gemmer hver kørsel med status og hele loggen, også når logfilen er overskrevet. Kaldene kræver et token, se [Log ind med OAuth](/gc2/api#log-ind-med-oauth).
+
+Hent de seneste kørsler af job 2:
+
+```bash
+curl "https://kort.example.dk/api/v4/scheduler/runs?job=2" \
+  -H "Authorization: Bearer $GC2_TOKEN"
+```
+
+Svaret har én række pr. kørsel med `status` (`running`, `succeeded`, `failed`, `skipped` eller `lost`) og årsagen i `exit_reason`:
+
+```json
+[
+  {
+    "uuid": "f5f7d5a9-1a97-4376-92e8-c708039d2d58",
+    "job": 2,
+    "name": "Started from web-ui",
+    "status": "succeeded",
+    "started_at": "2026-12-15 12:29:24.512036+01",
+    "finished_at": "2026-12-15 12:29:25.083721+01",
+    "exit_reason": null
+  }
+]
+```
+
+Hent én kørsel med hele loggen i `log`:
+
+```bash
+curl "https://kort.example.dk/api/v4/scheduler/runs/f5f7d5a9-1a97-4376-92e8-c708039d2d58" \
+  -H "Authorization: Bearer $GC2_TOKEN"
+```
+
+Et job startes med `POST` til `/api/v4/scheduler/runs` og `{"job": 2}`. Jobs kan oprettes og rettes med `/api/v4/scheduler/jobs`. Se den fulde reference i [GC2's API'er](/gc2/api#den-fulde-reference).
