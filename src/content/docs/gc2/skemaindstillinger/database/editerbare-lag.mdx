@@ -29,8 +29,10 @@ Tabellen skal have en primærnøgle. Uden den kan GC2 ikke rette eller slette ob
 
 **Skrivebar** i lagoversigten under <MenuPath items="Database" /> afgør, om GC2 tager imod ændringer i laget, både fra Vidi og fra eksterne klienter via WFS-T. Lag, der oprettes eller importeres i GC2, har fluebenet fra starten. Fjern det på lag, der aldrig må ændres.
 
-:::caution[Kendt fejl: ændringer forsvinder uden advarsel]
-Er **Skrivebar** slået fra, gemmer GC2 ikke ændringen, men melder den alligevel som gennemført. Vidi viser derfor **Feature added**, selv om objektet ikke er gemt. Kontrollér altid, at **Skrivebar** er slået til på lag, der skal redigeres i Vidi.
+Er **Skrivebar** slået fra, afviser GC2 ændringen med fejlen `Layer is not editable`, og intet bliver gemt.
+
+:::note[Ældre versioner: ændringer forsvandt uden advarsel]
+Før GC2 2026.11.0 afviste GC2 ikke ændringen, men meldte den som gennemført uden at gemme den. Vidi viste derfor **Feature added**, selv om objektet ikke var gemt. Kører jeres server en ældre version, så kontrollér, at **Skrivebar** er slået til på lag, der skal redigeres i Vidi.
 :::
 
 ### Adgang
