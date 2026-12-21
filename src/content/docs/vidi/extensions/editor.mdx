@@ -1,147 +1,192 @@
 ---
 title: Editering (editor)
-description: Redigér features direkte i kortet
+description: Opret, ret og slet objekter direkte i kortet
 sidebar:
   order: 7
 ---
-import infovaerktojRedigeringImg from '../resources/vidi-menu-vidi-infovaerktoejet-redigering.gif';
-import infovaerktojRedigeringAttributGeomImg from '../resources/vidi-menu-vidi-infovaerktoejet-redigering-attribut.gif';
-import infovaerktojRedigeringPointGeomImg from '../resources/vidi-menu-vidi-infovaerktoejet-redigering-geometri-point.gif';
-import infovaerktojRedigeringPolyGeomImg from '../resources/vidi-menu-vidi-infovaerktoejet-redigering-geometri-poly.gif';
-import infovaerktojRedigeringNyGeomImg from '../resources/vidi-menu-vidi-infovaerktoejet-redigering-ny.gif';
+import editorNyGif from '../resources/vidi-editor-ny.gif?url';
+import editorAttributGif from '../resources/vidi-editor-attribut.gif?url';
+import editorPunktGif from '../resources/vidi-editor-punkt.gif?url';
+import editorPolygonGif from '../resources/vidi-editor-polygon.gif?url';
+import editorFormularSvg from '../resources/vidi-editor-formular.svg?url';
+import editorPopupSvg from '../resources/vidi-editor-popup.svg?url';
+import editorTabelSvg from '../resources/vidi-editor-tabel.svg?url';
+import editorAfvistSvg from '../resources/vidi-editor-afvist.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: opret punkt, linje og flade, ret felter, flyt et punkt, ret knækpunkter, slet, objekter i et Raster tile-lag via Info, rækker uden geometri fra tabellen, felterne i formularen (tekstområde, flueben, filer), ventende og afviste ændringer, og at en afvist ændring sendes igen efter log ind. Fra Vidis kildekode og ikke afprøvet: grænsen på 1000 knækpunkter, skalering af billeder og doNotScaleImages. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
-## Hvad er Editor-udvidelsen?
+## Hvad er Editering?
 
-Editor-udvidelsen gør det muligt at redigere geografiske features direkte i Vidi. Du kan oprette nye features, flytte eksisterende, ændre attributter og slette features – alt sammen uden at bruge desktop-GIS.
+Med udvidelsen **editor** kan du oprette, rette og slette objekter i et lag direkte i Vidi. Ændringerne gemmes i GC2's database.
 
-:::caution[Vigtigt: Kræver konfiguration]
-Editor-udvidelsen kræver:
-- Udvidelsen skal findes i Vidi-installationen og være aktiveret i Vidi-konfigurationen
-- Laget skal være gjort editerbart i GC2 (**Skrivebar** i lagoversigten og **Editable** i Meta)
-- Din bruger skal have de korrekte privilegier i GC2
+Du kan redigere et lag, når:
 
-Kontakt din systemadministrator for opsætning.
-:::
+- laget er sat op til redigering, se [Opsætning](#opsætning).
+- du er logget ind med en bruger, der må skrive i laget, se [Login](/vidi/extensions/session).
 
-:::note[GC2-konfiguration]
-[Læs mere om opsætning af editerbare lag i GC2 →](/gc2/skemaindstillinger/database/editerbare-lag)
+Et lag, der kan redigeres, har knappen <UiIcon set="bi" name="plus-square" title="Tilføj nyt objekt" /> i lagstyringen, når laget er tændt.
 
-[Læs mere om funktioner i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
+## Opret et objekt
 
-[Læs mere om privilegier i GC2 →](/gc2/skemaindstillinger/database/privilegier-og-authentication)
-:::
-
-## Hvad kan redigeres?
-
-Med Editor-udvidelsen kan du:
-
-- ✏️ **Oprette** nye features (punkter, linjer, polygoner)
-- 🔄 **Flytte** eksisterende features
-- ✂️ **Ændre geometri** (tilføj/fjern knudepunkter)
-- 📝 **Redigere attributter** (tekstfelter, numre, datoer)
-- 🗑️ **Slette** features
-
-## Adgang til editor
-
-Editor-funktionen er integreret i **Infoværktøjet**:
-
-1. Klik på **info-ikonet** i Vidi-menuen
-2. **Klik på en feature** fra et editerbart lag
-3. Info-popup vises med **"Rediger"**-knap
-4. Klik på **"Rediger"**-knappen for at starte redigering
-
-[Læs mere om infoværktøjet →](/vidi/vidi-menuen/infovaerktoj)
-
-
-## Tegn ny feature
-
-1. Klik på <UiIcon set="bi" name="plus-square" title="Ny feature" /> knappen ud for det lag, hvor der skal oprettes nye features
-2. **Tegn på kortet**:
-   - **Punkt:** Klik for at placere
-   - **Linje:** Klik for hvert knudepunkt, dobbeltklik for at afslutte
-   - **Polygon:** Klik for hvert hjørne, klik på startpunkt for at lukke
-3. **Udfyld attributter** i formular
-4. Klik **"Gem"** for at oprette featuren
+1. Tænd laget i [lagstyringen](/vidi/vidi-menuen/lagstyring).
+2. Klik på <UiIcon set="bi" name="plus-square" title="Tilføj nyt objekt" /> ved laget. Panelet **Edit** åbner med lagets felter.
+3. Tegn objektet i kortet:
+   - **Punkt:** Klik, hvor punktet skal ligge.
+   - **Linje:** Klik for hvert knækpunkt. Klik på det sidste punkt igen for at afslutte linjen.
+   - **Flade:** Klik for hvert hjørne. Klik på det første hjørne for at lukke fladen.
+4. Udfyld felterne.
+5. Klik på **Gem**.
 
 <figure class="centered-figure">
-  <img 
-    src={infovaerktojRedigeringNyGeomImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på tilføjelse af ny feature</figcaption>
+  <img src={editorNyGif} alt="Animation: Der klikkes på plus ved laget Udsigtspunkter, og panelet Edit åbner. Et klik i kortet sætter et punkt ved søbredden. Navn og Beskrivelse udfyldes, Handicapvenlig får flueben, og Gem opretter punktet Bænk ved Borre Sø i kortet" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Et nyt punkt oprettes i laget Udsigtspunkter.</figcaption>
 </figure>
 
+Mens du tegner, snapper punkterne til de vektorlag, der er tændt. Se [Snap](/gc2/skemaindstillinger/database/editerbare-lag#snap).
 
-## Slet features
+Mens du redigerer, står knapperne **Form** og **Afbryd** øverst i Vidi. **Form** skjuler og viser formularen. **Afbryd** dropper det, du er i gang med, når du har svaret **OK** til "Er du sikker på, at du vil afbryde?".
 
-1. **Klik på featuren** med infoværktøj
-2. Klik på skraldespandsknappen <UiIcon set="bi" name="trash" title="Slet" />
-3. **Bekræft sletning**
-4. Featuren slettes fra databasen
+### Felterne i formularen
 
-:::warning[Vigtigt]
-Når en feature slettes, kan den typisk ikke genskabes (medmindre der er opsat versionskontrol i GC2 eller i databasen).
+Formularen viser lagets felter. Hvordan et felt ser ud, afhænger af feltets type i databasen:
+
+| Felt | I formularen |
+|---|---|
+| Tekst | Et tekstfelt. Er typen `text`, eller kan feltet rumme mere end 1024 tegn, er det et tekstområde med flere linjer. |
+| Ja/nej (`boolean`) | Et flueben. Uden flueben gemmes nej. |
+| Dato og tid | En dato- eller tidsvælger. |
+| Felt med værdiliste | En rulleliste med de værdier, du kan vælge. |
+| Fil (`bytea`) | Et felt til én fil. Slip filen i feltet, eller klik for at vælge den. |
+| Flere filer (`bytea[]`) | En liste af filer. Klik på **+** for hver fil, du vil tilføje. **−** fjerner filen igen. |
+
+Felter med en stjerne (*) skal udfyldes. Det gælder også et filfelt, du har tilføjet med **+**. Fjern det med **−**, hvis du ikke vil vælge en fil, ellers kan du ikke gemme.
+
+<figure class="centered-figure">
+  <img src={editorFormularSvg} alt="Panelet Edit med felterne Navn, Fredning (gid), tekstområdet Beskrivelse, fluebenet Handicapvenlig og listen Fotos med ét filfelt, en rød minus-knap og en blå plus-knap. Nederst knapperne Gem og Afbryd" style={{ width: '440px', maxWidth: '100%' }} />
+  <figcaption>Formularen med et tekstområde, et flueben og en liste af filer.</figcaption>
+</figure>
+
+## Ret et objekt
+
+1. Klik på objektet i kortet. Vises laget som **Raster tile**, skal du først åbne <UiIcon set="bi" name="info-square" title="Info" /> **Info** i menuen og derefter klikke på objektet. Se [Infoværktøjet](/vidi/vidi-menuen/infovaerktoj).
+2. Klik på <UiIcon set="bi" name="pencil" title="Ret" /> øverst i pop-up'en. Panelet **Edit** åbner med objektets værdier.
+3. Ret felterne eller geometrien.
+4. Klik på **Gem**.
+
+<figure class="centered-figure">
+  <img src={editorPopupSvg} alt="Pop-up for Udsigtspunkt 4. Øverst er knapperne med en blyant og en rød skraldespand markeret" style={{ width: '359px', maxWidth: '100%' }} />
+  <figcaption>Blyanten retter objektet, og skraldespanden sletter det.</figcaption>
+</figure>
+
+Du kan kun rette ét objekt ad gangen. Starter du på et nyt, mens et andet er åbent, viser Vidi beskeden "Ongoing edit. Please stop editing before starting a new one". Klik på **Gem** eller **Afbryd** først.
+
+### Ret felterne
+
+<figure class="centered-figure">
+  <img src={editorAttributGif} alt="Animation: Der klikkes på Udsigtspunkt 5 og på blyanten i pop-up'en. I panelet Edit rettes Navn til Bænken ved Ludvigslyst, og Beskrivelse udfyldes. Efter Gem står det nye navn ved punktet i kortet" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Navn og Beskrivelse rettes på et punkt.</figcaption>
+</figure>
+
+### Flyt et punkt
+
+Når du retter et punkt, står der en blå markør på det. Træk markøren hen, hvor punktet skal ligge, og klik på **Gem**.
+
+<figure class="centered-figure">
+  <img src={editorPunktGif} alt="Animation: Der klikkes på Udsigtspunkt 4 og på blyanten i pop-up'en. Den blå markør trækkes mod nordøst, og efter Gem ligger punktet det nye sted" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Et punkt flyttes ved at trække i den blå markør.</figcaption>
+</figure>
+
+### Ret en linje eller flade
+
+Når du retter en linje eller flade, vises knækpunkterne som hvide firkanter:
+
+- **Flyt et knækpunkt:** Træk i firkanten.
+- **Nyt knækpunkt:** Træk i den afdæmpede firkant midt mellem to knækpunkter.
+- **Fjern et knækpunkt:** Klik på firkanten.
+
+<figure class="centered-figure">
+  <img src={editorPolygonGif} alt="Animation: Der klikkes på fladen Brassø og på blyanten i pop-up'en. Et knækpunkt trækkes mod øst, en afdæmpet firkant trækkes ud og bliver til et nyt knækpunkt, og et klik fjerner et tredje knækpunkt. Efter Gem har fladen sin nye form" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Et knækpunkt flyttes, et nyt laves, og et fjernes.</figcaption>
+</figure>
+
+Har objektet mere end 1000 knækpunkter, kan du kun rette felterne, ikke geometrien.
+
+## Slet et objekt
+
+1. Klik på objektet i kortet.
+2. Klik på <UiIcon set="bi" name="trash" title="Slet" /> øverst i pop-up'en.
+3. Svar **OK** til "Er du sikker på, at du vil slette objektet?".
+
+:::caution[Et slettet objekt kan ikke hentes tilbage]
+Objektet slettes i databasen. Kun hvis laget har [versionering](/gc2/skemaindstillinger/workflow/versionering), findes den gamle udgave stadig.
 :::
 
-## Redigér attributter
+## Rækker uden geometri
 
-1. **Klik på featuren** med infoværktøj
-2. Klik **"Rediger"**-knappen
-3. En **formular** vises med alle attributter
-4. **Ændr værdier** i felterne
-5. Klik **"Gem"** for at gemme ændringer
+Et lag kan have rækker uden geometri, f.eks. en sag, der endnu ikke er tegnet ind. Dem kan du ikke klikke på i kortet, men du kan rette og slette dem fra lagets tabel:
 
-<figure class="centered-figure">
-  <img 
-    src={infovaerktojRedigeringAttributGeomImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på redigering af attributter</figcaption>
-</figure>
-
-## Redigér geometri
-
-### Flyt punkter
-
-1. **Klik på punktet** med infoværktøj
-2. Klik **"Rediger"**
-3. **Træk punktet** til ny position
-4. Klik **"Gem"** for at gemme ændringen
+1. Åbn lagets [Tabel view](/vidi/vidi-menuen/lagstyring#tabel-view).
+2. Rul til højre i tabellen til kolonnen **Editor**.
+3. Klik på <UiIcon set="bi" name="pencil" title="Ret" /> for at rette rækken eller på <UiIcon set="bi" name="trash" title="Slet" /> for at slette den.
 
 <figure class="centered-figure">
-  <img 
-    src={infovaerktojRedigeringPointGeomImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på redigering af punkt</figcaption>
+  <img src={editorTabelSvg} alt="Tabel view for Fredede områder, rullet til højre. Kolonnen Editor har en blyant og en skraldespand i hver række, og knapperne i den nederste række er markeret" style={{ width: '452px', maxWidth: '100%' }} />
+  <figcaption>Kolonnen Editor står længst til højre i tabellen.</figcaption>
 </figure>
 
-### Ændre knudepunkter
+For en række uden geometri kan du kun rette felterne.
 
-For linjer og polygoner:
+## Når du gemmer
 
-1. **Klik på featuren** med infoværktøj
-2. Klik **"Rediger"**
-3. **Knudepunkter** vises som hvide kasser
-4. **Træk knudepunkter** for at ændre form
-5. Tilføj et nyt knudepunkt ved at trykke på den afdæmpede hvide kasse, der er mellem knudepunkterne. Fjern knudepunkter ved at venstreklikke på dem
-6. Klik **"Gem"** for at gemme
+Vidi lægger din ændring i en kø i browseren og sender den til GC2. Normalt tager det få sekunder. Imens viser objektet mærkaten **Afventer netforbindelse**, og laget har en tæller i lagstyringen:
 
-<figure class="centered-figure">
-  <img 
-    src={infovaerktojRedigeringPolyGeomImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på redigering af linje/polygon</figcaption>
-</figure>
+- <UiIcon set="bi" name="plus-square" title="Nye objekter" /> nye objekter
+- <UiIcon set="bi" name="pencil" title="Rettede objekter" /> rettede objekter
+- <UiIcon set="bi" name="dash-square" title="Slettede objekter" /> slettede objekter
 
-:::note[Tegneværktøjer]
-[Læs mere om redigering af features i tegneværktøjer →](/vidi/vidi-menuen/tegnevaerktoj)
+En gul tæller er ændringer, der venter på at blive sendt. En rød tæller er ændringer, GC2 har afvist.
+
+### Uden netforbindelse
+
+Ændringer, der venter, ligger i din browser. Vidi sender dem, når der igen er forbindelse, også hvis du har lukket kortet og åbner det igen i samme browser.
+
+:::note[Bliver ændringen ved med at vente?]
+Står mærkaten **Afventer netforbindelse** der stadig efter et halvt minut, selv om du har forbindelse, så genindlæs siden. Ændringen ligger stadig i browseren og sendes, når kortet åbner igen.
 :::
 
+### Når GC2 afviser ændringen
+
+Er du ikke logget ind, eller må din bruger ikke skrive i laget, afviser GC2 ændringen. Laget viser en rød tæller og beskeden **Ikke autoriseret til at udføre denne handling.**
+
+<figure class="centered-figure">
+  <img src={editorAfvistSvg} alt="Laget Udsigtspunkter i lagstyringen. Under lagnavnet er en rød tæller med 1 nyt objekt, en knap med en pil og den røde tekst Ikke autoriseret til at udføre denne handling. markeret" style={{ width: '484px', maxWidth: '100%' }} />
+  <figcaption>Et nyt objekt er afvist, fordi brugeren ikke er logget ind.</figcaption>
+</figure>
+
+- **Log ind**, hvis du ikke er logget ind. Så sender Vidi ændringen igen.
+- **Drop ændringerne** med <UiIcon set="bi" name="arrow-counterclockwise" title="Afvis ændringer" />, og svar **OK** til "Afvis ændringer?". Det fjerner alle lagets ændringer i køen.
+
+## Opsætning
+
+Udvidelsen slås til med `editor` i `enabledExtensions` i Vidi-konfigurationen.
+
+[Læs mere om enabledExtensions i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
+
+Laget gøres redigerbart i GC2 med **Skrivebar** i lagoversigten og **Editable** i Meta, og brugerne skal have privilegiet **Læse og skrive**.
+
+[Læs mere om editerbare lag i GC2 →](/gc2/skemaindstillinger/database/editerbare-lag)
+
+Redigering kræver, at Vidi kører over HTTPS. Ellers kan browseren ikke bruge den service worker, der sender ændringerne.
+
+Udvidelsen har indstillinger under `extensionConfig.editor`. To af dem handler om formularen:
+
+- `defaultValues` giver felter en værdi, når et nyt objekt oprettes. Se [Standardværdier](/gc2/skemaindstillinger/database/tabelstruktur-data-og-felter#standardværdier).
+- `doNotScaleImages` styrer billeder i filfelter. Vidi skalerer billeder ned til højst 2400 × 1800 pixel, før de gemmes. Med `true` gemmes de i fuld størrelse:
+
+```json
+{ "extensionConfig": { "editor": { "doNotScaleImages": true } } }
+```
+
+[Læs mere om extensionConfig i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#extensionconfig)
