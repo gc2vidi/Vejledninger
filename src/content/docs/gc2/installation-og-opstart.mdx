@@ -5,7 +5,7 @@ description: Start GC2 og Vidi lokalt med Docker, og se hvad en produktionsinsta
 
 import produktionSvg from './resources/gc2-installation-1-produktion.svg?url';
 
-{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 i et midlertidigt testmiljø: opskriften, migreringen, sign-up, login i Kontrolcentret, administrationsmodulet, WMS og Vidi. Kendt fejl: gc2-vidi-docker-compose bruger images, der ikke findes på Docker Hub (issue ikke oprettet endnu). */}
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 i et midlertidigt testmiljø: opskriften, migreringen, sign-up, login i Kontrolcentret, administrationsmodulet, WMS og Vidi. */}
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
@@ -19,10 +19,10 @@ Artiklen er til den, der installerer og driver GC2 og Vidi. Serveradministratore
 
 Opskriften herunder starter GC2, Vidi, PostgreSQL/PostGIS og Redis på din egen computer. Den er kun til afprøvning: passwords er eksempler, og intet er sikret.
 
-{/* Kendt fejl: https://github.com/mapcentia/gc2-vidi-docker-compose/issues/2 */}
+{/* gc2-vidi-docker-compose blev arkiveret 21-12-2026, se https://github.com/mapcentia/gc2-vidi-docker-compose/issues/2. Det bruger images, som ikke længere findes på Docker Hub. */}
 
-:::caution[Kendt fejl: gc2-vidi-docker-compose virker ikke]
-GC2's README henviser til repository'et `gc2-vidi-docker-compose`. Det bruger images, som ikke længere findes på Docker Hub, så `docker compose up` stopper med `not found`. Brug opskriften herunder i stedet.
+:::caution[Brug ikke gc2-vidi-docker-compose]
+GC2's README henviser til repository'et `gc2-vidi-docker-compose`, men det er arkiveret og virker ikke længere. Brug opskriften herunder i stedet.
 :::
 
 ### Det skal du bruge
