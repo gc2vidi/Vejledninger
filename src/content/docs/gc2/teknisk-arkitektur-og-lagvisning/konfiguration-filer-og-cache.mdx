@@ -1,0 +1,190 @@
+---
+title: Konfiguration, filer og cache
+description: Hvor GC2 gemmer lagenes indstillinger, hvilke filer GC2 skriver ud fra dem, og hvornår en ændring slår igennem
+sidebar:
+  order: 4
+---
+
+{/* Afprøvet i GC2 2026.12.0: settings-tabellerne, historikken og SQL'en til at finde og gendanne, mapfiler, MapCache-konfigurationen, /api/v3/admin og Redis-cachen. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+GC2 gemmer lagenes indstillinger i databasen. Ud fra dem skriver GC2 filer til MapServer, MapCache og QGIS Server. Ind imellem ligger to caches: GC2's cache i Redis og tile cachen. Denne side forklarer, hvordan de hænger sammen, og hvorfor en ændring nogle gange ikke slår igennem.
+
+## Skemaet settings
+
+Hver GC2-database har et skema `settings`. Det er den varige kilde til GC2's indstillinger for databasen. De vigtigste tabeller er:
+
+| Tabel | Indhold |
+|---|---|
+| `geometry_columns_join` | Én række pr. lag med titel, laggruppe, Meta, klasser, authentication, privilegier og tile-indstillinger. Nøglen er `skema.tabel.geometrikolonne`, f.eks. `natur.fredede_omraader.the_geom` |
+| `geometry_columns_join_history` | Alle tidligere udgaver af rækkerne i `geometry_columns_join`, se [Historik over lagenes indstillinger](#historik-over-lagenes-indstillinger) |
+| `key_value` | Vidi-konfigurationerne fra Kontrolcentret og andre gemte værdier |
+| `key_value_history` | Alle tidligere udgaver af rækkerne i `key_value` |
+| `qgis_files` | QGIS-projekter, der er uploadet til GC2, som XML |
+| `workflow` | Workflowets historik, se [Workflow](/gc2/skemaindstillinger/workflow) |
+
+Skemaet skal med i den samme backup som data. Gendanner du en database uden `settings`, mister lagene deres titler, styling og adgangsregler.
+
+:::caution[Ret normalt gennem GC2]
+Retter du i `settings` med SQL, ved GC2 det ikke. Hverken mapfilerne eller GC2's cache bliver opdateret. Se [Når en ændring ikke slår igennem](#når-en-ændring-ikke-slår-igennem).
+:::
+
+## Historik over lagenes indstillinger
+
+Hver gang en række i `geometry_columns_join` oprettes, ændres eller slettes, gemmer en trigger rækken i `settings.geometry_columns_join_history`. Det sker også, når ændringen er lavet med SQL. Historikken har lagets felter og fire felter mere:
+
+| Felt | Indhold |
+|---|---|
+| `history_id` | Et løbenummer |
+| `history_operation` | `I` (oprettet), `U` (ændret) eller `D` (slettet) |
+| `history_db_user` | Databasebrugeren, der lavede ændringen |
+| `history_timestamp` | Hvornår ændringen blev lavet |
+
+En række med `I` eller `U` er udgaven *efter* ændringen. En række med `D` er den sidste udgave, før laget blev slettet.
+
+`history_db_user` er databasebrugeren og ikke GC2-brugeren. Ændringer i GC2 står derfor med den samme bruger, f.eks. `gc2`, uanset hvem der var logget ind.
+
+Vidi-konfigurationerne har en historik på samme måde i `settings.key_value_history`.
+
+Du skal bruge en SQL-klient som pgAdmin, psql eller DBeaver med adgang til databasen. Eksemplerne bruger laget Fredede områder.
+
+### Find en ændring
+
+Se alle udgaver af lagets indstillinger, den nyeste først:
+
+```sql
+SELECT history_id, history_operation, history_timestamp, f_table_title, class
+FROM settings.geometry_columns_join_history
+WHERE _key_ = 'natur.fredede_omraader.the_geom'
+ORDER BY history_id DESC;
+```
+
+Se, hvilke felter der er forskellige mellem to udgaver, her 3 og 4:
+
+```sql
+SELECT key AS felt, a.value AS foer, b.value AS efter
+FROM jsonb_each(to_jsonb((SELECT h FROM settings.geometry_columns_join_history h WHERE history_id = 3))) a
+JOIN jsonb_each(to_jsonb((SELECT h FROM settings.geometry_columns_join_history h WHERE history_id = 4))) b USING (key)
+WHERE a.value IS DISTINCT FROM b.value
+  AND key NOT LIKE 'history_%';
+```
+
+### Gendan et felt
+
+Er det kun ét felt, der skal tilbage, f.eks. klasserne, så hent det fra den udgave, du vil tilbage til:
+
+```sql
+UPDATE settings.geometry_columns_join g
+SET class = h.class
+FROM settings.geometry_columns_join_history h
+WHERE h.history_id = 3
+  AND g._key_ = h._key_;
+```
+
+### Gendan hele rækken
+
+Skal alle lagets indstillinger tilbage, så erstat rækken med udgaven fra historikken. Det virker også, når rækken er slettet. Brug så udgaven med `D`:
+
+```sql
+BEGIN;
+DELETE FROM settings.geometry_columns_join
+WHERE _key_ = 'natur.fredede_omraader.the_geom';
+INSERT INTO settings.geometry_columns_join
+SELECT (jsonb_populate_record(NULL::settings.geometry_columns_join, to_jsonb(h))).*
+FROM settings.geometry_columns_join_history h
+WHERE h.history_id = 4;
+COMMIT;
+```
+
+Gendannelsen bliver selv gemt i historikken, så den kan også fortrydes.
+
+### Bagefter
+
+Du har rettet i `settings` med SQL, så GC2 ved det ikke endnu. Ryd GC2's cache i Redis, og åbn skemaet i administrationsmodulet, så mapfilerne skrives igen. Har du gendannet klasser eller andet, der ændrer tegningen, så ryd også lagets tile cache. Se [Når en ændring ikke slår igennem](#når-en-ændring-ikke-slår-igennem).
+
+## Filerne GC2 skriver
+
+Ud fra `settings` skriver GC2 filer i `app/wms/` i GC2-installationen:
+
+| Fil | Indhold | Læses af |
+|---|---|---|
+| `mapfiles/<database>_<skema>_wms.map` | Alle lag i skemaet med klasser, symboler og labels | MapServer, til WMS og MVT |
+| `mapfiles/<database>_<skema>_wfs.map` | Lagene til MapServers WFS | MapServer |
+| `mapcache/<database>.xml` | Et tilesæt for hvert lag i databasen | MapCache |
+| `qgsfiles/` | QGIS-projekterne fra `settings.qgis_files` | QGIS Server |
+
+Desuden ligger de gemte tiles under `mapcache/`, normalt i `mapcache/disk/<database>/<lag>/`. Midlertidige mapfiler til filtrerede lag ligger i `app/tmp/` og slettes af GC2 selv.
+
+:::caution[Mapfilerne indeholder databasens password]
+En mapfil har forbindelsen til PostgreSQL med brugernavn og password i klartekst. Mappen må ikke kunne hentes gennem webserveren, og filerne må ikke lægges i Git.
+:::
+
+### Hvornår skrives filerne?
+
+GC2 skriver mapfilerne for et skema:
+
+- når skemaet åbnes i administrationsmodulet
+- når du gemmer en ændring i administrationsmodulet, f.eks. en klasse eller en lagindstilling
+- når et lag ændres gennem REST API'et (v4)
+
+MapCache-filen skrives, når et lag oprettes, og når du rydder hele skemaets tile cache. MapCache læser den dog først, når Apache genindlæses. Det gør et job i GC2's container én gang i minuttet, hvis filen er ændret. Et nyt lag kan derfor først hentes fra tile cachen op til et minut efter.
+
+### Når mapfilen mangler
+
+Mangler mapfilen, svarer WMS med en fejl fra MapServer:
+
+```text
+msLoadMap(): Unable to access file. (/var/www/geocloud2/app/wms/mapfiles/demo_natur_wms.map)
+```
+
+Det sker typisk efter en ny installation eller en ny container, hvor `app/wms/` ikke er bevaret. Åbn skemaet i administrationsmodulet, så skrives filen igen.
+
+Skal alle filer i en database skrives igen, f.eks. efter en flytning, kan serveradministratoren kalde disse adresser med et token for databaseejeren, se [Log ind med OAuth](/gc2/api#log-ind-med-oauth):
+
+| Adresse | Skriver |
+|---|---|
+| `/api/v3/admin/mapfiles` | Mapfilerne for alle skemaer i databasen |
+| `/api/v3/admin/mapcachefile` | MapCache-filen for databasen |
+| `/api/v3/admin/qgisfiles` | QGIS-projekterne for databasen |
+
+```bash
+curl -H "Authorization: Bearer <token>" https://gc2.example.dk/api/v3/admin/mapfiles
+```
+
+Kører GC2 i Docker, bør `app/wms/` ligge på et volume, så filerne og de gemte tiles overlever en ny container. Se [Håndtér mapfiler i produktion](/gc2/installation-og-opstart#håndtér-mapfiler-i-produktion).
+
+## GC2's cache i Redis
+
+GC2 gemmer lagenes indstillinger i en cache i Redis, så de ikke skal læses i databasen ved hver forespørgsel. Cachen og sessionerne ligger i hver sin Redis-database. I GC2's Docker-skabelon er det database 0 til cachen og 1 til sessionerne, og cachen holder i en time.
+
+Når du ændrer et lag i GC2, rydder GC2 selv cachen for laget. Ændringen ses med det samme i Vidi.
+
+## Når en ændring ikke slår igennem
+
+En ændring kan gå uden om den ene eller begge caches:
+
+| Ændringen | Hvad mangler | Gør sådan |
+|---|---|---|
+| Rettet i `settings` med SQL | GC2's cache og mapfilerne | Ryd GC2's cache i Redis, og åbn skemaet i administrationsmodulet |
+| Data rettet uden om GC2, f.eks. med SQL eller FME | Tile cachen | Ryd lagets tile cache, se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache) |
+| Nyt lag med tile cache | MapCache har ikke læst filen endnu | Vent et minut |
+
+Et eksempel: Titlen på Fredede områder rettes med SQL. Vidi viser stadig den gamle titel, indtil cachen er udløbet. Når serveradministratoren rydder cachen, vises den nye titel med det samme:
+
+```bash
+redis-cli -n 0 FLUSHDB
+```
+
+Ryd kun cachens database. Rydder du hele Redis, bliver alle brugere logget ud.
+
+## Det skal med i backup
+
+| Del | Hvorfor |
+|---|---|
+| Alle PostgreSQL-databaser, også `mapcentia` og `gc2scheduler` | Data, `settings`, brugere og Scheduler-job |
+| `App.php` og `Connection.php` i `app/conf/` | GC2's serverindstillinger, se [Serverkonfiguration](/gc2/serverkonfiguration) |
+| Vidis `config.js` | Vidis serverindstillinger |
+| `app/wms/` | Kan skrives igen fra `settings`, men de gemte tiles skal så tegnes forfra |
+
+Redis behøver ikke backup. Cachen bygges op igen, men brugerne skal logge ind igen.

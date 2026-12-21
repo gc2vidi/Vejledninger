@@ -241,7 +241,16 @@ export default defineConfig({
               collapsed: true,
               items: [
                 { label: "Installation og opstart", link: "/gc2/installation-og-opstart" },
-                { label: "Teknisk arkitektur og lagvisning", link: "/gc2/teknisk-arkitektur-og-lagvisning" },
+                {
+                  label: "Teknisk arkitektur og lagvisning",
+                  collapsed: true,
+                  items: [
+                    { label: "Teknisk arkitektur", link: "/gc2/teknisk-arkitektur-og-lagvisning" },
+                    { label: "Lagtyper i Vidi", link: "/gc2/teknisk-arkitektur-og-lagvisning/lagtyper-i-vidi" },
+                    { label: "Tjenester", link: "/gc2/teknisk-arkitektur-og-lagvisning/tjenester" },
+                    { label: "Konfiguration, filer og cache", link: "/gc2/teknisk-arkitektur-og-lagvisning/konfiguration-filer-og-cache" },
+                  ],
+                },
                 {
                   label: "QGIS og eksterne datakilder",
                   collapsed: true,

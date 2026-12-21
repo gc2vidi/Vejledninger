@@ -1,0 +1,98 @@
+---
+title: Lagtyper i Vidi
+description: Hvad Vidi beder GC2 om, når et lag vises som Tile, Vector, MVT eller WebGL, og hvem der tegner det
+sidebar:
+  order: 2
+---
+
+import lagtyperSvg from '../resources/gc2-arkitektur-2-lagtyper.svg?url';
+
+{/* Afprøvet i GC2 2026.12.0 og Vidi 2026.12.1. Adresserne er optaget i en browser for alle fire typer. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Det samme lag i PostGIS kan vises i Vidi på fire måder. Typen ændrer ikke tabellen. Den ændrer, hvad Vidi beder GC2 om, hvad der kommer tilbage, og hvem der tegner laget.
+
+Du vælger typerne under [Meta → Layer type](/gc2/skemaindstillinger/database/meta#layer-type). Et lag kan have flere typer, og **Default** er den, Vidi bruger, når intet andet er valgt. Nye lag har kun **Tile**.
+
+## De fire typer
+
+| Type | Præfiks | Vidi beder om | Svaret | Tegnes af |
+|---|---|---|---|---|
+| **Tile** | `t:` | Kortbilleder fra WMS eller tile cachen | PNG | MapServer (eller QGIS Server) på serveren |
+| **Vector** | `v:` | Objekterne fra SQL API'et | GeoJSON | Leaflet i browseren |
+| **MVT** | `mvt:` | Vektortiles fra MapServer eller tile cachen | MVT | MapLibre i browseren |
+| **WebGL** | `w:` | Objekterne fra SQL API'et | GeoJSON | MapLibre i browseren |
+
+Præfikset bruges, hvor Vidi skal have en bestemt type, f.eks. i `activeLayers` i en [konfiguration](/gc2/konfigurationer) eller i Vidis adresse: `v:natur.fredede_omraader`.
+
+<figure class="centered-figure">
+  <img src={lagtyperSvg} alt="De fire lagtyper. Tile hentes som PNG fra MapServer eller MapCache og tegnes på serveren af MapServer. Vector hentes som GeoJSON fra SQL API'et og tegnes i browseren af Leaflet. MVT hentes som vektortiles fra MapServer eller MapCache, og WebGL som GeoJSON fra SQL API'et. Begge tegnes i browseren af MapLibre" style={{ width: '640px', maxWidth: '100%' }} />
+  <figcaption>Tile tegnes på serveren. Vector, MVT og WebGL tegnes i browseren.</figcaption>
+</figure>
+
+## Tile
+
+Browseren får færdige kortbilleder. MapServer tegner dem på serveren med lagets klasser, symboler og labels fra fanen <MenuPath items="Kort" />. Kommer laget fra et QGIS-projekt, tegner QGIS Server det med projektets styling.
+
+Vidi spørger et af to steder:
+
+| Indstilling i Meta | Vidi beder om |
+|---|---|
+| Uden **Use tile cache** | `/api/wms/demo/natur?service=WMS&request=GetMap&layers=natur.fredede_omraader&...` |
+| Med **Use tile cache** | `/api/mapcache/demo/wms?service=WMS&request=GetMap&layers=natur.fredede_omraader&...` |
+
+Uden **Tiled** henter Vidi ét billede for hele kortet, hver gang kortet flyttes. Med **Tiled** henter Vidi kortet i små firkantede billeder.
+
+Filtrerer brugeren laget, henter Vidi det uden tile cache, også med **Use tile cache**. Filteret skal jo bruges, når billedet tegnes.
+
+Tile er godt til store lag og til lag, der skal se ens ud for alle. Browseren kender ikke objekterne, så den kan ikke selv style dem om. Klik-info hentes med en særskilt forespørgsel.
+
+## Vector
+
+Browseren får objekterne med geometri og alle felter som GeoJSON. Vidi sender en SQL-forespørgsel til `/api/sql/demo`, og Leaflet tegner objekterne.
+
+Vector bruger ikke lagets klasser fra fanen <MenuPath items="Kort" />, men sin egen [Style function](/gc2/skemaindstillinger/database/meta#style-function). Vector skal bruges for at snappe til laget og for at vise laget i tabellen ved siden af kortet.
+
+Alle objekter i udsnittet sendes til browseren. Brug derfor kun Vector til lag af en rimelig størrelse. Vidi stopper ved et maksimalt antal objekter og fortæller brugeren det.
+
+## MVT
+
+MVT står for Mapbox Vector Tiles. Browseren får objekterne skåret i tiles, så den kun henter det, der er i udsnittet. MapServer laver tilesne, og MapLibre tegner dem i browseren.
+
+| Indstilling i Meta | Vidi beder om |
+|---|---|
+| Uden **Use tile cache** | `/api/wms/demo/natur?mode=tile&tilemode=gmap&tile=x+y+z&layers=natur.fredede_omraader&format=mvt` |
+| Med **Use tile cache** | `/api/mapcache/demo/gmaps/natur.fredede_omraader.mvt/z/x/y.mvt` |
+
+MVT kan bruges til større lag end Vector. Stylingen er ikke lagets klasser, men en MapLibre-style, som sættes i Meta-egenskaben `maplibre_style` eller med stilværktøjet under **Flere værktøjer** i Vidi.
+
+## WebGL
+
+Browseren får objekterne som GeoJSON fra SQL API'et, ligesom med Vector. MapLibre tegner dem med grafikkortet og viser dem efterhånden, som de kommer.
+
+WebGL kan tegne mange simple objekter hurtigt. Stylingen er en MapLibre-style som for MVT. Lagstyringen har færre funktioner end for Vector.
+
+## MapLibre-lagene deler ét lærred
+
+MVT- og WebGL-lag tegnes alle i ét fælles MapLibre-kort oven på Leaflets kort. De ligger derfor samlet. Indbyrdes følger de lagtræets rækkefølge, men et MVT-lag kan ikke ligge mellem to Tile-lag.
+
+Kører Vidi med `rasterLayersInMaplibre: true` i konfigurationen, tegnes Tile-lagene også af MapLibre. Så følger alle lagtyper lagtræets rækkefølge. Det virker i `EPSG:3857` og `EPSG:25832`.
+
+## Se det i browseren
+
+Du kan se, hvilken type et lag vises som, i browserens udviklerværktøjer:
+
+1. Tryk på <Key>F12</Key>, og vælg fanen **Network**.
+2. Tænd laget i Vidi.
+3. Skriv `api/` i filteret.
+
+| Du ser | Laget vises som |
+|---|---|
+| `api/wms/...` med `format=image/png` | Tile uden tile cache |
+| `api/mapcache/.../wms?...` | Tile fra tile cachen |
+| `POST api/sql/...` | Vector |
+| `api/wms/...` med `format=mvt` eller `api/mapcache/.../*.mvt` | MVT |
+| `GET api/sql/...?q=...` | WebGL |
+
+Svarer en forespørgsel med en fejl, kan du åbne den og læse svaret. Se også [Admin-drift og fejlsøgning](/gc2/admin-drift-og-fejlsoegning#browserens-udviklerværktøjer).
