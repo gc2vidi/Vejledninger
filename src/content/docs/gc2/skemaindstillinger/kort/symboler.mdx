@@ -55,13 +55,13 @@ Fanen har en liste med klassens symboler og under den felterne for det valgte sy
 | **Line width** | Stregbredden i pixel for linjer og kanter |
 | **Angle** | Drejer symbolet. Vinklen er i grader mod uret. |
 | **Gap** | Afstanden i pixel mellem symboler, der gentages langs en linje eller i en flade. Et negativt tal drejer symbolerne med linjen. |
-| **Opacity** | Dækkevne fra 0 (usynlig) til 100 (helt dækkende) |
+| **Opacity** | Dækkevne i procent, fra 0 (usynlig) til 100 (helt dækkende) |
 | **Geomtransform** | Tegner symbolet et andet sted end selve objektet, f.eks. i linjens start eller ende eller i fladens midte. Se [Opskrifter](#opskrifter). |
 | **Min size** og **Max size** | Den mindste og største størrelse, når symbolerne skaleres med målestokken. Se **Symbol scale denominator** i [Lagindstillinger](/gc2/skemaindstillinger/kort/lagindstillinger). |
 | **Offset X** og **Offset Y** | Flytter symbolet et antal pixel til højre (X) og ned (Y). Negative tal flytter til venstre og op. |
 | **Polar offset radius** og **Polar offset angle** | Flytter symbolet en afstand i en retning i stedet for X og Y |
 
-**Size**, **Line width**, **Angle** og felterne til offset kan også hente værdien fra et talfelt i laget. Vælg feltet i listen, eller skriv navnet. Med **Size** sat til feltet `gid` tegnes bålplads 1 med 1 pixel og bålplads 6 med 6 pixel.
+**Size**, **Line width**, **Angle** og felterne til offset kan også hente værdien fra et talfelt i laget. Vælg feltet i listen, eller skriv navnet. Med **Size** sat til feltet `gid` tegnes objekt 1 med 1 pixel og objekt 6 med 6 pixel.
 
 ### Stiplede linjer med Pattern
 
@@ -104,9 +104,9 @@ Laget `beskyttede_vandloeb` er tegnet med én blå linje. I eksemplet får linje
 
 ### Gør det første symbol bredt og mørkt
 
-1. Vælg laget `Beskyttede vandløb` under <MenuPath items="Kort" />, og klik på klassen.
-2. Klik på fanen <MenuPath items="Symbols" />, og klik på `Symbol 1`.
-3. Ret **Color** til `#0D47A1` og **Line width** til `6`.
+1. Vælg laget under <MenuPath items="Kort" />, og klik på klassen.
+2. Klik på fanen <MenuPath items="Symbols" />, og klik på det første symbol. I eksemplet er det `Symbol 1`.
+3. Giv symbolet kantens farve i **Color** og den brede linjes bredde i **Line width**. Eksemplet bruger `#0D47A1` og `6`.
 
 <figure class="centered-figure">
   <img src={symbol1Svg} alt="Fanen Symbols med Symbol 1 valgt. Color er #0D47A1, og Line width er 6. Fanen, Symbol 1 og de to felter er markeret" style={{ width: '346px', maxWidth: '100%' }} />
@@ -117,7 +117,7 @@ Laget `beskyttede_vandloeb` er tegnet med én blå linje. I eksemplet får linje
 
 1. Klik på <MenuPath items="Tilføj" /> over symbollisten. Et nyt symbol uden navn får **Sort id** `20`.
 2. Klik på det nye symbol.
-3. Skriv `Symbol 2` i **Name**, ret **Color** til `#90CAF9` og **Line width** til `2`.
+3. Giv symbolet et navn i **Name**, en lys farve i **Color** og en mindre bredde i **Line width**. Eksemplet bruger `Symbol 2`, `#90CAF9` og `2`.
 
 <figure class="centered-figure">
   <img src={symbol2Svg} alt="Symbollisten med Symbol 1 og Symbol 2. Symbol 2 er valgt med Name Symbol 2, Color #90CAF9 og Line width 2. Tilføj, Symbol 2 og felterne er markeret" style={{ width: '346px', maxWidth: '100%' }} />
@@ -211,7 +211,7 @@ Pilene peger i den retning, linjen er tegnet i.
 1: **Symbol** `hatch1`, **Color** `#6A1B9A`, **Size** `10`, **Line width** `1`.
 2: **Outline color** `#6A1B9A`, **Line width** `2`.
 
-**Size** er afstanden mellem stregerne. **Angle** `90` vender stregene den anden vej, og `-45` giver vandrette streger.
+**Size** er afstanden mellem stregerne. **Angle** `90` vender stregerne den anden vej, og `-45` giver vandrette streger.
 
 <img src={skraveringImg.src} alt="En flade med skrå lilla streger og lilla kant" style={{ width: '300px', maxWidth: '100%' }} />
 

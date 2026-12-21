@@ -42,7 +42,7 @@ Wizarden har fire faner:
 Under fanerne <MenuPath items="Enkelt" />, <MenuPath items="Unique" /> og <MenuPath items="Intervaller" /> er der to valgfrie sektioner, **Symbol (Optional)** og **Label (Optional)**. Det, du skriver her, kommer med i alle klasser, som wizarden laver. Felterne svarer til felterne på fanerne <MenuPath items="Symbols" /> og <MenuPath items="Labels" />. De er beskrevet i [Symboler](/gc2/skemaindstillinger/kort/symboler) og [Labels](/gc2/skemaindstillinger/kort/labels). Lader du **Symbol** stå tomt, får punktlag en cirkel med størrelsen 10. Flader og linjer tegnes uden symbol, dvs. som en fyldt flade eller en hel linje.
 
 :::caution[Kendt fejl: tre felter gemmes ikke]
-Wizarden gemmer ikke **Pattern**, **Line cap** og **Geotransform** fra sektionen **Symbol (Optional)**. Udfyld dem på fanen <MenuPath items="Symbols" /> bagefter.
+Wizarden gemmer ikke **Pattern**, **Line cap** og **Geotransform** (på fanen <MenuPath items="Symbols" /> hedder feltet **Geomtransform**) fra sektionen **Symbol (Optional)**. Udfyld dem på fanen <MenuPath items="Symbols" /> bagefter.
 :::
 
 ## Force: overskriv eller flet
@@ -66,7 +66,7 @@ Laget `beskyttede_naturtyper` er § 3-beskyttede naturtyper. Feltet `natyp_navn`
 
 1. Åbn Class wizard for laget som beskrevet ovenfor.
 2. Klik på fanen <MenuPath items="Unique" />.
-3. Vælg `natyp_navn` i **Felt**.
+3. Vælg det felt, klasserne skal laves efter, i **Felt**. I eksemplet er det `natyp_navn`.
 4. Vælg et farveskema. Skemaet i eksemplet giver Sø en blå farve. Vælger du **Random colors**, får hver klasse en tilfældig farve.
 
 <figure class="centered-figure">
@@ -93,7 +93,7 @@ Udfyld de felter under **Symbol (Optional)**, som skal være ens for alle klasse
 ### Lav klasserne
 
 1. Rul ned under **Label (Optional)**. Eksemplet har ingen label.
-2. Sæt flueben i **Force**, så lagets gamle klasse forsvinder.
+2. Sæt flueben i **Force**, hvis lagets nuværende klasser skal slettes. Det skal de i eksemplet.
 3. Klik på <MenuPath items="Create unique values" />.
 
 <figure class="centered-figure">
@@ -142,11 +142,11 @@ Vælg `Quantile`, når nogle få objekter har meget store værdier. Med `Equal` 
 
 Laget `fredede_omraader` har 13 fredninger. Feltet `areal_ha` går fra 0,29 til 784 ha. Med `Equal` ville 10 af de 13 fredninger havne i det første interval. Eksemplet bruger derfor `Quantile` med 4 intervaller fra lys til mørk lilla.
 
-1. Vælg laget `Fredede områder`, og åbn Class wizard.
+1. Vælg laget, og åbn Class wizard.
 2. Klik på fanen <MenuPath items="Intervaller" />.
-3. Udfyld felterne under **(Required)**: **Type** `Quantile`, **Nummerisk felt** `areal_ha`, **Antal af farver** `4`, **Start farve** `#E1BEE7` og **Slut farve** `#4A148C`.
+3. Udfyld felterne under **(Required)**. Vælg et talfelt fra dit eget lag i **Nummerisk felt**. Eksemplet bruger **Type** `Quantile`, **Nummerisk felt** `areal_ha`, **Antal af farver** `4`, **Start farve** `#E1BEE7` og **Slut farve** `#4A148C`.
 4. Udfyld evt. **Symbol (Optional)**. Eksemplet bruger **Outline farve** `#4A148C` og **Gennemsigtighed** `60`.
-5. Sæt flueben i **Force**, og klik på <MenuPath items="Create intervals" />.
+5. Sæt flueben i **Force**, hvis lagets nuværende klasser skal slettes, og klik på <MenuPath items="Create intervals" />.
 
 <figure class="centered-figure">
   <img src={intervallerSvg} alt="Fanen Intervaller med Type Quantile, Nummerisk felt areal_ha, Antal af farver 4, Start farve #E1BEE7 og Slut farve #4A148C. Fanen og felterne er markeret" style={{ width: '440px', maxWidth: '100%' }} />
@@ -169,7 +169,7 @@ Fanen <MenuPath items="Clusters" /> samler punkter, der ligger tæt på hinanden
 1. Vælg punktlaget, og åbn Class wizard.
 2. Klik på fanen <MenuPath items="Clusters" />.
 3. Skriv afstanden i pixel i **Cluster distance**. Punkter, der ligger tættere end afstanden, samles.
-4. Sæt flueben i **Force**, og klik på <MenuPath items="Create clusters" />.
+4. Sæt flueben i **Force**, hvis lagets nuværende klasser skal slettes, og klik på <MenuPath items="Create clusters" />.
 
 <figure class="centered-figure">
   <img src={clustersSvg} alt="Fanen Clusters med Cluster distance 50, knappen Create clusters og et flueben i Force. Fanen, afstanden og knappen er markeret" style={{ width: '440px', maxWidth: '100%' }} />

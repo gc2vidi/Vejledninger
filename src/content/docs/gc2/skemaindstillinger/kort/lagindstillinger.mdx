@@ -20,7 +20,7 @@ Indstillingerne bruges, når GC2 tegner laget som kortbilleder, dvs. i kortet i 
 | --- | --- |
 | **Class item** | Et felt, som klassernes udtryk sammenlignes med. Se [Class item](/gc2/skemaindstillinger/kort/klasser-og-udtryk#class-item-en-genvej-til-lag-med-én-værdi-pr-klasse). |
 | **Label item** | Feltet, som labels viser, når labelens **Text** er tom. Se [Labels](/gc2/skemaindstillinger/kort/labels#tekst-fra-felter). |
-| **Opacity** | Lagets uigennemsigtighed i procent. `100` (eller tom) er helt uigennemsigtig, og lavere tal gør laget mere gennemsigtigt. Kommer oven i klassernes egen gennemsigtighed. |
+| **Opacity** | Lagets dækkevne i procent. `100` (eller tom) er helt dækkende, og lavere tal gør laget mere gennemsigtigt. Kommer oven i klassernes egen dækkevne. |
 | **Label max scale denominator** | Labels vises kun ved dette målestokstal og tættere på, f.eks. `50000` for 1:50.000 og tættere på |
 | **Label min scale denominator** | Labels vises kun ved dette målestokstal og længere ude |
 | **Clustering distance** | Afstand i pixel, inden for hvilken punkter samles i et cluster. Sættes af [Class wizard](/gc2/skemaindstillinger/kort/class-wizard#clusters). |
@@ -39,9 +39,9 @@ Målestokken kan også sættes på den enkelte klasse og den enkelte label. Lage
 
 Laget `fredede_omraader` skal være mere gennemsigtigt, så baggrundskortet kan ses gennem fladerne. Labels skal kun vises tæt på, så kortet ikke bliver fyldt med tekst, når man er zoomet ud.
 
-1. Vælg laget `Fredede områder` under <MenuPath items="Kort" />, og klik på fanen <MenuPath items="Indstillinger" />.
-2. Skriv `70` i **Opacity**.
-3. Skriv `50000` i **Label max scale denominator**.
+1. Vælg laget under <MenuPath items="Kort" />, og klik på fanen <MenuPath items="Indstillinger" />.
+2. Skriv et tal under 100 i **Opacity**. Eksemplet bruger `70`.
+3. Skriv den målestok, hvor labels skal komme frem, i **Label max scale denominator**. Eksemplet bruger `50000`, dvs. 1:50.000.
 4. Tryk på <MenuPath items="Opdater" /> øverst på fanen.
 
 <figure class="centered-figure">
@@ -75,7 +75,7 @@ SQL'en skal returnere alle lagets felter, også geometrifeltet og primærnøglen
 
 ### Eksempel: Kun fredninger over 50 ha
 
-1. Skriv SQL'en herunder i feltet **SQL**.
+1. Skriv SQL'en i feltet **SQL** med dit eget skema, din egen tabel og din egen betingelse. Eksemplet bruger SQL'en herunder.
 2. Tryk på <MenuPath items="Opdater SQL" />.
 
 ```sql
@@ -95,7 +95,7 @@ SQL'en virker kun på lagets kortbilleder. WFS, SQL API'et og Vidis vektorlag gi
 
 Vil du kun vise et udvalg, kan du også bruge et udtryk på klassen eller et filter i [avancerede lagindstillinger](/gc2/skemaindstillinger/database/avancerede-lagindstillinger). SQL'en er mest nyttig, når du har brug for nye felter.
 
-Gå tilbage til standarden ved at skrive `SELECT * FROM natur.fredede_omraader` og trykke på <MenuPath items="Opdater SQL" />.
+Gå tilbage til standarden ved at skrive `SELECT * FROM` og lagets skema og tabel, i eksemplet `SELECT * FROM natur.fredede_omraader`, og trykke på <MenuPath items="Opdater SQL" />.
 
 ## Geom type
 

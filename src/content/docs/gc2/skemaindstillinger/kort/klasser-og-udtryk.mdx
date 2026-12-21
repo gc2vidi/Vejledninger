@@ -52,7 +52,7 @@ Med **Min scale denominator** og **Max scale denominator** kan du f.eks. vise et
 Husk at trykke på <MenuPath items="Opdater" /> efter ændringer på fanen <MenuPath items="Base" />.
 
 <figure class="centered-figure">
-  <img src={baseFaneSvg} alt="Klassen Eng er valgt, og fanen Base viser Sort id 10, Name Eng, Expression [natyp_navn]=Eng, de to målestoksfelter og de fire Leader-felter. Klassen, Opdater og felterne er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <img src={baseFaneSvg} alt="Klassen Eng er valgt, og fanen Base viser Sort id 10, Name Eng, Expression '[natyp_navn]'='Eng', de to målestoksfelter og de fire Leader-felter. Klassen, Opdater og felterne er markeret" style={{ width: '346px', maxWidth: '100%' }} />
   <figcaption>Fanen Base for klassen Eng. Opdater gemmer ændringerne.</figcaption>
 </figure>
 
@@ -62,7 +62,7 @@ Laget `balpladser_2026` har én klasse, `Bålpladser`, uden udtryk. Den tegner a
 
 ### Tilføj klassen
 
-Klik på <MenuPath items="Tilføj" /> over klasselisten. En ny klasse, `Unnamed class`, står øverst i listen. Den har ingen **Sort id** endnu.
+Vælg laget under <MenuPath items="Kort" />, og klik på <MenuPath items="Tilføj" /> over klasselisten. En ny klasse, `Unnamed class`, står øverst i listen. Den har ingen **Sort id** endnu.
 
 <figure class="centered-figure">
   <img src={tilfoejSvg} alt="Fanen Klasser efter et klik på Tilføj. Listen har en ny klasse, Unnamed class, uden Sort id over klassen Bålpladser med Sort id 1. Knappen Tilføj og den nye klasse er markeret" style={{ width: '346px', maxWidth: '100%' }} />
@@ -72,7 +72,7 @@ Klik på <MenuPath items="Tilføj" /> over klasselisten. En ny klasse, `Unnamed 
 ### Giv klassen et udtryk
 
 1. Klik på `Unnamed class`.
-2. Udfyld fanen <MenuPath items="Base" />:
+2. Udfyld fanen <MenuPath items="Base" />. I udtrykket bruger du et felt og en værdi fra dit eget lag. Eksemplet bruger:
 
    | Felt | Værdi |
    | --- | --- |
@@ -89,8 +89,8 @@ Klik på <MenuPath items="Tilføj" /> over klasselisten. En ny klasse, `Unnamed 
 
 Den nye klasse har hverken symbol eller label. Tilføj dem på samme måde som i [Sådan virker styling](/gc2/skemaindstillinger/kort/styling#ret-symbolet):
 
-1. På fanen <MenuPath items="Symbols" /> klikker du på <MenuPath items="Tilføj" />, vælger det nye symbol og sætter **Symbol** `circle`, **Color** `#6D4C41`, **Outline color** `#FFFFFF`, **Size** `12` og **Line width** `2`.
-2. På fanen <MenuPath items="Labels" /> klikker du på <MenuPath items="Tilføj" />, vælger den nye label og udfylder den som labelen på `Bålpladser`, dvs. **Text** `[navn]`, **Position** `↑` osv.
+1. På fanen <MenuPath items="Symbols" /> klikker du på <MenuPath items="Tilføj" />, vælger det nye symbol og udfylder felterne. Eksemplet bruger **Symbol** `circle`, **Color** `#6D4C41`, **Outline color** `#FFFFFF`, **Size** `12` og **Line width** `2`.
+2. På fanen <MenuPath items="Labels" /> klikker du på <MenuPath items="Tilføj" />, vælger den nye label og udfylder felterne. Eksemplet bruger de samme værdier som labelen på `Bålpladser`, dvs. **Text** `[navn]`, **Position** `↑` osv.
 3. Tryk på <MenuPath items="Opdater" />.
 
 ### Kontrollér rækkefølgen
@@ -102,8 +102,8 @@ Bålhytterne er stadig orange i kortet. `Bålpladser` har **Sort id** `1` og kom
   <figcaption>Bålpladser kommer først og tegner alle objekter, også bålhytterne.</figcaption>
 </figure>
 
-1. Klik på `Bålpladser` i listen.
-2. Ret **Sort id** til `20` på fanen <MenuPath items="Base" />.
+1. Klik på klassen uden udtryk i listen. I eksemplet er det `Bålpladser`.
+2. Ret **Sort id** på fanen <MenuPath items="Base" /> til et højere tal end de andre klassers. I eksemplet er det `20`.
 3. Tryk på <MenuPath items="Opdater" />.
 
 <figure class="centered-figure">
@@ -191,7 +191,7 @@ Udtryk kan regne med tal og bruge funktioner:
 | `[shape] intersects fromText('POLYGON((...))')` | objekter, der rører en flade, som du skriver som WKT. Brug også `within`, `contains`, `touches` og `disjoint` |
 | `lower('[type]') = 'bålplads'` | tekst gjort til små bogstaver. `upper()` gør teksten til store bogstaver |
 | `initcap('[type]') = 'Bålplads'` | tekst med stort begyndelsesbogstav i hvert ord |
-| `('[type]' + ' ' + '[navn]') = 'Sø Sø'` | `+` sætter tekster sammen |
+| `('[type]' + ' ' + '[navn]') = 'Bålhytte Bålplads ved Ørnsø'` | `+` sætter tekster sammen |
 
 `lower()` og `upper()` ændrer kun bogstaverne a–z. `upper('Bålplads')` giver `BåLPLADS`. Undgå også `length()` på tekst med æ, ø og å. Funktionen tæller bytes, ikke bogstaver, så `Bålplads` har længden 9.
 
