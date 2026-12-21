@@ -5,6 +5,8 @@ description: Dialogen Tjenester viser adresserne til WMS, WFS, tiles, SQL API og
 
 import tjenesterSvg from '../../resources/gc2-tjenester.svg?url';
 
+{/* Login-passwordet virker over HTTP Basic siden GC2 2026.10.0 (commit 7bfc6638). Afprøvet i GC2 2026.10.5. */}
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
 Dialogen **Tjenester** åbnes med <MenuPath items="Tjenester" /> på fanen <MenuPath items="Database" /> i administrationsmodulet. Til venstre sættes password og API-nøgle, og til højre står adresserne til GC2's tjenester.
@@ -28,12 +30,12 @@ Brugernavnet er databasens navn for databaseejeren og sub-brugerens navn for en 
 - det password, der er sat i dialogen
 
 :::note[Login-passwordet virker fra starten]
-Siden version 2026.10 godtager WMS og WFS brugerens almindelige GC2-password over HTTP Basic. En ny bruger eller sub-bruger kan derfor logge ind i en klient med det samme, uden at der først skal sættes et password i dialogen. Passwordet i dialogen er et valgfrit ekstra password, som leverandøren kan slå fra.
+WMS og WFS godtager brugerens almindelige GC2-password over HTTP Basic. En ny bruger eller sub-bruger kan derfor logge ind i en klient med det samme, uden at der først skal sættes et password i dialogen. Passwordet i dialogen er et valgfrit ekstra password, som serveradministratoren kan slå fra.
 :::
 
 Feltet i dialogen er altid tomt, også når der er sat et password. Skriv et nyt password, og tryk på <MenuPath items="Opdater" /> for at gemme det. Det gamle password holder op med at virke med det samme.
 
-Et særskilt password er nyttigt, når en klient skal gemme passwordet, f.eks. i et QGIS-projekt, der deles. Så kan det skiftes uden at ændre brugerens login. Leverandøren kan slå muligheden fra med indstillingen `httpBasicViewerFallback` i GC2's `App.php`. Så virker kun det almindelige password.
+Et særskilt password er nyttigt, når en klient skal gemme passwordet, f.eks. i et QGIS-projekt, der deles. Så kan det skiftes uden at ændre brugerens login. Serveradministratoren kan slå muligheden fra med indstillingen `httpBasicViewerFallback` i GC2's `App.php`. Så virker kun det almindelige password.
 
 ### API-nøgle
 
@@ -45,7 +47,7 @@ Dialogen bygger adresserne ud fra den adresse, administrationsmodulet er åbnet 
 
 | Tjeneste | Adresse i dialogen | Bruges til |
 |---|---|---|
-| WFS-T | `/wfs/<database>/<skema>/<epsg>` | Læse og redigere data gennem WFS. Den sidste del er projektionen, som data leveres i. Den er `4326`, medmindre leverandøren har sat `epsg` i `App.php`, og kan ændres, f.eks. til `25832`. |
+| WFS-T | `/wfs/<database>/<skema>/<epsg>` | Læse og redigere data gennem WFS. Den sidste del er projektionen, som data leveres i. Den er `4326`, medmindre serveradministratoren har sat `epsg` i `App.php`, og kan ændres, f.eks. til `25832`. |
 | OWS | `/ows/<database>/<skema>/` | WMS op til 1.3 og WFS op til 2.0 fra MapServer. |
 | Tile Map Service | `/mapcache/<database>/[wms\|wmts\|gmaps\|tms]` | Tiles fra MapCache. Vælg én af de fire tjenester i den sidste del. |
 | SQL API | `/api/v2/sql/<database>?q=[query]&key=[your_api_key]` | SQL-forespørgsler, se [SQL API](/gc2/api#sql-api). |

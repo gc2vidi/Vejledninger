@@ -7,6 +7,8 @@ import metaEditorSvg from '../../resources/gc2-database-meta-editor.svg?url';
 import editorGif from '../../resources/vidi-editor-opret-objekt.gif?url';
 import snapGif from '../../resources/vidi-editor-snap.gif?url';
 
+{/* Skrivebar afviser ændringer siden GC2 2026.11.0 (geocloud2#171). Før svarede WFS-T success uden at gemme. */}
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
 :::note[Krævet adgang]
@@ -32,7 +34,7 @@ Tabellen skal have en primærnøgle. Uden den kan GC2 ikke rette eller slette ob
 Er **Skrivebar** slået fra, afviser GC2 ændringen med fejlen `Layer is not editable`, og intet bliver gemt.
 
 :::note[Ældre versioner: ændringer forsvandt uden advarsel]
-Før GC2 2026.11.0 afviste GC2 ikke ændringen, men meldte den som gennemført uden at gemme den. Vidi viste derfor **Feature added**, selv om objektet ikke var gemt. Kører jeres server en ældre version, så kontrollér, at **Skrivebar** er slået til på lag, der skal redigeres i Vidi.
+I ældre versioner af GC2 afviste GC2 ikke ændringen, men meldte den som gennemført uden at gemme den. Vidi viste derfor **Feature added**, selv om objektet ikke var gemt. Kører jeres server en ældre version, så kontrollér, at **Skrivebar** er slået til på lag, der skal redigeres i Vidi.
 :::
 
 ### Adgang
@@ -134,5 +136,5 @@ Du kan også se de gemte objekter under <MenuPath items="Data" /> i GC2.
 Slutbrugerens arbejdsgang i Vidi er beskrevet under [Editor](/vidi/extensions/editor). Redigering direkte i GC2's kort er beskrevet under [Redigering i kortet](/gc2/skemaindstillinger/kort/redigering-i-kortet).
 
 :::caution[Versionering og workflow]
-Skal I have historik eller godkendelse af redigeringer, så se [Workflow](/gc2/skemaindstillinger/workflow), før laget tages i brug. Det ændrer datamodellen og redigeringsforløbet.
+Skal I have historik over redigeringerne, så se [Versionering](/gc2/skemaindstillinger/workflow/versionering). Skal redigeringerne godkendes, så se [Workflow](/gc2/skemaindstillinger/workflow). Begge dele tilføjer felter til tabellen, så slå dem til, før laget tages i brug.
 :::

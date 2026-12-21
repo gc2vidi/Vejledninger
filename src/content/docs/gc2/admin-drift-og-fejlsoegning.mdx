@@ -7,7 +7,7 @@ sidebar:
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
-Når et kort ikke virker, er det første skridt at finde ud af, hvilken del der fejler. Denne side beskriver de kontroller, en GC2-administrator selv kan lave i browseren, og hvornår sagen skal videre til den, der driver serveren. Installation står under [Installation og opstart](/gc2/installation-og-opstart), og lagtyperne under [Teknisk arkitektur og lagvisning](/gc2/teknisk-arkitektur-og-lagvisning).
+Når et kort ikke virker, er det første skridt at finde ud af, hvilken del der fejler. Denne side beskriver de kontroller, en GC2-administrator selv kan lave i browseren, og hvornår sagen skal videre til serveradministratoren, dvs. den, der driver serveren. Det kan være en kollega i jeres egen organisation eller en leverandør. Installation står under [Installation og opstart](/gc2/installation-og-opstart), og lagtyperne under [Teknisk arkitektur og lagvisning](/gc2/teknisk-arkitektur-og-lagvisning).
 
 :::note[Krævet adgang]
 Kontrollerne på denne side kræver kun adgang til kortet og Kontrolcentret. Serverlogs, `config.js` og builds kræver adgang til serveren.
@@ -94,11 +94,11 @@ Printet stopper efter 60 sekunder, og serveren laver højst to print ad gangen. 
 Kontrolcentret logger ind via GC2's indbyggede OpenID Connect-login med OAuth-klienten `gc2-cli`. Klienterne ligger i tabellen `settings.clients` i hver database og kan kun ændres via GC2's API (`/api/v4/client`), ikke i Kontrolcentret eller administrationsmodulet. To indstillinger er nyttige at kende:
 
 - **Redirect-adresser:** Klienten skal have Kontrolcentrets adresse som redirect-adresse. Mangler den, stopper login med fejlen `invalid_client` og teksten "is not registered with redirect uri".
-- **To-faktor-login:** Er `two_factor` slået til på klienten, sender GC2 en engangskode på e-mail efter adgangskoden. Koden gælder i 10 minutter og skrives i feltet **One-time code from e-mail**. Det kræver, at serveroperatøren har sat mailafsendelse op i GC2 (`notification` i `App.php`), og at brugeren har en e-mailadresse. Indstillingen er slået fra som standard.
+- **To-faktor-login:** Er `two_factor` slået til på klienten, sender GC2 en engangskode på e-mail efter adgangskoden. Koden gælder i 10 minutter og skrives i feltet **One-time code from e-mail**. Det kræver, at serveradministratoren har sat mailafsendelse op i GC2 (`notification` i `App.php`), og at brugeren har en e-mailadresse. Indstillingen er slået fra som standard.
 
 ## Faktapakke til support
 
-Faktapakken er til, når du som administrator sender en sag videre til den, der driver serveren, eller til leverandøren. Den første del er de oplysninger, brugerne bliver bedt om under [Hvis noget ikke virker](/vidi/hvis-noget-ikke-virker#3-kontakt-den-der-står-for-kortet). Den anden del udfylder du selv med kontrollerne på denne side.
+Faktapakken er til, når du som administrator sender en sag videre til serveradministratoren. Den første del er de oplysninger, brugerne bliver bedt om under [Hvis noget ikke virker](/vidi/hvis-noget-ikke-virker#3-kontakt-den-der-står-for-kortet). Den anden del udfylder du selv med kontrollerne på denne side.
 
 ```text
 Fra brugeren
@@ -141,7 +141,7 @@ Giv helst værktøjet adgang til den version af `geocloud2` og `vidi`, som insta
 
 ## Hvornår skal sagen videre?
 
-Kontakt den, der driver serveren, når løsningen kræver ændring af:
+Kontakt serveradministratoren, når løsningen kræver ændring af:
 
 - miljøvariabler eller `config.js`
 - udvidelser eller søgemoduler, der skal bygges med
