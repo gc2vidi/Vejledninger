@@ -208,8 +208,11 @@ export default defineConfig({
                   collapsed: true,
                   items: [
                     { label: "Workflow", link: "/gc2/skemaindstillinger/workflow" },
-                    { label: "Versionering, roller og opsætning", link: "/gc2/skemaindstillinger/workflow/versionering-roller-og-opsaetning" },
-                    { label: "Transaktioner og godkendelse", link: "/gc2/skemaindstillinger/workflow/transaktioner-og-godkendelse" },
+                    { label: "Versionering", link: "/gc2/skemaindstillinger/workflow/versionering" },
+                    { label: "Slå workflow til", link: "/gc2/skemaindstillinger/workflow/slaa-workflow-til" },
+                    { label: "Roller og rettigheder", link: "/gc2/skemaindstillinger/workflow/roller-og-rettigheder" },
+                    { label: "Godkend ændringer", link: "/gc2/skemaindstillinger/workflow/godkend-aendringer" },
+                    { label: "Hvem kan se kladder?", link: "/gc2/skemaindstillinger/workflow/hvem-kan-se-kladder" },
                   ],
                 },
                 {

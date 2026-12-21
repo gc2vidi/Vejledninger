@@ -1,0 +1,58 @@
+---
+title: Hvem kan se kladder?
+description: Hvilke brugere der ser kladder og kontrollerede objekter i Vidi, GC2, WMS, WFS og QGIS, og hvordan du holder dem ude af kortet
+sidebar:
+  order: 6
+---
+
+{/* Afprøvet i GC2 2026.11.10. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Workflow styrer, hvem der må rette i et lag. Det styrer kun i lille grad, hvem der kan se kladderne. En kladde, som Lilly har oprettet, kan de fleste brugere se i Vidi, før Carl og Julie har godkendt den.
+
+Tabellen gælder et lag med authentication **Write**, så alle kan se laget, men kun sub-brugere kan rette. Eksemplerne bruger laget Bålpladser 2026.
+
+## Hvem ser hvad?
+
+Tabellen viser, om brugeren ser objekter med status 1 og 2, altså kladder og kontrollerede objekter, der ikke er udgivet:
+
+| Hvor | Anonym | Sub-bruger uden rolle | Author | Reviewer og Publisher | Databaseejer |
+|---|---|---|---|---|---|
+| WFS: QGIS, redigering i GC2's kort | Ja | Nej | Kun egne kladder | Ja | Ja |
+| WMS: kortet i GC2, Vidi uden tile cache | Ja | Ja | Ja | Ja | Ja |
+| Tile cache: Vidi med **Use tile cache** | Ja | Ja | Ja | Ja | Ja |
+| SQL API: Vidis vektorlag | Ja | Ja | Ja | Ja | Ja |
+
+Kun WFS tager hensyn til workflow, og kun for sub-brugere, der er logget ind. En anonym bruger ser kladderne via WFS, fordi GC2 henter data som databaseejeren, når ingen er logget ind.
+
+En Author ser de udgivne objekter og sine egne kladder via WFS. Kladder, som andre har oprettet, ser personen ikke.
+
+GC2's OGC API viser også kladderne for anonyme brugere.
+
+## Authentication Read/write
+
+Med authentication **Read/write** skal alle logge ind for at se laget. Anonyme brugere får så `401` fra WFS, WMS og SQL API'et, og de ser hverken kladder eller udgivne objekter. Se [Privilegier og authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication#authentication).
+
+Sub-brugere, der er logget ind, ser stadig kladderne i WMS, tile cache og SQL API'et, også dem uden rolle.
+
+## Hold kladderne ude af kortet
+
+Du kan skjule kladder og kontrollerede objekter i lagets kortbilleder med et filter. Det virker i kortet i GC2 og i Vidi, når laget vises som tiles.
+
+1. Vælg laget med workflow under <MenuPath items="Database" />, og klik på <MenuPath items="Avanceret" />.
+2. Skriv følgende i **SQL where clause**:
+
+```sql
+gc2_status = 3 AND gc2_version_end_date IS NULL
+```
+
+3. Følg resten af trinene i [SQL where clause](/gc2/skemaindstillinger/database/avancerede-lagindstillinger#sql-where-clause), og ryd lagets tile cache, se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache#ryd-lagets-cache).
+
+`gc2_status = 3` skjuler alt, der ikke er udgivet. `gc2_version_end_date IS NULL` skjuler de gamle udgaver, som tile cachen ellers tegner, se [Versionering](/gc2/skemaindstillinger/workflow/versionering#hvor-ser-brugerne-de-gamle-udgaver).
+
+Filteret gælder alle, også Reviewer og Publisher. De ser kladderne, når de redigerer i GC2's kort, som henter laget via WFS, og på fanen <MenuPath items="Workflow" />.
+
+:::caution[Filteret skjuler ikke data]
+Filteret virker kun på kortbillederne. Vidis vektorlag viser stadig kladderne, og alle, der kan læse laget, kan hente dem via SQL API'et. Vis derfor laget som tiles i Vidi, se [Tile settings](/gc2/skemaindstillinger/database/meta#tile-settings).
+:::

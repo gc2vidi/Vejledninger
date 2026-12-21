@@ -1,0 +1,108 @@
+---
+title: Godkend ændringer
+description: Kontrollér og udgiv ændringer på fanen Workflow, fra kladde til udgivet objekt
+sidebar:
+  order: 5
+---
+
+import carlSvg from '../../resources/gc2-workflow-godkend-1-carl.svg?url';
+import kontrollerGif from '../../resources/gc2-workflow-godkend-kontroller.gif?url';
+import julieSvg from '../../resources/gc2-workflow-godkend-2-julie.svg?url';
+import visAlleSvg from '../../resources/gc2-workflow-godkend-3-vis-alle.svg?url';
+
+{/* Afprøvet i GC2 2026.11.10. Kendt fejl om overlappende udgaver: samme version. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+På fanen <MenuPath items="Workflow" /> ser Reviewer og Publisher de ændringer, de kan tage stilling til, og godkender dem. Fanen er på engelsk.
+
+:::note[Krævet adgang]
+Du skal være logget ind som sub-bruger med en rolle på laget, se [Slå workflow til](/gc2/skemaindstillinger/workflow/slaa-workflow-til). Listen viser kun lag i det skema, du har valgt.
+:::
+
+## Eksempel: Fra kladde til udgivet bålplads
+
+Lilly er Author på laget Bålpladser 2026. Hun opretter `Bålplads ved Gudenåen` med Editor i Vidi. Bålpladsen får status 1, Drafted, og Lilly står som `author`.
+
+### Carl kontrollerer
+
+Carl er Reviewer. Han logger ind i GC2 og åbner fanen <MenuPath items="Workflow" />. Lillys nye bålplads står i listen:
+
+<figure class="centered-figure">
+  <img src={carlSvg} alt="Fanen Workflow for carl. Rækken insert, balpladser_2026, Fid 8, Version id 7, Drafted (1), Latest edit by lilly, Authored by lilly. Knapperne See/edit feature og Check feature er markeret" style={{ width: '786px', maxWidth: '100%' }} />
+  <figcaption>Lillys kladde i Carls liste.</figcaption>
+</figure>
+
+1. Vælg rækken.
+2. Klik på <MenuPath items="See/edit feature" />. GC2 skifter til <MenuPath items="Kort" /> og viser bålpladsen, så Carl kan se, om den ligger rigtigt.
+3. Gå tilbage til fanen <MenuPath items="Workflow" />, vælg rækken igen, og klik på <MenuPath items="Check feature" />.
+
+Bålpladsen får status 2, Reviewed, og Carl står som `reviewer`. Rækken forsvinder fra Carls liste.
+
+<figure class="centered-figure">
+  <img src={kontrollerGif} alt="Animation: Carl vælger Lillys række på fanen Workflow og klikker på See/edit feature. GC2 skifter til Kort og viser Bålplads ved Gudenåen. Carl går tilbage til Workflow, vælger rækken igen og klikker på Check feature, og rækken forsvinder fra listen" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Carl ser kladden i kortet og godkender den med Check feature.</figcaption>
+</figure>
+
+### Julie udgiver
+
+Julie er Publisher. I hendes liste står bålpladsen nu som en `update` med status Reviewed (2):
+
+<figure class="centered-figure">
+  <img src={julieSvg} alt="Fanen Workflow for julie. Rækken update, balpladser_2026, Fid 8, Version id 7, Reviewed (2), Latest edit by carl, Authored by lilly, Reviewed by carl" style={{ width: '786px', maxWidth: '100%' }} />
+  <figcaption>Den kontrollerede bålplads i Julies liste.</figcaption>
+</figure>
+
+Julie vælger rækken og klikker på <MenuPath items="Check feature" />. Bålpladsen får status 3, Published, og Julie står som `publisher`.
+
+Nu er bålpladsen væk fra alle tre lister. Klik på <MenuPath items="Show all" /> for at se den igen:
+
+<figure class="centered-figure">
+  <img src={visAlleSvg} alt="Fanen Workflow med Show all slået til. Rækken update, balpladser_2026, Fid 8, Version id 7, Published (3), Latest edit by julie, Authored by lilly, Reviewed by carl, Published by julie. Show all er markeret" style={{ width: '786px', maxWidth: '100%' }} />
+  <figcaption>Show all viser, at Lilly, Carl og Julie har behandlet bålpladsen.</figcaption>
+</figure>
+
+Carl og Julie kan også godkende ved at rette bålpladsen i Vidi eller i GC2's kort. En rettelse giver den samme status som <MenuPath items="Check feature" />, se [Roller og rettigheder](/gc2/skemaindstillinger/workflow/roller-og-rettigheder).
+
+## Knapperne
+
+| Knap | Gør |
+|---|---|
+| <MenuPath items="Reload" /> | Henter listen igen |
+| <MenuPath items="Show all" /> | Viser også de objekter, du allerede har behandlet, og sletninger. Klik igen for at skjule dem |
+| <MenuPath items="See/edit feature" /> | Skifter til <MenuPath items="Kort" /> og viser det valgte objekt |
+| <MenuPath items="Check feature" /> | Godkender det valgte objekt med din rolle |
+
+Nederst på fanen står, hvor mange rækker i listen der har status Drafted, Reviewed og Published.
+
+## Kolonnerne
+
+| Kolonne | Indhold |
+|---|---|
+| **Operation** | Den seneste ændring: `insert`, `update` eller `delete` |
+| **Table** | Laget |
+| **Fid** | Objektets `gid` |
+| **Version id** | Objektets `gc2_version_gid`, se [Versionering](/gc2/skemaindstillinger/workflow/versionering) |
+| **Status** | Drafted (1), Reviewed (2) eller Published (3) |
+| **Latest edit by** | Hvem der lavede den seneste ændring |
+| **Authored by**, **Reviewed by**, **Published by** | Hvem der har haft objektet i hver rolle |
+| **Skabt** | Hvornår den seneste ændring blev gemt |
+
+## Hvad står der i listen?
+
+Listen er ikke kun det, du skal godkende. Den viser den seneste ændring af hvert objekt, som du ikke selv har haft i en rolle, uanset status. Derfor står der også udgivne objekter, som en Publisher eller databaseejeren har oprettet eller rettet. En Reviewer kan ikke gøre noget ved dem. Klikker Carl på <MenuPath items="Check feature" />, svarer GC2 `This feature has been published so a reviewer can't update it.`
+
+Se på **Status** for at finde det, du skal tage stilling til. En Reviewer skal se efter Drafted (1), og en Publisher efter Drafted (1) og Reviewed (2).
+
+Sletninger står kun i listen med <MenuPath items="Show all" />. De kan ikke godkendes. Klikker du på <MenuPath items="Check feature" /> på en sletning, svarer GC2 `You can't change the history!`
+
+## Hvad sker der ved Check feature?
+
+<MenuPath items="Check feature" /> gemmer objektet uden ændringer, men med din rolle. Det betyder:
+
+- Objektet får den status, din rolle giver, og dit navn i `gc2_workflow`.
+- Den gamle udgave gemmes i historikken, som ved enhver anden rettelse. Bålpladsen ved Gudenåen har derfor tre udgaver efter eksemplet: Lillys kladde, Carls kontrollerede udgave og den udgivne.
+
+:::caution[Kendt fejl: Udgaverne overlapper i tid]
+<MenuPath items="Check feature" /> flytter ikke starttidspunktet på den gældende udgave. Ser du laget på et bestemt tidspunkt med OGC API'et, kan det samme objekt derfor stå flere gange, også når tidspunktet er lige nu. Godkender Carl og Julie ved at rette objektet i stedet, sker det ikke.
+:::

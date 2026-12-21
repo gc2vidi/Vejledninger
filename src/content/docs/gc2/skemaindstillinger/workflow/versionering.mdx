@@ -1,0 +1,117 @@
+---
+title: Versionering
+description: Gem alle tidligere udgaver af et lags objekter, så du kan se, hvem der ændrede hvad og hvornår
+sidebar:
+  order: 2
+---
+
+import startSvg from '../../resources/gc2-workflow-versionering-1-start.svg?url';
+import bekraeftSvg from '../../resources/gc2-workflow-versionering-2-bekraeft.svg?url';
+import felterSvg from '../../resources/gc2-workflow-versionering-3-felter.svg?url';
+import dataSvg from '../../resources/gc2-workflow-versionering-4-data.svg?url';
+
+{/* Afprøvet i GC2 2026.11.10, også de to Kendt fejl-bokse. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Med versionering gemmer GC2 den gamle udgave af et objekt, hver gang nogen retter eller sletter det. Du kan derfor altid se, hvordan objektet så ud før, hvornår det blev ændret, og hvem der ændrede det. Versionering kan bruges alene, men [workflow](/gc2/skemaindstillinger/workflow) kræver det.
+
+:::note[Krævet adgang]
+Du skal være logget ind som databaseejer eller som sub-bruger med privilegiet **Alle** på laget.
+:::
+
+## Start versionering
+
+1. Vælg det lag, der skal versioneres, under <MenuPath items="Database" />.
+2. Klik på <MenuPath items="Start versionering" /> på fanen <MenuPath items="Struktur" /> under lagene.
+
+<figure class="centered-figure">
+  <img src={startSvg} alt="Fanen Struktur for balpladser_2026 med kolonnerne gid, navn, type og the_geom. Start versionering er markeret" style={{ width: '757px', maxWidth: '100%' }} />
+  <figcaption>Start versionering på fanen Struktur.</figcaption>
+</figure>
+
+3. Klik på <MenuPath items="Yes" /> i bekræftelsen.
+
+<figure class="centered-figure">
+  <img src={bekraeftSvg} alt="Bekræftelsen Dette vil starte versionering af tabellen. Fire nye systemkolonner vil blive tilføjet til tabellen. Ønsker du at fortsætte? med knapperne Yes og No" style={{ width: '564px', maxWidth: '100%' }} />
+  <figcaption>Bekræftelsen nævner fire kolonner, men GC2 tilføjer fem.</figcaption>
+</figure>
+
+Tabellen får fem nye felter. De begynder alle med `gc2_`, og GC2 udfylder dem selv:
+
+| Felt | Indhold |
+| --- | --- |
+| `gc2_version_gid` | Et nummer, som alle udgaver af det samme objekt deler |
+| `gc2_version_start_date` | Hvornår udgaven blev gemt |
+| `gc2_version_end_date` | Hvornår udgaven blev afløst eller slettet. Tom for den gældende udgave |
+| `gc2_version_uuid` | Et id for objektet. Alle udgaver af objektet har det samme |
+| `gc2_version_user` | Hvem der gemte udgaven |
+
+<figure class="centered-figure">
+  <img src={felterSvg} alt="Fanen Struktur efter Start versionering med de fem nye felter gc2_version_gid, gc2_version_start_date, gc2_version_end_date, gc2_version_uuid og gc2_version_user. Start versionering er nu grå, og Stop versionering er aktiv" style={{ width: '757px', maxWidth: '100%' }} />
+  <figcaption>De fem nye felter nederst i Struktur.</figcaption>
+</figure>
+
+De eksisterende objekter får tidspunktet, hvor du startede versioneringen, i `gc2_version_start_date`, og `gc2_version_user` er tom.
+
+:::caution[Primærnøglen skal have en standardværdi]
+Ved hver ændring gemmer GC2 den gamle udgave som en ny række. Den nye række får sin nøgle fra primærnøglens standardværdi. Tabeller, som er oprettet eller importeret i GC2, har det. Har du selv oprettet tabellen uden f.eks. `serial` på nøglen, fejler alle ændringer med `null value in column "gid"`.
+:::
+
+## Eksempel: Ret navnet på en bålplads
+
+Bålpladsen ved Ørnsø får navnet `Bålplads ved Ørnsø (lukket)`, som i [Redigering i kortet](/gc2/skemaindstillinger/kort/redigering-i-kortet#ret-et-objekt). Med versionering sker der to ting, når ændringen gemmes:
+
+1. Den gamle udgave gemmes som en ny række med et nyt `gid`. Den får tidspunktet for ændringen i `gc2_version_end_date`.
+2. Den gældende række beholder sit `gid` og får det nye navn, et nyt `gc2_version_start_date` og brugeren i `gc2_version_user`.
+
+Under <MenuPath items="Data" /> står begge udgaver. De har det samme `gc2_version_gid`, og den gamle har en slutdato:
+
+<figure class="centered-figure">
+  <img src={dataSvg} alt="Fanen Data for balpladser_2026. Rækken med gid 7 er Bålplads ved Ørnsø med en slutdato, og rækken med gid 1 er Bålplads ved Ørnsø (lukket) uden slutdato. Begge har gc2_version_gid 1, og de to rækker er markeret" style={{ width: '798px', maxWidth: '100%' }} />
+  <figcaption>Den gamle og den nye udgave af bålpladsen ved Ørnsø.</figcaption>
+</figure>
+
+Sletter du et objekt, bliver rækken ikke slettet. Den får en slutdato og forsvinder fra kortet, men står stadig under <MenuPath items="Data" />.
+
+## Hvilke ændringer bliver gemt?
+
+GC2 gemmer kun de ændringer, som går gennem GC2's redigering:
+
+- redigering i kortet i GC2, se [Redigering i kortet](/gc2/skemaindstillinger/kort/redigering-i-kortet)
+- [Editor i Vidi](/vidi/extensions/editor)
+- QGIS og andre programmer, der redigerer via GC2's WFS
+
+Ændringer direkte i databasen bliver ikke versioneret. Det gælder f.eks. QGIS med en PostGIS-forbindelse, SQL API'et og [Scheduler](/gc2/skemaindstillinger/scheduler). Den gamle udgave forsvinder bare.
+
+## Hvor ser brugerne de gamle udgaver?
+
+GC2's kort, WFS, Vidi uden tile cache og QGIS via WFS viser kun de gældende udgaver. Under <MenuPath items="Data" /> står alle udgaver.
+
+Du kan se laget, som det så ud på et bestemt tidspunkt, med GC2's OGC API. Tilføj `datetime` med tidspunktet i UTC:
+
+```text
+https://kort.example.dk/api/v4/ogc/database/demo/collections/natur.balpladser_2026/items?datetime=2026-12-16T09:01:40Z
+```
+
+:::caution[Kendt fejl: Tidsudsnit via WFS virker ikke]
+WFS ignorerer tidsudsnittet. Adresser som `https://kort.example.dk/wfs/demo/natur/25832/all` og `.../25832/2026-12-16T10:01:40` giver de gældende udgaver, ikke alle udgaver eller udgaverne på tidspunktet. **Time slicing** i vinduet **Load objekter** i GC2's kort bruger den samme adresse. Brug OGC API'et i stedet.
+:::
+
+:::caution[Kendt fejl: Tile cachen viser gamle udgaver]
+Lagets tile cache tegner også de gamle udgaver. Flytter nogen et objekt, viser Vidi det både på det gamle og det nye sted, når laget vises med **Use tile cache**. GC2's kort og Vidi uden tile cache viser kun den gældende udgave.
+
+Skriv følgende i **SQL where clause** under [Avanceret](/gc2/skemaindstillinger/database/avancerede-lagindstillinger#sql-where-clause), og ryd lagets tile cache bagefter:
+
+```sql
+gc2_version_end_date IS NULL
+```
+:::
+
+## Stop versionering
+
+<MenuPath items="Stop versionering" /> fjerner de fem `gc2_version_`-felter. De gamle udgaver bliver ikke slettet. De bliver til almindelige objekter, så en bålplads, der er rettet én gang, står to gange i kortet bagefter.
+
+Vil du ikke beholde de gamle udgaver, så slet rækkerne med en slutdato under <MenuPath items="Data" />, før du stopper versioneringen.
+
+Workflow kræver versionering. Stop ikke versioneringen på et lag med workflow.

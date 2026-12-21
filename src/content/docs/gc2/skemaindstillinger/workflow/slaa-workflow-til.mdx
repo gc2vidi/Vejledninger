@@ -1,0 +1,74 @@
+---
+title: Slå workflow til
+description: Slå workflow til på et lag, og giv sub-brugerne rollerne Author, Reviewer og Publisher
+sidebar:
+  order: 3
+---
+
+import knapSvg from '../../resources/gc2-workflow-slaa-til-1-knap.svg?url';
+import bekraeftSvg from '../../resources/gc2-workflow-slaa-til-2-bekraeft.svg?url';
+import rollerSvg from '../../resources/gc2-workflow-slaa-til-3-roller.svg?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Workflow slås til på ét lag ad gangen. Bagefter giver du hver sub-bruger en rolle på laget. Eksemplet her er laget Bålpladser 2026, hvor Lilly bliver Author, Carl Reviewer og Julie Publisher.
+
+:::note[Krævet adgang]
+Du skal være logget ind som databaseejer. Knappen <MenuPath items="Workflow" /> og fanen <MenuPath items="Workflow" /> vises kun, når serveradministratoren har slået workflow til for databasen med `enableWorkflow`, se [Serverkonfiguration](/gc2/serverkonfiguration).
+:::
+
+## Før du starter
+
+- Laget skal være versioneret, se [Versionering](/gc2/skemaindstillinger/workflow/versionering). Ellers afviser GC2 med `The table must be versioned.`
+- Brugerne skal være oprettet som sub-brugere, se [Brugere og adgang](/gc2/brugere-og-adgang#opret-en-sub-bruger).
+- Brugerne skal have privilegiet **Læse og skrive** på laget, se [Privilegier og authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication#tildel-privilegier). Rollen bestemmer, hvad de må i workflowet, men privilegiet bestemmer stadig, om de må skrive i laget.
+
+## Slå workflow til på laget
+
+1. Vælg det lag, der skal have workflow, under <MenuPath items="Database" />.
+2. Klik på <MenuPath items="Workflow" /> i værktøjslinjen.
+
+<figure class="centered-figure">
+  <img src={knapSvg} alt="Fanen Database med laget balpladser_2026 valgt. Knappen Workflow i værktøjslinjen er markeret" style={{ width: '722px', maxWidth: '100%' }} />
+  <figcaption>Knappen Workflow i værktøjslinjen under Database.</figcaption>
+</figure>
+
+3. Klik på <MenuPath items="Yes" /> i bekræftelsen.
+
+<figure class="centered-figure">
+  <img src={bekraeftSvg} alt="Bekræftelsen Aktiver workflow på 'balpladser_2026'. Er du sikker? med knapperne Yes og No" style={{ width: '354px', maxWidth: '100%' }} />
+  <figcaption>Bekræftelsen nævner lagets navn og vises kun første gang.</figcaption>
+</figure>
+
+Har du valgt flere lag, bruger GC2 kun det første.
+
+Tabellen får to nye felter, som GC2 udfylder selv:
+
+| Felt | Indhold |
+| --- | --- |
+| `gc2_status` | 1 (kladde), 2 (kontrolleret) eller 3 (udgivet) |
+| `gc2_workflow` | Hvem der er `author`, `reviewer` og `publisher` på objektet |
+
+Alle eksisterende objekter får status 3 og et tomt `gc2_workflow`. De er altså udgivet fra start. Det betyder, at en Author ikke kan rette i dem, se [Roller og rettigheder](/gc2/skemaindstillinger/workflow/roller-og-rettigheder).
+
+## Giv sub-brugerne roller
+
+Efter bekræftelsen åbner dialogen med alle sub-brugere. Næste gang du klikker på <MenuPath items="Workflow" />, åbner dialogen direkte.
+
+1. Vælg en rolle for hver sub-bruger. Rollen gemmes, så snart du klikker.
+2. Luk dialogen.
+
+<figure class="centered-figure">
+  <img src={rollerSvg} alt="Dialogen Apply role to sub-users on 'balpladser_2026'. lilly har Author, carl har Reviewer, julie har Publisher og otto har Ingen. Nederst en hjælpetekst om privilegierne Ingen, Kun læse og Læse og skrive" style={{ width: '500px', maxWidth: '100%' }} />
+  <figcaption>Lilly, Carl og Julie har fået hver sin rolle. Otto har ingen rolle.</figcaption>
+</figure>
+
+Hjælpeteksten nederst i dialogen handler om privilegier, ikke om roller. Se bort fra den.
+
+En sub-bruger med **Ingen** kan ikke rette i laget, selv med **Læse og skrive**. Nye sub-brugere får **Ingen**, så husk at give dem en rolle.
+
+## Slå workflow fra
+
+Der er ingen knap til at slå workflow fra igen i GC2. Kontakt serveradministratoren, hvis et lag ikke længere skal have workflow.
+
+Har en sub-bruger ikke længere brug for at rette i laget, så giv personen **Ingen** i dialogen eller fjern privilegiet **Læse og skrive**.
