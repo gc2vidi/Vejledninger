@@ -1,119 +1,62 @@
 ---
 title: Skrå- og gadefoto
-description: Integrer med Street View, Mapillary, Skråfoto og andre billedtjenester
+description: Åbn Street View, Mapillary, Skråfoto eller Google Maps der, hvor du klikker i kortet
 sidebar:
   order: 12
 ---
-import skraaGadefotoImg from '../resources/vidi-menu-skraa-gadefoto.gif';
-import skraaGadefotoAnvendelseImg from '../resources/vidi-menu-skraa-gadefoto-anvendelse.gif';
+import streetviewPanelSvg from '../resources/vidi-streetview-panel.svg?url';
+import streetviewEmbedSvg from '../resources/vidi-streetview-embed.svg?url';
+
+{/* Afprøvet i Vidi 2026.12.1: panelet og dets knapper, hvilken adresse hver tjeneste åbner, at værktøjet slås fra ved skift til en anden fane, skuffen på kortet i embed-skabelonen og screenshot-knappens ikon. Skråfoto viste Dataforsyningens login-side den 21. december 2026. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
-## Hvad er skrå- og gadefoto-udvidelsen?
+## Hvad er Skrå- og gadefoto?
 
-Skrå- og gadefoto-udvidelsen (streetView) gør det muligt at se gadeniveau- og skråfotos direkte fra kortet. Du kan integrere med forskellige billedtjenester og få et visuelt indtryk af området.
+Med Skrå- og gadefoto åbner du en billedtjeneste på det sted, du klikker i kortet. Tjenesten åbner i et nyt browservindue.
 
-![Vidi-menuen - skrå- og gadefoto](../resources/vidi-menu-skraa-gadefoto.svg)
-*Vidi-menuen - skrå- og gadefoto*
+| Knap | Åbner |
+|---|---|
+| **Street View** | Google Street View med gadefotos. |
+| **Mapillary** | Mapillary med gadefotos, som brugere har delt. |
+| **Skråfoto** | Klimadatastyrelsens skråfotos, som er luftfotos taget i en skrå vinkel. Kræver login, se [Skråfoto kræver login](#skråfoto-kræver-login). |
+| **Maps** | Google Maps. Det er et kort, ikke fotos. |
+| **COWI Gadefoto** | COWI's gadefotos. Knappen er der kun, hvis tjenesten er sat op, og den kræver en aftale med COWI. |
 
-:::note[Extension påkrævet]
-Skrå- og gadefoto er en extension der ikke er aktiveret som standard. Kontakt din administrator, hvis du har brug for denne funktion.
+Værktøjet er udvidelsen **streetView**. Mangler det i menuen, er udvidelsen ikke slået til, se [Opsætning](/vidi/extensions/streetview).
 
-[Læs mere om skrå- og gadefoto extension →](/vidi/extensions/streetview)
-:::
+## Åbn en tjeneste
 
-## Åbn skrå- og gadefoto-funktionen
-
-1. Klik på **skrå- og gadefoto-ikonet** <UiIcon set="bi" name="camera" title="Skrå- og gadefoto" /> i Vidi-menuen
-2. Funktionen åbnes med liste over tilgængelige tjenester
-
-<figure class="centered-figure">
-  <img 
-    src={skraaGadefotoImg.src} 
-    alt="Skrå- og gadefoto i Vidi-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Skrå- og gadefoto i Vidi-menuen</figcaption>
-</figure>
-
-:::tip[Tilføjelse af tjenester]
-Tilføjelsen af tjenester kræver opsætning i Vidi-konfigurationen. Kontakt din administrator for at få flere tjenester tilføjet.
-
-[Læs mere om funktioner i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
-:::
-
-## Tilgængelige tjenester
-
-### Google Street View 🌍
-
-Gadeniveau-fotos fra Google's Street View-tjeneste.
-
-**Fordele:**
-- Global dækning
-- Hyppige opdateringer
-- Historiske billeder
-
-**Anvendelse:** Internationalt, bred dækning
-
-### Mapillary 📷
-
-Crowd-sourced gadefoto fra brugere verden over.
-
-**Fordele:**
-- Gratis og åbent
-- Community-drevet
-- Ofte nyere billeder end Google
-
-**Anvendelse:** Detaljeret dækning, særligt i byer
-
-### Skråfoto (Klimadatastyrelsen) 🛩️
-
-Skråfotos er flyfotos taget i en skrå vinkel mod jordoverfladen, så du kan se facader, bygninger og terræn i deres faktiske omgivelser.
-
-**Fordele:**
-- Godt overblik over bygninger og terræn
-- Gør det muligt at se flere sider af en bygning
-- Kan bruges til vurdering uden fysisk besøg
-
-**Anvendelse:** Byggesager, inspektioner, planlægning og dokumentation
-
-### Google Maps 🗺️
-
-Åbner Google Maps på positionen (ikke billeder, kun kort).
-
-**Anvendelse:** Hurtig navigation til Google Maps
-
-### COWI Gadefoto 🚗
-
-Premium gadefoto-tjeneste fra COWI.
-
-**Fordele:**
-- Høj kvalitet
-- Dansk dækning
-- Professionel service
-
-**Ulemper:**
-- ⚠️ **Kræver betalt licens**
-
-**Anvendelse:** Professionelle projekter med behov for højkvalitets-billeder
-
-:::caution[Bemærk]
-COWI Gadefoto kræver separat licens-aftale. Kontakt din administrator.
-:::
-
-## Brug skrå- og gadefoto
-
-For at anvende en af tjenesterne, gør du sådan:
-1. **Vælg tjeneste** ved at trykke på en af knapperne (f.eks. <MenuPath items="Street View" /> )
-2. **Klik på kortet** hvor du vil se billeder
-3. Tjenesten **åbnes i nyt vindue** med det valgte område
-4. **Navigér** i billederne (afhænger af tjeneste)
+1. Klik på <MenuPath items="Menu" />, og klik på <UiIcon set="bi" name="camera" title="Skrå- og gadefoto" /> **Skrå- og gadefoto**.
+2. Vælg en tjeneste. **Street View** er valgt fra start, hvis ikke andet er sat op.
+3. Klik i kortet. Markøren er et kryds, mens værktøjet er slået til.
+4. Tjenesten åbner i et nyt vindue på det sted, du klikkede.
 
 <figure class="centered-figure">
-  <img 
-    src={skraaGadefotoAnvendelseImg.src} 
-    alt="Anvendelse af Skrå- og gadefoto" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Anvendelse af Skrå- og gadefoto</figcaption>
+  <img src={streetviewPanelSvg} alt="Vidi med panelet Skrå- og gadefoto åbent. Knapperne Street View, Mapillary, Skråfoto og Maps er markeret, og Skråfoto er valgt. Kameraikonet nederst i menuen er også markeret" style={{ width: '800px', maxWidth: '100%' }} />
+  <figcaption>Panelet Skrå- og gadefoto med Skråfoto valgt.</figcaption>
 </figure>
+
+Værktøjet er slået til, så længe panelet er åbent. Skift til en anden fane i menuen, f.eks. <UiIcon set="bi" name="layers" title="Lag" /> **Lag**, når du igen vil klikke i kortet uden at åbne et vindue.
+
+### Skråfoto kræver login
+
+Skråfoto åbner på `skraafoto.dataforsyningen.dk`. Siden beder dig logge ind med en konto hos Dataforsyningen, før du ser billederne. Har du ikke en konto, kan du oprette en fra login-siden.
+
+## I et indlejret kort
+
+Et [indlejret kort](/vidi/extensions/embed) har ikke panelet. Her vælger du tjenesten i en skuffe på kortet:
+
+1. Klik på <UiIcon set="bi" name="camera" title="Skrå- og gadefoto" /> i højre side af kortet. Skuffen åbner, og værktøjet er slået til.
+2. Vælg en tjeneste.
+3. Klik i kortet. Tjenesten åbner i et nyt vindue.
+4. Klik på <UiIcon set="bi" name="camera" title="Skrå- og gadefoto" /> igen for at lukke skuffen og slå værktøjet fra.
+
+<figure class="centered-figure">
+  <img src={streetviewEmbedSvg} alt="Et indlejret kort. Nederst i knaprækken i højre side er skuffen åben med Mapillary, Street View, Skråfoto og Maps ved siden af kameraikonet, og Skråfoto er valgt" style={{ width: '800px', maxWidth: '100%' }} />
+  <figcaption>Skuffen med tjenesterne i et indlejret kort.</figcaption>
+</figure>
+
+:::note[Kameraet var før screenshot-knappen]
+I ældre versioner af Vidi var kameraet på kortet knappen til screenshot. Den knap har nu ikonet <UiIcon set="bi" name="image" title="Screenshot" />, se [Screenshot](/vidi/vaerktojslinjen/kortadministration#screenshot).
+:::

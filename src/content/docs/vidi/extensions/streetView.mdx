@@ -1,34 +1,51 @@
 ---
 title: Skrå- og gadefoto (streetView)
-description: Integration med billedtjenester som Google Street View og Mapillary
+description: Slå Skrå- og gadefoto til, og vælg hvilke tjenester brugerne kan åbne
 sidebar:
   order: 5
 ---
 
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: default, cowi og mapillary i extensionConfig.streetView, og hvilke adresser Vidi åbner. */}
+
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk)
 
-## Hvad er streetView-udvidelsen?
+## Hvad er streetView?
 
-streetView-extensionen integrerer forskellige billedtjenester direkte i Vidi. Du kan se skråfotos, gadefoto og streetview-billeder ved at klikke direkte i kortet.
+Udvidelsen **streetView** giver Vidi værktøjet Skrå- og gadefoto. Brugeren vælger en tjeneste og klikker i kortet, og tjenesten åbner i et nyt vindue på det sted.
 
-## Funktioner
+[Læs mere om brugen af Skrå- og gadefoto →](/vidi/vidi-menuen/skraa-gadefoto)
 
-- 📷 Integration med Google Street View
-- 🗺️ Mapillary-billeder
-- ✈️ Skråfoto (luftfoto fra vinkel)
-- 🚗 COWI Gadefoto (kræver licens)
-- 📍 Google Maps-visning
+## Opsætning
 
-## Sådan bruges streetView
+Udvidelsen slås til med `streetView` i `enabledExtensions` i Vidi-konfigurationen.
 
-Du finder en detaljeret guide til brug af skrå- og gadefoto her:
+[Læs mere om enabledExtensions i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
 
-[Læs mere om skrå- og gadefoto →](/vidi/vidi-menuen/skraa-gadefoto)
+Street View, Mapillary, Skråfoto og Maps er der altid. Resten styres under `extensionConfig.streetView`:
 
-## Aktivering af extension
+| Indstilling | Betydning |
+|---|---|
+| `default` | Den tjeneste, der er valgt fra start: `google` (Street View), `mapillary`, `skraafoto`, `maps` eller `cowi`. Standard er `google`. |
+| `cowi` | Adressen til jeres COWI Gadefoto. Først når den er sat, viser Vidi knappen **COWI Gadefoto**. |
+| `mapillary` | Adressen, Mapillary åbner med. Standard er `https://www.mapillary.com/app/?z=17`. |
 
-streetView-extensionen skal findes i Vidi-installationen og aktiveres i Vidi-konfigurationen i GC2.
+```json
+{
+  "extensionConfig": {
+    "streetView": {
+      "default": "skraafoto",
+      "cowi": "https://cowi.example.dk/gadefoto?kunde=demo"
+    }
+  }
+}
+```
 
-:::note[Til administratorer]
-[Læs mere om funktioner i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
-:::
+Vidi sætter selv stedet bag på adressen: `&srid=4326&x=…&y=…` for COWI og `&lat=…&lng=…` for Mapillary. Adressen skal derfor allerede indeholde et `?`.
+
+[Læs mere om extensionConfig i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#extensionconfig)
+
+## I indlejrede kort
+
+Med skabelonen `embed.tmpl` ligger tjenesterne i en skuffe på kortet i stedet for i menuen. Det kræver ingen ekstra opsætning.
+
+[Læs mere om indlejrede kort →](/vidi/extensions/embed)
