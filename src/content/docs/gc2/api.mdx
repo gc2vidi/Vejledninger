@@ -5,6 +5,8 @@ description: Overblik over GC2's API'er med eksempler til scripts, adgang med AP
 
 import swaggerSvg from './resources/gc2-swagger-ui.svg?url';
 
+{/* SQL uden token afprøvet i GC2 2026.12.1 i en midlertidig GC2. */}
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
 GC2 har flere API'er, som scripts og andre systemer kan bruge til at hente og rette data. Denne side giver et overblik og viser de mest brugte kald med eksempler. Alle eksempler bruger adressen `https://gc2.example.dk`, databasen `kommune` og skemaet `natur`. Erstat dem med jeres egne.
@@ -264,6 +266,32 @@ Svaret er almindelig JSON med felternes typer i `schema` og rækkerne i `data`:
 | `/api/v4/sql` | SQL med token |
 
 Alle kald og deres parametre står i [Swagger UI](#den-fulde-reference).
+
+### SQL uden token
+
+REST API'et har også et SQL-kald, som kan bruges uden token, f.eks. fra en hjemmeside, der viser offentlige data. Databasen står i adressen. Eksemplet herunder henter et udsigtspunkt uden login:
+
+```bash
+curl -X POST "https://gc2.example.dk/api/v4/sql/database/kommune" \
+  -H "Content-Type: application/json" \
+  -d '{"q": "select gid, navn from natur.udsigtspunkter limit 1"}'
+```
+
+Kaldet følger lagenes [Authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication#authentication), ligesom de andre kald uden login:
+
+| Authentication | Uden token |
+|---|---|
+| `None` | Må læse og rette |
+| `Write` | Må læse |
+| `Read/write` | Afvises med `403` |
+
+Findes databasen ikke, svarer kaldet `404` med `DATABASE_NOT_FOUND`.
+
+{/* Ændret i GC2 2026.12.0. Før kørte SQL uden token som databasens standardbruger, og uden en standardbruger svarede kaldet 404 med NO_DEFAULT_USER_FOUND. */}
+
+:::caution[SQL uden token kører anonymt]
+SQL uden token kører ikke som databasens standardbruger, men anonymt. Kaldet kan derfor ikke læse lag med `Read/write` eller rette i lag med `Write`, heller ikke hvis det virkede på en ældre GC2. Brug i stedet et token fra [OAuth](#log-ind-med-oauth) eller [SQL API'et](#sql-api) med en API-nøgle.
+:::
 
 ### Klasser
 

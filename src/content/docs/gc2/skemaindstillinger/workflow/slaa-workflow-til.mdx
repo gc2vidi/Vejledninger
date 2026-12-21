@@ -9,6 +9,8 @@ import knapSvg from '../../resources/gc2-workflow-slaa-til-1-knap.svg?url';
 import bekraeftSvg from '../../resources/gc2-workflow-slaa-til-2-bekraeft.svg?url';
 import rollerSvg from '../../resources/gc2-workflow-slaa-til-3-roller.svg?url';
 
+{/* Slå workflow fra med REST API'et afprøvet i GC2 2026.12.1 i en midlertidig GC2. */}
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
 Workflow slås til på ét lag ad gangen. Bagefter giver du hver sub-bruger en rolle på laget. Eksemplet her er laget Bålpladser 2026, hvor Lilly bliver Author, Carl Reviewer og Julie Publisher.
@@ -69,6 +71,26 @@ En sub-bruger med **Ingen** kan ikke rette i laget, selv med **Læse og skrive**
 
 ## Slå workflow fra
 
-Der er ingen knap til at slå workflow fra igen i GC2. Kontakt serveradministratoren, hvis et lag ikke længere skal have workflow.
+Administrationsmodulet har ingen knap til at slå workflow fra. Det gøres i stedet med [REST API'et](/gc2/api#rest-api-v4) som databaseejer. Eksemplet herunder slår workflow fra på laget Bålpladser 2026. Tokenet får du som beskrevet i [Log ind med OAuth](/gc2/api#log-ind-med-oauth):
+
+```bash
+curl -X PATCH "https://kort.example.dk/api/v4/schemas/natur/tables/balpladser_2026" \
+  -H "Authorization: Bearer $GC2_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"workflow": false}'
+```
+
+GC2 svarer `303`, og derefter:
+
+- fjernes felterne `gc2_status` og `gc2_workflow`
+- slettes lagets linjer i workflow-loggen, så listen på fanen <MenuPath items="Workflow" /> er tom for laget
+- er alle objekter almindelige objekter, også kladder og kontrollerede objekter, som ikke var udgivet
+- bliver versioneringen og de gamle udgaver ved
+
+:::caution[Kladderne bliver gældende]
+Når workflow er slået fra, er en kladde et almindeligt objekt, som alle med adgang til laget ser. Godkend eller slet derfor kladderne, før du slår workflow fra.
+:::
+
+Sub-brugernes roller bliver gemt. Slår du workflow til igen med <MenuPath items="Workflow" />, har de de samme roller som før, og alle objekter får status 3.
 
 Har en sub-bruger ikke længere brug for at rette i laget, så giv personen **Ingen** i dialogen eller fjern privilegiet **Læse og skrive**.

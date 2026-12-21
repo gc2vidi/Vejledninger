@@ -10,7 +10,7 @@ import bekraeftSvg from '../../resources/gc2-workflow-versionering-2-bekraeft.sv
 import felterSvg from '../../resources/gc2-workflow-versionering-3-felter.svg?url';
 import dataSvg from '../../resources/gc2-workflow-versionering-4-data.svg?url';
 
-{/* Afprøvet i GC2 2026.11.10, også de to Kendt fejl-bokse. */}
+{/* Afprøvet i GC2 2026.11.10, også de to Kendt fejl-bokse. Stop versionering med REST API'et afprøvet i GC2 2026.12.1. */}
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
@@ -115,3 +115,20 @@ gc2_version_end_date IS NULL
 Vil du ikke beholde de gamle udgaver, så slet rækkerne med en slutdato under <MenuPath items="Data" />, før du stopper versioneringen.
 
 Workflow kræver versionering. Stop ikke versioneringen på et lag med workflow.
+
+### Stop versionering med REST API'et
+
+Versioneringen kan også stoppes med [REST API'et](/gc2/api#rest-api-v4) med `{"versioning": false}`. Det virker anderledes end knappen: API'et sletter først alle gamle udgaver og fjerner derefter felterne. Bagefter står hvert objekt kun én gang, og historikken er væk. Eksemplet herunder stopper versioneringen på laget Bålpladser 2026:
+
+```bash
+curl -X PATCH "https://kort.example.dk/api/v4/schemas/natur/tables/balpladser_2026" \
+  -H "Authorization: Bearer $GC2_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"versioning": false}'
+```
+
+Har laget workflow, afviser API'et med `409` og `WORKFLOW_ENABLED`. Send `{"workflow": false, "versioning": false}` for at slå begge fra i ét kald, se [Slå workflow fra](/gc2/skemaindstillinger/workflow/slaa-workflow-til#slå-workflow-fra).
+
+:::danger[Kan ikke fortrydes]
+De gamle udgaver bliver slettet fra tabellen. Tag en kopi af tabellen først, hvis historikken skal gemmes.
+:::
