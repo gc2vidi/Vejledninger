@@ -242,7 +242,16 @@ export default defineConfig({
               items: [
                 { label: "Installation og opstart", link: "/gc2/installation-og-opstart" },
                 { label: "Teknisk arkitektur og lagvisning", link: "/gc2/teknisk-arkitektur-og-lagvisning" },
-                { label: "QGIS og eksterne datakilder", link: "/gc2/qgis-og-eksterne-datakilder" },
+                {
+                  label: "QGIS og eksterne datakilder",
+                  collapsed: true,
+                  items: [
+                    { label: "Oversigt", link: "/gc2/qgis-og-eksterne-datakilder" },
+                    { label: "Ret data i QGIS med WFS", link: "/gc2/qgis-og-eksterne-datakilder/ret-data-med-wfs" },
+                    { label: "Vis lag i QGIS", link: "/gc2/qgis-og-eksterne-datakilder/vis-lag-i-qgis" },
+                    { label: "Direkte adgang til databasen", link: "/gc2/qgis-og-eksterne-datakilder/direkte-adgang-til-databasen" },
+                  ],
+                },
                 { label: "Serverkonfiguration", link: "/gc2/serverkonfiguration" },
                 { label: "GC2's API'er", link: "/gc2/api" },
                 { label: "Admin-drift og fejlsøgning", link: "/gc2/admin-drift-og-fejlsoegning" },

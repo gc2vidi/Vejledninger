@@ -1,0 +1,57 @@
+---
+title: Direkte adgang til databasen
+description: Hvad der sker, når QGIS forbinder direkte til PostgreSQL under GC2, og hvordan en ny tabel bliver til et lag
+sidebar:
+  order: 4
+---
+
+{/* Afprøvet i GC2 2026.12.0 og QGIS 4.4.1 i en midlertidig GC2. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+GC2's data ligger i en PostgreSQL-database med PostGIS. Med en PostgreSQL-forbindelse taler QGIS direkte med databasen, uden om GC2. Det er nyttigt til store dataopdateringer og til at oprette nye tabeller, men GC2 ved ikke, at der er sket noget.
+
+:::note[Krævet adgang]
+Du skal have et login til PostgreSQL fra serveradministratoren. Dit login til GC2 virker ikke, heller ikke for sub-brugere.
+:::
+
+## Det sker ikke, når du retter direkte
+
+Retter du data gennem en PostgreSQL-forbindelse, gælder ingen af GC2's regler:
+
+- **Privilegier, authentication og Skrivebar** bliver ikke tjekket. Det er PostgreSQL-loginnets rettigheder, der gælder.
+- **Workflow** bliver ikke fulgt, og ingen skal godkende ændringerne.
+- **Versionering** gemmer ikke den gamle udgave. Den forsvinder bare. Se [Versionering](/gc2/skemaindstillinger/workflow/versionering#hvilke-ændringer-bliver-gemt).
+- **Tile cache** bliver ikke ryddet. Vidi og WMTS viser de gamle kortbilleder, indtil du rydder lagets cache, se [Ryd lagets cache](/gc2/skemaindstillinger/kort/tile-cache#ryd-lagets-cache).
+
+WMS, WFS og OGC API - Objekter viser ændringerne med det samme, fordi de læser direkte fra tabellen.
+
+Det anbefales derfor at rette data i lag, som andre bruger, med [WFS](/gc2/qgis-og-eksterne-datakilder/ret-data-med-wfs). Brug den direkte adgang til opgaver, hvor GC2's regler ikke skal gælde, f.eks. at indlæse en ny tabel eller rette mange objekter på én gang.
+
+## Opret forbindelsen
+
+1. Åbn <MenuPath items="Lag > Datakilde-håndtering" />, og vælg <MenuPath items="PostgreSQL" />.
+2. Klik på <MenuPath items="Ny" />, og udfyld **Navn**, **Host**, **Port** og **Database** med oplysningerne fra serveradministratoren. **Database** er databasens navn i GC2, f.eks. `kommune`.
+3. Skriv login under **Basis** i **Godkendelse**, og klik på <MenuPath items="Test Forbindelse" />.
+4. Klik på <MenuPath items="OK" />.
+
+Forbindelsen står derefter under **PostgreSQL** i panelet **Browser**, med skemaerne og tabellerne under sig.
+
+## Opret en tabel fra QGIS
+
+Du kan lægge et lag fra QGIS i databasen ved at trække det fra lagpanelet over på et skema under forbindelsen i panelet **Browser**. QGIS opretter tabellen med primærnøglen `id` og geometrifeltet `geom`.
+
+DB Manager, på dansk **DB-styring**, følger ikke længere med QGIS 4. Vil du bruge den, så installér pluginet **DB Manager (community)** under <MenuPath items="Plugins > Administrér og Installér Plugins" />.
+
+## En ny tabel bliver til et lag
+
+En tabel, der er oprettet uden om GC2, f.eks. fra QGIS eller med SQL, står med det samme i lagoversigten under <MenuPath items="Database" /> i GC2. Felterne **OWS**, **Authentication** og **Skrivebar** er tomme, fordi tabellen endnu ikke har indstillinger i GC2. Indtil da kan laget ikke hentes med WFS eller OGC API - Objekter, og WFS svarer `Layer is not enabled`.
+
+Sådan får tabellen indstillinger:
+
+1. Åbn fanen <MenuPath items="Database" /> i administrationsmodulet, og find tabellen.
+2. Dobbeltklik i kolonnen **Titel**, skriv en titel, og klik et andet sted i oversigten.
+
+GC2 opretter lagets indstillinger med **OWS** og **Skrivebar** slået til og authentication **Write**. Laget kan nu ses i WMS, WFS og OGC API - Objekter og redigeres med WFS. Giv derefter sub-brugerne privilegier, se [Privilegier](/gc2/skemaindstillinger/database/privilegier-og-authentication#privilegier), og style laget som alle andre lag.
+
+GC2 bruger tabellens egen primærnøgle, uanset hvad den hedder. `id` fra QGIS virker derfor lige så godt som GC2's egen `gid`.

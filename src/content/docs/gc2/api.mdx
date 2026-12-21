@@ -46,7 +46,7 @@ Hvad et kald må, afhænger af lagets [Authentication](/gc2/skemaindstillinger/d
 | Læse et lag med `Read/write` | API-nøgle eller token |
 | Rette i et lag med `Write` eller `Read/write` | API-nøgle eller token |
 
-Et lag med `None` har ingen adgangskontrol, så alle kan læse og rette i det uden nøgle. SQL API'et bruger en **API-nøgle**, og REST API'et bruger et **token** fra [OAuth](#log-ind-med-oauth).
+Et lag med `None` har ingen adgangskontrol, så alle kan læse og rette i det uden nøgle. SQL API'et bruger en **API-nøgle**, og REST API'et bruger et **token** fra [OAuth](#log-ind-med-oauth). [OGC API Features](#ogc-api-features) bruger brugernavn og password over HTTP Basic eller et token.
 
 ### API-nøglen
 
@@ -310,4 +310,9 @@ curl "https://gc2.example.dk/api/v4/ogc/database/kommune/collections/natur.udsig
   -H "Accept: application/geo+json"
 ```
 
-Koordinaterne er i WGS84. Svaret indeholder `numberMatched` med det samlede antal objekter og et link til næste side. Lag med **Authentication** `Read/write` kræver et token fra [OAuth](#log-ind-med-oauth).
+Koordinaterne er i WGS84. Svaret indeholder `numberMatched` med det samlede antal objekter og et link til næste side. Lag med **Authentication** `Read/write` kræver login. Brug brugernavn og password over HTTP Basic, som i WMS og WFS, eller et token fra [OAuth](#log-ind-med-oauth). Uden login svarer API'et `401`, og en sub-bruger uden privilegier på laget får `403`:
+
+```bash
+curl -u "lilly:$GC2_PASSWORD" \
+  "https://gc2.example.dk/api/v4/ogc/database/kommune/collections/natur.udsigtspunkter/items?limit=10"
+```

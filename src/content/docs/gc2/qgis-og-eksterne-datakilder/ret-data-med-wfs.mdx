@@ -1,0 +1,107 @@
+---
+title: Ret data i QGIS med WFS
+description: Forbind QGIS til et lag i GC2 med WFS, ret objekterne, og se hvad GC2 tjekker, når du gemmer
+sidebar:
+  order: 2
+---
+
+import forbindelseSvg from '../resources/gc2-qgis-wfs-1-forbindelse.svg?url';
+import lagSvg from '../resources/gc2-qgis-wfs-2-lag.svg?url';
+import formularSvg from '../resources/gc2-qgis-wfs-3-formular.svg?url';
+import fejlSvg from '../resources/gc2-qgis-wfs-4-fejl.svg?url';
+import retDataGif from '../resources/gc2-qgis-wfs-ret-data.gif?url';
+
+{/* Afprøvet i GC2 2026.12.0 og QGIS 4.4.1 i en midlertidig GC2. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Med en WFS-forbindelse henter QGIS objekterne fra GC2 med alle felter, og ændringerne gemmes gennem GC2. GC2 tjekker dit login og lagets indstillinger, før noget gemmes, præcis som når der redigeres i GC2's kort eller i Vidi.
+
+:::note[Krævet adgang]
+Laget skal have **Skrivebar** slået til, se [Editerbare lag](/gc2/skemaindstillinger/database/editerbare-lag). Som sub-bruger skal du have privilegiet **Læse og skrive** eller **Alle** på laget, se [Privilegier](/gc2/skemaindstillinger/database/privilegier-og-authentication#privilegier). Databaseejeren må rette i alle lag.
+:::
+
+## Opret forbindelsen
+
+Find adressen til WFS-T i dialogen **Tjenester**, se [Tjenester og API](/gc2/skemaindstillinger/database/tjenester-og-api#adresserne). Den har formen `/wfs/<database>/<skema>/<epsg>`. Én forbindelse giver adgang til alle lag i ét skema.
+
+1. Åbn <MenuPath items="Lag > Datakilde-håndtering" />, eller tryk <Key items={['Ctrl', 'L']} />.
+2. Vælg <MenuPath items="WFS / OGC API - Objekter" /> til venstre, og klik på <MenuPath items="Ny" />.
+3. Giv forbindelsen et **Navn**, og indsæt adressen i **URL**. Ret evt. projektionen i slutningen af adressen, f.eks. til `25832`.
+4. Vælg fanen **Basis** under **Godkendelse**, og skriv dit **Brugernavn** og **Kodeord**. Hvilket login du skal bruge, står under [Hvilket login?](/gc2/qgis-og-eksterne-datakilder#hvilket-login).
+5. Klik på <MenuPath items="Undersøg" /> ud for **Version**. QGIS vælger selv den nyeste version, som GC2 understøtter.
+6. Klik på <MenuPath items="OK" />.
+
+<figure class="centered-figure">
+  <img src={forbindelseSvg} alt="Dialogen Opret Ny WFS-forbindelse med navnet GC2 natur, adressen https://kort.example.dk/wfs/kommune/natur/25832 og fanen Basis med brugernavnet lilly og et kodeord. Adressen og login er markeret" style={{ width: '404px', maxWidth: '100%' }} />
+  <figcaption>Forbindelsen til skemaet natur i databasen kommune, med sub-brugeren lilly som login.</figcaption>
+</figure>
+
+QGIS advarer om, at login med **Basis** gemmes som almindelig tekst i QGIS-profilen og i projektfilen. Deler I projektfilen, så brug evt. det særskilte password fra dialogen **Tjenester**, så det kan skiftes uden at ændre dit login, se [HTTP Basic-password](/gc2/skemaindstillinger/database/tjenester-og-api#http-basic-password). Du kan også gemme login i en krypteret konfiguration på fanen **Konfigurationer**.
+
+## Hent laget
+
+1. Vælg forbindelsen i listen, og klik på <MenuPath items="Forbind" />. QGIS viser skemaets lag med titel og navn.
+2. Vælg dit lag, og klik på <MenuPath items="Tilføj" />.
+
+<figure class="centered-figure">
+  <img src={lagSvg} alt="Fanen WFS / OGC API - Objekter i Datakilde-håndtering efter Forbind. Laget Bålpladser 2026 med navnet natur:balpladser_2026 er valgt. Forbind og laget er markeret" style={{ width: '651px', maxWidth: '100%' }} />
+  <figcaption>Skemaets lag efter Forbind. Titlen er lagets titel i GC2.</figcaption>
+</figure>
+
+Laget står i lagpanelet som `natur:balpladser_2026`. QGIS henter kun de objekter, der ligger i kortudsnittet, så lag med mange objekter bliver ikke hentet på én gang.
+
+Lag uden en titel eller andre indstillinger i GC2 vises ikke i listen. Det gælder f.eks. en tabel, der er oprettet direkte i databasen, se [En ny tabel bliver til et lag](/gc2/qgis-og-eksterne-datakilder/direkte-adgang-til-databasen#en-ny-tabel-bliver-til-et-lag).
+
+## Ret og gem
+
+Laget redigeres som alle andre lag i QGIS:
+
+1. Vælg laget i lagpanelet, og klik på <MenuPath items="Slå Redigering Til/Fra" />.
+2. Tilføj, flyt eller slet objekter, og ret felterne.
+3. Klik på <MenuPath items="Gem Lagredigeringer" />. Først nu sendes ændringerne til GC2.
+
+<figure class="centered-figure">
+  <img src={retDataGif} alt="QGIS med laget Bålpladser 2026 oven på Forvaltningskort fra Dataforsyningen. Redigering slås til, der tilføjes et punkt i kortet, og i formularen skrives navnet Bålplads ved Lysbro og typen Shelter og bål. Ændringen gemmes, og den nye bålplads vises med sin etiket" style={{ width: '100%' }} />
+  <figcaption>Sub-brugeren lilly tilføjer en bålplads ved Lysbro og gemmer den i GC2.</figcaption>
+</figure>
+
+### Felter, som GC2 udfylder
+
+Lad primærnøglen, f.eks. `gid`, stå tom, når du tilføjer et objekt. GC2 giver objektet det næste nummer.
+
+Er laget versioneret, viser formularen også felterne, der starter med `gc2_version_`, f.eks. `gc2_version_start_date` og `gc2_version_user`. Lad dem stå tomme. GC2 udfylder dem, når objektet gemmes. Det samme gælder workflow-felterne `gc2_status`, `gc2_workflow` og de andre `gc2_`-felter.
+
+<figure class="centered-figure">
+  <img src={formularSvg} alt="Formularen Objektattributter for en ny bålplads. gid er NULL, navn er Bålplads ved Lysbro, type er Shelter og bål, og felterne gc2_version_gid, gc2_version_start_date, gc2_version_end_date og gc2_version_user er tomme. navn og type er markeret" style={{ width: '380px', maxWidth: '100%' }} />
+  <figcaption>Udfyld lagets egne felter. gid og gc2_version-felterne udfyldes af GC2.</figcaption>
+</figure>
+
+## Det sker, når du gemmer
+
+GC2 behandler ændringerne fra QGIS som alle andre ændringer gennem WFS:
+
+- **Login og privilegier:** GC2 tjekker lagets authentication og dine privilegier. Uden login kan du ikke gemme i et lag med authentication **Write** eller **Read/write**.
+- **Skrivebar:** Er **Skrivebar** slået fra, afviser GC2 ændringen.
+- **Versionering:** Er laget versioneret, gemmer GC2 den gamle udgave. Flytter du et objekt og retter et felt i samme omgang, sender QGIS to ændringer, og GC2 gemmer to nye udgaver. Sletter du et objekt, får det en slutdato. Se [Versionering](/gc2/skemaindstillinger/workflow/versionering).
+- **Workflow:** Har laget workflow, gælder rollerne og reglerne også i QGIS. Som Author ser du de udgivne objekter og dine egne kladder. Se [Hvem kan se kladder?](/gc2/skemaindstillinger/workflow/hvem-kan-se-kladder).
+- **Tile cache:** GC2 rydder lagets tile cache, så Vidi viser ændringerne med det samme. Se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache).
+
+Hele gemningen er én transaktion. Afviser GC2 én ændring, bliver ingen af dem gemt, og de bliver liggende i QGIS, så du kan rette fejlen og gemme igen.
+
+## Når GC2 afviser
+
+Afviser GC2 ændringerne, viser QGIS **Commit-fejl** med teksten "Kunne ikke gemme ændringer til lag". Klik på <MenuPath items="Vis mere" /> for at se GC2's fejlbesked.
+
+<figure class="centered-figure">
+  <img src={fejlSvg} alt="Detaljerne i Commit-fejl. Linjen Rapport over WFS-fejl (kode=NoApplicableCode tekst=Insufficient privileges to layer: natur.balpladser_2026) er markeret" style={{ width: '499px', maxWidth: '100%' }} />
+  <figcaption>En sub-bruger med privilegiet Kun læse prøver at gemme en ændring.</figcaption>
+</figure>
+
+| Det ser du | Årsag | Løsning |
+|---|---|---|
+| `Insufficient privileges to layer: <skema.tabel>`, når du gemmer | Du har kun privilegiet **Kun læse** | Bed databaseejeren om **Læse og skrive** |
+| `Insufficient privileges to layer: <skema.tabel>`, når laget hentes, og laget er ugyldigt i QGIS | Du er logget ind som en sub-bruger uden privilegier på laget. Det gælder også, selv om laget kan læses uden login. | Bed om privilegier, eller fjern login fra forbindelsen, hvis du kun skal se laget |
+| `Layer is not editable` | **Skrivebar** er slået fra | Slå **Skrivebar** til, se [Editerbare lag](/gc2/skemaindstillinger/database/editerbare-lag) |
+| `Layer is not enabled` | Tabellen har ingen indstillinger i GC2 | Giv laget en titel, se [En ny tabel bliver til et lag](/gc2/qgis-og-eksterne-datakilder/direkte-adgang-til-databasen#en-ny-tabel-bliver-til-et-lag) |
+| Ændringerne bliver ikke gemt, f.eks. med beskeden `1 feature(s) not added` | Forbindelsen har intet login, eller passwordet er forkert | Ret **Brugernavn** og **Kodeord** under <MenuPath items="Redigér" /> |
