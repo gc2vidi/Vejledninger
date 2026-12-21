@@ -1,0 +1,200 @@
+---
+title: Søgeindeks
+description: Byg et søgeindeks for et lag i Elasticsearch eller OpenSearch, og lad Vidis søgefelt slå op i det
+---
+
+import byggifGif from '../../resources/gc2-database-soegeindeks-byg.gif?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 med OpenSearch 3.10 i en midlertidig GC2: fanen Elasticsearch, REST API'et (bygning, job og søgning) og den søgeadresse, Vidi bruger. Vidis søgefelt er ikke afprøvet i browseren. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Et søgeindeks gør det muligt at søge hurtigt i et lags tekst, f.eks. stednavne, vejnavne eller ejendomsnumre, også på begyndelsen af et ord. GC2 kopierer lagets rækker til et indeks i Elasticsearch eller OpenSearch. Vidis søgefelt kan derefter slå op i indekset, så brugeren kan søge efter lagets objekter på samme måde som efter adresser og matrikler.
+
+:::note[Krævet adgang]
+Du skal være logget ind som databaseejer. Serveradministratoren skal have sat søgeserveren op, se herunder.
+:::
+
+:::tip[Søgbar under Struktur er noget andet]
+Afkrydsningen **Søgbar** under <MenuPath items="Struktur" /> styrer, hvilke felter brugeren kan [søge i laget](/vidi/vidi-menuen/lagstyring#søgning-i-lag) på i Vidis lagstyring. Den søgning bruger ikke søgeindekset.
+:::
+
+## Det skal serveradministratoren sørge for
+
+Søgeindekset kræver en Elasticsearch- eller OpenSearch-server, som GC2 kan nå. Serveren skal ikke kunne nås fra internettet, for brugerne søger gennem GC2. Derudover skal disse indstillinger være på plads i GC2:
+
+| Indstilling | Betydning |
+|---|---|
+| `esHost` i `App.php` | Søgeserverens adresse, f.eks. `http://opensearch:9200`. Uden port bruger GC2 port 9200. |
+| `esIndexingInGui` i `App.php` | Slår knapperne under <MenuPath items="Elasticsearch" /> til. Den er slået til i GC2's Docker-skabelon. |
+| `app/conf/elasticsearch_settings.json` | En kopi af `elasticsearch_settings.json.dist` i samme mappe. Filen indeholder de analyzers, der giver søgning på begyndelsen af ord. |
+
+Uden `elasticsearch_settings.json` viser administrationsmodulet beskeden "No Elasticsearch settings", når du åbner <MenuPath items="Elasticsearch" />, og listerne med analyzers er tomme. Se også [Serverkonfiguration](/gc2/serverkonfiguration).
+
+Store indeks bygges af et job, som cron i GC2-containeren kører hvert minut. Det er med i GC2's Docker-image. Se [Installation og opstart](/gc2/installation-og-opstart#applikationsserveren).
+
+## Byg indekset i administrationsmodulet
+
+1. Under <MenuPath items="Database" /> vælger du laget i listen.
+2. Klik på underfanen <MenuPath items="Elasticsearch" /> under listen. Fanen viser én række pr. kolonne i laget.
+3. Vælg analyzers for de tekstfelter, brugerne skal søge i. Se [Søgning på begyndelsen af ord](#søgning-på-begyndelsen-af-ord).
+4. Klik på <MenuPath items="(Re)index in Elasticsearch" />, og bekræft.
+
+<figure class="centered-figure">
+  <img
+    src={byggifGif}
+    alt="Under Database vælges laget stednavne, og underfanen Elasticsearch åbnes. For kolonnen navn vælges auto_complete_analyzer under Analyzer og auto_complete_search_analyzer under Search analyzer. Derefter klikkes på (Re)index in Elasticsearch og Yes, og dialogen viser Indexed 8 documents"
+    style={{ width: '100%' }}
+  />
+  <figcaption>Analyzers vælges for feltet navn, og indekset for stednavne bygges.</figcaption>
+</figure>
+
+GC2 viser resultatet i en dialog, f.eks.:
+
+```text
+Indexed 8 documents
+Errors: false
+Index: demo_natur_stednavne
+```
+
+Indekset hedder altid `<database>_<skema>_<tabel>`. <MenuPath items="Delete from Elasticsearch" /> sletter indekset igen. Selve laget bliver ikke ændret.
+
+Laget skal have en primærnøgle eller en kolonne, der hedder `gid`. Er laget et view, så læs [ES trigger table](/gc2/skemaindstillinger/database/avancerede-lagindstillinger#es-trigger-table).
+
+### Kolonnerne under Elasticsearch
+
+| Kolonne | Betydning |
+|---|---|
+| **PG column** og **Native PG type** | Kolonnens navn og type i databasen. Kan ikke rettes. |
+| **Elasticsearch type** | Feltets type i indekset. GC2 vælger den ud fra kolonnens type, f.eks. `text` for tekst og `geo_shape` for geometri. |
+| **Index** | Om feltet skal analyseres. Lad den normalt stå tom. |
+| **Analyzer** | Den analyzer, teksten deles op med, når indekset bygges. |
+| **Search analyzer** | Den analyzer, søgeteksten deles op med. |
+| **Boost**, **Null value**, **Fielddata** og **Format** | Avancerede indstillinger for feltet i søgeserveren. Lad dem normalt stå tomme. |
+
+Ændringer i fanen gemmes med det samme, men de får først betydning, når du bygger indekset igen.
+
+### Søgning på begyndelsen af ord
+
+Uden analyzers finder indekset kun hele ord. En søgning efter "søh" finder f.eks. ikke "Søholt Skov". Vælg derfor for hvert tekstfelt, brugerne skal søge i:
+
+- **Analyzer:** `auto_complete_analyzer`
+- **Search analyzer:** `auto_complete_search_analyzer`
+
+Med de to analyzers finder "søh" "Søholt Skov", og "ålykke mo" finder "Ålykke Mose". Store og små bogstaver betyder ikke noget, og "ornso" finder også "Ørnsø".
+
+## Hold indekset opdateret
+
+Indekset er en kopi af laget, som den så ud, da indekset blev bygget. Rettes, tilføjes eller slettes rækker i laget, kan brugerne ikke finde ændringerne, før indekset bygges igen.
+
+:::caution[Indekset følger ikke med ændringer i laget]
+<MenuPath items="(Re)index in Elasticsearch" /> installerer en trigger på tabellen, og dialogen skriver "Trigger installed in". Triggeren sender ændringerne videre til GC2's realtidsbeskeder, men den opdaterer ikke søgeindekset. Byg indekset igen, når laget er ændret.
+:::
+
+Opdateres laget f.eks. hver nat af et [Scheduler-job](/gc2/skemaindstillinger/scheduler), så byg indekset igen bagefter. Det kan gøres med REST API'et herunder fra et script, der kører efter jobbet.
+
+## Byg indekset med REST API'et
+
+REST API'et v4 kan bygge indekset uden administrationsmodulet. Kaldene kræver et token for databaseejeren, se [Log ind med OAuth](/gc2/api#log-ind-med-oauth). Analyzers, der er valgt under <MenuPath items="Elasticsearch" />, bruges også her.
+
+Kaldet herunder bygger indekset for `public.stednavne` med det samme og svarer, når det er færdigt:
+
+```bash
+curl -X PUT "https://gc2.example.dk/api/v4/schemas/public/tables/stednavne/search" \
+  -H "Authorization: Bearer <token>"
+```
+
+Svaret viser, hvor mange rækker der kom med:
+
+```json
+{
+  "index": "kommune_public_stednavne",
+  "message": "Indexed 5 documents",
+  "errors": false,
+  "errors_in": []
+}
+```
+
+Mens indekset bygges, finder søgninger ingenting. For et stort lag er det bedre at lægge bygningen i kø som et job. Jobbet bygger et nyt indeks ved siden af det gamle og skifter først, når alle rækker er med. Brugerne kan søge i det gamle indeks imens:
+
+```bash
+curl -X POST "https://gc2.example.dk/api/v4/search/jobs" \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"schema": "public", "table": "stednavne"}'
+```
+
+Cron starter jobbet inden for et minut. `GET /api/v4/search/jobs` viser jobbets `status`, der ender som `succeeded` eller `failed`, og antallet af rækker i `indexed`. Der kan kun være ét job pr. lag ad gangen.
+
+Alle kald og deres parametre står i Swagger UI under **Search**, se [GC2's API'er](/gc2/api).
+
+## Søg i indekset
+
+Søgeindekset kan bruges på tre måder:
+
+- **Med token** på `/api/v4/schemas/<skema>/tables/<tabel>/search`. Sub-brugere skal have ret til at læse laget.
+- **Uden login** på `/api/v4/search/database/<database>/schemas/<skema>/tables/<tabel>`. Det virker kun for lag med authentication **Write** eller **None**.
+- **Fra Vidis søgefelt**, som bruger `/api/v2/elasticsearch/search/<database>/<skema>/<tabel>`.
+
+Kaldet herunder søger efter "søh" i feltet `navn` uden login:
+
+```bash
+curl "https://gc2.example.dk/api/v4/search/database/kommune/schemas/public/tables/stednavne?q=properties.navn:søh"
+```
+
+Felterne hedder `properties.<kolonne>` i indekset.
+
+:::caution[Indeksér kun det, alle må se]
+Byg kun indeks for lag, hvis indhold alle må se, og kun med de kolonner, der skal kunne søges i. Har laget andre kolonner, så byg indekset på et view med f.eks. navn, `gid` og geometri.
+:::
+
+## Søg i laget fra Vidi
+
+Vidis danske søgning kan slå op i indekset, når `searchConfig` har en `extraSearches`-liste i [Vidi-konfigurationen](/gc2/konfigurationer/alle-indstillinger#searchconfig). Eksemplet herunder tilføjer en søgning i stednavne med overskriften "Stednavne":
+
+```json
+{
+  "searchConfig": {
+    "extraSearches": [
+      {
+        "name": "stednavne",
+        "heading": "Stednavne",
+        "db": "kommune",
+        "zoom": 16,
+        "index": {
+          "name": "public/stednavne",
+          "field": "navn",
+          "key": "gid"
+        },
+        "relation": {
+          "name": "public.stednavne",
+          "key": "gid",
+          "geom": "the_geom"
+        }
+      }
+    ]
+  }
+}
+```
+
+| Nøgle | Betydning |
+|---|---|
+| `name` | Et entydigt navn for søgningen. |
+| `heading` | Overskriften over resultaterne i søgefeltet. |
+| `db` | Databasen med laget. |
+| `host` | GC2-serverens adresse, hvis indekset ligger på en anden GC2 end den, Vidi bruger. Udelad den ellers. |
+| `zoom` | Zoomniveauet, når brugeren vælger et resultat. Standard er 18. |
+| `index.name` | Laget som `skema/tabel`. |
+| `index.field` | Feltet, der søges i og vises i resultatlisten. |
+| `index.key` | Feltet i indekset, der finder rækken i laget, normalt `gid`. |
+| `relation.name` | Laget som `skema.tabel`. Vidi henter det valgte objekt herfra. |
+| `relation.key` | Kolonnen i laget, der svarer til `index.key`. |
+| `relation.geom` | Lagets geometrikolonne. |
+
+Vidi viser højst så mange resultater, som `searchConfig.size` angiver. Når brugeren vælger et resultat, henter Vidi objektet fra laget og zoomer til det.
+
+## Næste skridt
+
+- [Avancerede lagindstillinger](/gc2/skemaindstillinger/database/avancerede-lagindstillinger)
+- [Alle indstillinger i en Vidi-konfiguration](/gc2/konfigurationer/alle-indstillinger)
+- [GC2's API'er](/gc2/api)

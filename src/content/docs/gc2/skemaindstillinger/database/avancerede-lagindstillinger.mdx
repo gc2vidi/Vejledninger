@@ -87,6 +87,6 @@ Staver du f.eks. et kolonnenavn forkert, bliver laget bare tomt i kortet. Andre 
 
 ## ES trigger table
 
-Når et lag indekseres i Elasticsearch, lægger GC2 en trigger på laget, så ændringer i data også kommer med i indekset. En trigger kan ikke ligge på et view. Er laget et view, skriver du derfor den tabel, viewet bygger på, som `skema.tabel`. Tabellen skal have en kolonne med samme navn og værdi som viewets nøgle, normalt `gid`. Bruger viewet en anden kolonne som nøgle, tilføjer du den til sidst: `skema.tabel.kolonne`.
+Når et lag indekseres i Elasticsearch fra administrationsmodulet, lægger GC2 en trigger på laget. Triggeren sender ændringer i data videre til GC2's realtidsbeskeder, men den opdaterer ikke søgeindekset, se [Søgeindeks](/gc2/skemaindstillinger/database/soegeindeks#hold-indekset-opdateret). En trigger kan ikke ligge på et view. Er laget et view, skriver du derfor den tabel, viewet bygger på, som `skema.tabel`. Tabellen skal have en kolonne med samme navn og værdi som viewets nøgle, normalt `gid`. Bruger viewet en anden kolonne som nøgle, tilføjer du den til sidst: `skema.tabel.kolonne`.
 
 Feltet bruges kun, hvis Elasticsearch er sat op på serveren.

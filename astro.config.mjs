@@ -173,6 +173,7 @@ export default defineConfig({
                     { label: "Privilegier og authentication", link: "/gc2/skemaindstillinger/database/privilegier-og-authentication" },
                     { label: "Editerbare lag", link: "/gc2/skemaindstillinger/database/editerbare-lag" },
                     { label: "Avancerede lagindstillinger", link: "/gc2/skemaindstillinger/database/avancerede-lagindstillinger" },
+                    { label: "Søgeindeks", link: "/gc2/skemaindstillinger/database/soegeindeks" },
                     { label: "Tjenester og API", link: "/gc2/skemaindstillinger/database/tjenester-og-api" },
                     { label: "Tags", link: "/gc2/skemaindstillinger/database/tags" },
                     { label: "Meta", link: "/gc2/skemaindstillinger/database/meta" },
