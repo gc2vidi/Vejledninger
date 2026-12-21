@@ -7,6 +7,8 @@ sidebar:
 
 import statusSvg from '../../resources/gc2-scheduler-5-status.svg?url';
 
+{/* Docker-cron forbinder med POSTGRES_*-miljøvariabler siden GC2 2026.12.0 (gc2-env). */}
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
 Et job kører om natten, mens ingen ser på. Joblisten viser, om den seneste kørsel gik godt, og loggen viser, hvad der skete.
@@ -81,8 +83,9 @@ Skift `demo` ud med jeres database. Tilføj `&in=1` for at se de inaktive jobs i
 | --- | --- | --- |
 | `Non UTF-8 content found when writing feature` | Filen er gemt i et andet tegnsæt end UTF-8 | Vælg `LATIN1` i **Encoding** |
 | `HTTP/1.1 404 Not Found` under `headers` og bagefter `Unable to open datasource` | Adressen findes ikke | Ret **Url**. Åbn adressen i en browser for at kontrollere den |
-| `Could not resolve host: data.example.dk` | Serveren kender ikke værtsnavnet eller må ikke nå det | Kontrollér adressen. Virker den i din browser, så spørg leverandøren, om serveren har adgang |
+| `Could not resolve host: data.example.dk` | Serveren kender ikke værtsnavnet eller må ikke nå det | Kontrollér adressen. Virker den i din browser, så spørg serveradministratoren, om serveren har adgang |
 | `column "…" of relation "…" does not exist` med **Delete/append** | Kilden har fået et nyt felt | Se [Overskriv eller Delete/append](/gc2/skemaindstillinger/scheduler/saadan-opdateres-tabellen#overskriv-eller-deleteappend) |
+| `Error: Too many recursive tries to fetch page-1` | GC2 kunne ikke indlæse data fra en WFS. Ofte passer **Type** ikke til tjenestens data | Vælg lagets geometritype i **Type**, se [WFS](/gc2/skemaindstillinger/scheduler/datakilder#wfs). Hjælper det ikke, så prøv at slå **Download schema** fra |
 | `Error:` efter `Running pre-SQL` eller `Running post-SQL` | SQL'en fejler | Ret SQL'en. Tabellen er uændret |
 | `Job 2 is already running … Exiting.` | Jobbet blev startet, mens det stadig kørte | Ingenting. Den første kørsel fortsætter |
 | Objekterne ligger ud for Afrikas kyst eller langt fra Danmark | Forkert **Epsg** | Skriv kildens koordinatsystem, se [GeoJSON](/gc2/skemaindstillinger/scheduler/datakilder#geojson) |
@@ -95,12 +98,12 @@ Virker <MenuPath items="Run" />, men står **Last success** ikke til det forvent
 
 1. at der er flueben i **Active**
 2. tidszonen. Kører serveren UTC, kører et job med `3` i **Hour** kl. 4 om vinteren. Se [Tidsplanen](/gc2/skemaindstillinger/scheduler/opret-et-job#tidsplanen).
-3. at serverens proces, der starter jobbene, kører. Den kan kun leverandøren se og rette.
+3. at serverens proces, der starter jobbene, kører. Den kan kun serveradministratoren se og rette.
 
-Ser alt rigtigt ud, så send leverandøren jobbets id, tidsplanen og tidspunktet, hvor jobbet skulle have kørt.
+Ser alt rigtigt ud, så send serveradministratoren jobbets id, tidsplanen og tidspunktet, hvor jobbet skulle have kørt.
 
-:::note[GC2 i Docker før 2026.12.0]
-Før GC2 2026.12.0 kunne de tidsstyrede kørsler i GC2's Docker-image ikke forbinde til databasen, når forbindelsen kun var sat med miljøvariabler som `POSTGRES_HOST`. <MenuPath items="Run" /> virkede, men jobbet kørte aldrig til tiden. Kører jeres server en ældre version i Docker, så bed leverandøren om at opdatere eller skrive forbindelsen i `Connection.php`.
+:::note[Ældre versioner af GC2 i Docker]
+I ældre versioner af GC2 kunne de tidsstyrede kørsler i GC2's Docker-image ikke forbinde til databasen, når forbindelsen kun var sat med miljøvariabler som `POSTGRES_HOST`. <MenuPath items="Run" /> virkede, men jobbet kørte aldrig til tiden. Kører jeres server en ældre version i Docker, så bed serveradministratoren om at opdatere eller skrive forbindelsen i `Connection.php`.
 :::
 
 ## Klik kun på Run én gang

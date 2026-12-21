@@ -5,6 +5,8 @@ sidebar:
   order: 3
 ---
 
+{/* Afprøvet i GC2 2026.11.10. */}
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
 Scheduler kan hente data fra filer og tjenester på en webadresse. GC2 ser selv på svaret og adressen for at finde ud af, hvordan data skal læses, så du skal kun skrive adressen i **Url**.
@@ -17,7 +19,7 @@ Scheduler kan hente data fra filer og tjenester på en webadresse. GC2 ser selv 
 | WFS 2.0.0 | Adressen er en `GetFeature` med `version=2.0.0`. GC2 henter data i bidder |
 | Alt andet | GC2 henter svaret og lader GDAL finde formatet, f.eks. GML fra WFS 1.1.0 |
 
-Alle eksempler herunder er afprøvet i GC2 2026.11.10. Se [Opret et job](/gc2/skemaindstillinger/scheduler/opret-et-job) for formularens øvrige felter.
+Se [Opret et job](/gc2/skemaindstillinger/scheduler/opret-et-job) for formularens øvrige felter.
 
 ## CSV
 
@@ -29,7 +31,7 @@ CSV-filen skal have koordinaterne i to kolonner eller geometrien som tekst i én
 
 Kolonnerne kan være adskilt med komma, semikolon eller tabulator. Tal genkendes som tal.
 
-Eksemplet med bålpladser i [Opret et job](/gc2/skemaindstillinger/scheduler/opret-et-job#eksemplet) er en CSV-fil med `x` og `y` i EPSG:25832:
+Eksemplet herunder henter en CSV-fil med bålpladser, som har `x` og `y` i EPSG:25832:
 
 | Felt | Værdi |
 | --- | --- |
@@ -77,8 +79,6 @@ Shapefilens feltnavne er højst 10 tegn, og de kommer med over i tabellen, som d
 
 ## WFS
 
-{/* AFVENTER TEST: eksemplet køres mod Danmarks Miljøportal i en midlertidig container på Henriks pc */}
-
 En WFS-adresse skal være en `GetFeature`-forespørgsel med lagets navn i `typeNames`. Eksemplet henter beskyttede sten- og jorddiger fra Danmarks Miljøportal for et område omkring Silkeborg:
 
 ```text
@@ -94,10 +94,43 @@ https://arealeditering-dist-geo.miljoeportal.dk/geoserver/ows?service=WFS&versio
 | Felt | Værdi |
 | --- | --- |
 | **Epsg** | `25832` |
-| **Type** | `MULTILINESTRING`. Tjenesten sender kurver, som GC2 ellers ikke kan tegne |
+| **Type** | `MULTILINESTRING` |
 | **Download schema** | Slået til |
 
-Med `version=2.0.0` henter GC2 data i bidder på 10.000 objekter ad gangen og sorterer dem efter lagets id, så ingen objekter kommer med to gange eller mangler. Det klarer også tjenester, der højst sender et bestemt antal objekter pr. svar. Med `count=5000` i adressen bliver bidderne mindre. Med `version=1.1.0` henter GC2 alt i ét svar.
+Jobbet henter 339 diger, og loggen viser, hvordan GC2 har hentet dem:
+
+```text
+Info: WFS 2.0.0 GetFeature detected. Using startIndex/count paging (count=10000).
+Info: sortBy set to Objekt_id (from DescribeFeatureType)
+Processing page 1
+Info: Fetched 1 page(s) of 339 matched features.
+Info: Total number of fetched features: 339
+Info: Data imported into natur.sten_og_jorddiger
+```
+
+Vælg geometritypen i **Type**, når kilden er en WFS. Tjenesten beskriver digerne som kurver (`MultiCurve`), men sender almindelige linjer. Med `AUTO` laver GC2 en kolonne til kurver, linjerne passer ikke ind, og jobbet fejler med denne log:
+
+```text
+Processing page 1
+Error: Too many recursive tries to fetch page-1
+Info: Temp table dropped.
+```
+
+Loggen siger ikke, hvad der gik galt. Ser du den fejl, så vælg lagets geometritype i **Type** og kør jobbet igen.
+
+Med `version=2.0.0` henter GC2 data i bidder på 10.000 objekter ad gangen. GC2 sorterer efter et id-felt fra tjenestens beskrivelse af laget, her `Objekt_id`, så ingen objekter kommer med to gange eller mangler. Det klarer også tjenester, der højst sender et bestemt antal objekter pr. svar. Med `count=100` i adressen henter GC2 de samme 339 diger i fire bidder:
+
+```text
+Info: WFS 2.0.0 GetFeature detected. Using startIndex/count paging (count=100).
+Processing page 1 2 3 4
+Info: Fetched 4 page(s) of 339 matched features.
+```
+
+Med `version=1.1.0` (og `typeName` i stedet for `typeNames`) henter GC2 alt i ét svar. Det virker fint til de 339 diger. Hele landet er knap 120.000 diger, og til så store lag er `version=2.0.0` det sikre valg, fordi GC2 så henter i bidder.
+
+### Filtrér på kommune
+
+Mange tjenester kan filtrere på et felt i adressen, så jobbet kun henter jeres egen kommune. Datafordeleren bruger `cql_filter`, f.eks. `cql_filter=kommunekode='0740'`. Andre tjenester kan bruge en anden form, så se tjenestens dokumentation. GC2 beholder filteret, når data hentes i bidder. Se et helt eksempel med Datafordeleren i [Opret et job](/gc2/skemaindstillinger/scheduler/opret-et-job#eksemplet).
 
 ## Et andet GC2 via SQL API'et
 
