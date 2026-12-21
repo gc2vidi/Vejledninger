@@ -87,6 +87,8 @@ Med de to analyzers finder "søh" "Søholt Skov", og "ålykke mo" finder "Ålykk
 
 Indekset er en kopi af laget, som den så ud, da indekset blev bygget. Rettes, tilføjes eller slettes rækker i laget, kan brugerne ikke finde ændringerne, før indekset bygges igen.
 
+{/* Kendt fejl: https://github.com/mapcentia/geocloud2/issues/184 */}
+
 :::caution[Indekset følger ikke med ændringer i laget]
 <MenuPath items="(Re)index in Elasticsearch" /> installerer en trigger på tabellen, og dialogen skriver "Trigger installed in". Triggeren sender ændringerne videre til GC2's realtidsbeskeder, men den opdaterer ikke søgeindekset. Byg indekset igen, når laget er ændret.
 :::

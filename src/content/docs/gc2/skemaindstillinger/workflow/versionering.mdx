@@ -94,9 +94,13 @@ Du kan se laget, som det så ud på et bestemt tidspunkt, med GC2's OGC API. Til
 https://kort.example.dk/api/v4/ogc/database/demo/collections/natur.balpladser_2026/items?datetime=2026-12-16T09:01:40Z
 ```
 
+{/* Kendt fejl: https://github.com/mapcentia/geocloud2/issues/182 */}
+
 :::caution[Kendt fejl: Tidsudsnit via WFS virker ikke]
 WFS ignorerer tidsudsnittet. Adresser som `https://kort.example.dk/wfs/demo/natur/25832/all` og `.../25832/2026-12-16T10:01:40` giver de gældende udgaver, ikke alle udgaver eller udgaverne på tidspunktet. **Time slicing** i vinduet **Load objekter** i GC2's kort bruger den samme adresse. Brug OGC API'et i stedet.
 :::
+
+{/* Kendt fejl: https://github.com/mapcentia/geocloud2/issues/181 */}
 
 :::caution[Kendt fejl: Tile cachen viser gamle udgaver]
 Lagets tile cache tegner også de gamle udgaver. Flytter nogen et objekt, viser Vidi det både på det gamle og det nye sted, når laget vises med **Use tile cache**. GC2's kort og Vidi uden tile cache viser kun den gældende udgave.
