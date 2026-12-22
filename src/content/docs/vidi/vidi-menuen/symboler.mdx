@@ -1,237 +1,67 @@
 ---
 title: Symboler
-description: Placer og administrer SVG-symboler på kortet
+description: Sæt symboler på kortet, og flyt, drej, skalér, kopiér og lås dem
 sidebar:
   order: 13
 ---
-import symbolerfotoImg from '../resources/vidi-menu-symboler.gif';
-import symbolerPlacerImg from '../resources/vidi-menu-symboler-placer.gif';
-import symbolerSkaleringImg from '../resources/vidi-menu-symboler-skalering.gif';
-import symbolerRotationImg from '../resources/vidi-menu-symboler-rotation.gif';
-import symbolerLaasImg from '../resources/vidi-menu-symboler-laas.gif';
-import symbolerAutoScaleImg from '../resources/vidi-menu-symboler-auto-scale.gif';
-import symbolerKopierImg from '../resources/vidi-menu-symboler-kopier.gif';
-import symbolerSletImg from '../resources/vidi-menu-symboler-slet.gif';
+import symbolerPanelImg from '../resources/vidi-menu-symboler-panel.png?url';
+import symbolerIkonerSvg from '../resources/vidi-menu-symboler-ikoner.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 med udvidelsen symbols slået til i browseren og egne symboler: sæt et symbol ind, flyt, skift størrelse, drej, kopiér, slet, Lock og Auto scale ved zoom ind og ud. Ikke afprøvet: symboler i et projekt og på en touchskærm. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk)
 
-## Hvad er symbol-udvidelsen?
+## Hvad er Symboler?
 
-Symbol-udvidelsen gør det muligt at placere SVG-symboler på kortet. Du kan skalere, rotere og låse symboler, samt gruppere dem i kategorier.
+Med Symboler sætter du færdige symboler på kortet, f.eks. en parkeringsplads eller en pil. Du kan flytte, dreje og kopiere dem og ændre størrelsen.
 
-![Vidi-menuen - symboler](../resources/vidi-menu-symboler.svg)
-*Vidi-menuen - symboler*
+![Vidi-menuen med Symboler markeret](../resources/vidi-menu-symboler.svg)
+*Symboler i Vidi-menuen*
 
-:::note[Extension påkrævet]
-Symbol-udvidelsen er en extension der ikke er aktiveret som standard. Kontakt din administrator, hvis du har brug for denne funktion. 
-
-[Læs mere om symbol-udvidelsen →](/vidi/extensions/symbols)
+:::note[Symboler er en udvidelse]
+Mangler ikonet i menuen, er udvidelsen ikke slået til. Kontakt din administrator, eller se [Aktivér udvidelsen](/vidi/extensions/symbols#aktivér-udvidelsen).
 :::
 
-## Åben symbol-funktionen
+## Sæt et symbol på kortet
 
-1. Klik på **symbol-ikonet** <UiIcon set="bi" name="flower1" title="Symboler" /> i Vidi-menuen
-2. En liste med tilgængelige symboler vises
-3. Du kan nu placere symboler på kortet
-
-<figure class="centered-figure">
-  <img 
-    src={symbolerfotoImg.src} 
-    alt="Symboler i Vidi-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Symboler i Vidi-menuen</figcaption>
-</figure>
-
-## Tilgængelige symboler
-
-Hvilke symboler der er tilgængelige, afhænger af konfigurationen. Typiske kategorier:
-
-- **Trafikskilte** - Vej- og trafikmarkeringer
-- **Miljø** - Affaldsstativer, genbrugsstationer
-- **Forsyning** - El-master, vandforsyning, spildevand
-- **Planlægning** - Planlagte installationer, fremtidig udvikling
-- **Brugerdefinerede** - Organisationsspecifikke symboler
-
-:::note[Konfiguration]
-Symboler og kategorier konfigureres i Vidi-konfigurationen. Kontakt din administrator for at få tilføjet eller ændret symboler.
-
-[Læs mere om funktioner i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
-:::
-
-## Anvendelse af symboler
-
-Når symbolet er placeret på kortet, vil symbolet have nogle ikonerne som kan anvendes til roterer, skalere, kopiere og slette symboler. Symbolerne vil altid blive vist for de enkelte symboler, medmindre de er låst. Når symboler er låst, vil ikonerne forsvinde og symbolerne kan ikke redigeres eller flyttes ved et uheld.
-
-### Placering af symboler
-
-1. **Vælg et symbol** fra oversigten
-2. **Træk og slip** symbolet ind på kortet.
-3. Symbolet placeres på positionen
+1. Klik på <UiIcon set="bi" name="flower1" title="Symboler" /> **Symboler** i Vidi-menuen.
+2. Vælg en gruppe øverst, hvis der er flere.
+3. Træk et symbol ud på kortet, og slip det.
 
 <figure class="centered-figure">
-  <img 
-    src={symbolerPlacerImg.src} 
-    alt="Placering af symboler" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Placering af symboler</figcaption>
+  <img src={symbolerPanelImg} alt="Panelet Symboler med kontakterne Lock og Auto scale, grupperne Friluftsliv og Retning og symbolerne Parkering, Bænk og Toilet" style={{ width: '484px', maxWidth: '100%' }} />
+  <figcaption>Et eksempel med to grupper. Administratoren bestemmer, hvilke symboler dit kort har.</figcaption>
 </figure>
 
-### Flyt symboler
+## Ret et symbol
 
-Hvis symboler ikke er låst:
-
-1. **Klik og hold** på symbolet
-2. **Træk** til ny position
-3. **Slip** for at placere
-
-### Skalering af symboler
-
-Du kan ændre størrelsen på symboler:
-
-1. **Vælg symbol** før placering
-2. **Juster skalering** ved at trykke hive i skalering-ikonet <UiIcon set="bi" name="box-arrow-up-right" title="Skalering" />.
+Træk i selve symbolet for at flytte det. Rundt om symbolet er der fire ikoner:
 
 <figure class="centered-figure">
-  <img 
-    src={symbolerSkaleringImg.src} 
-    alt="Skalering af symboler" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Skalering af symboler</figcaption>
+  <img src={symbolerIkonerSvg} alt="Et symbol med fire ikoner: Skift størrelse øverst til venstre, Drej øverst til højre, Kopiér nederst til venstre og Slet nederst til højre" style={{ width: '480px', maxWidth: '100%' }} />
+  <figcaption>Ikonerne rundt om et symbol.</figcaption>
 </figure>
 
-### Rotation af symboler
+- <UiIcon set="bi" name="box-arrow-up-right" title="Skift størrelse" /> **Skift størrelse:** Træk i ikonet.
+- <UiIcon set="bi" name="arrow-clockwise" title="Drej" /> **Drej:** Træk i ikonet.
+- <UiIcon set="bi" name="three-dots-vertical" title="Mere" /> **Kopiér:** Klik på ikonet, og klik på **Kopiere symbol**. Kopien ligger oven på det første symbol, så træk den væk.
+- <UiIcon set="bi" name="trash" title="Slet" /> **Slet:** Klik på ikonet. Symbolet forsvinder med det samme.
 
-Du kan rotere symboler:
+Vil du fjerne alle symboler, så brug [Ryd kortet](/vidi/vaerktojslinjen/kortadministration#ryd-kortet). Den fjerner også tegninger, målinger og resultater.
 
-1. **Vælg symbol** før placering
-2. **Indtast rotation** i grader (0-360°)
-3. **Placer symbol** med den valgte rotation
+## Lås symbolerne
 
-<figure class="centered-figure">
-  <img 
-    src={symbolerRotationImg.src} 
-    alt="Rotation af symboler" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Rotation af symboler</figcaption>
-</figure>
+Slå **Lock** til øverst i panelet, så symbolerne ikke bliver flyttet ved et uheld. Ikonerne rundt om symbolerne forsvinder, og du kan ikke sætte nye symboler ind. Slå **Lock** fra for at rette igen.
 
-### Kopiér symboler
+## Vælg, om symbolerne følger zoom
 
-1. **Vælg symbol** ved at klikke på det
-2. **Klik "Kopiere symbol"** for at kopiere
-3. **Kopi placeres ovenpå originalen**
-4. **Træk kopien** til ønsket position
+**Auto scale** bestemmer, hvad der sker med størrelsen, når du zoomer:
 
-<figure class="centered-figure">
-  <img 
-    src={symbolerKopierImg.src} 
-    alt="Kopiér symboler" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Kopiér symboler</figcaption>
-</figure>
+- **Slået fra:** Symbolet er lige stort på skærmen, uanset hvor langt du zoomer ind eller ud.
+- **Slået til:** Symbolet følger kortet. Det bliver dobbelt så stort, hver gang du zoomer ét trin ind, og dækker hele tiden det samme område.
 
-### Slet symboler
-
-Du kan slette individuelle symboler eller alle symboler:
-
-1. **Klik på symbol** for at vælge
-2. **Klik på skraldespand-ikonet** <UiIcon set="bi" name="trash" title="Slet" /> for at slette det valgte symbol
-
-<figure class="centered-figure">
-  <img 
-    src={symbolerSletImg.src} 
-    alt="Slet symboler" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Slet symboler</figcaption>
-</figure>
-
-:::tip[Slet alle symboler]
-For at slette alle symboler trykkes der på **Ryd kortet** i Værktøjslinjen. Når kortet ryddes sletter det alle symboler, tegninger og andre elementer. [Læs mere om ryd kortet →](/vidi/vaerktojslinjen/kortadministration#ryd-kortet)
-:::
-
-## Avancerede funktioner
-
-### Lås symboler (Lock)
-
-Når symboler er låst, kan de ikke flyttes eller redigeres ved et uheld:
-
-1. Placer symboler som ønsket
-2. Klik på **"Lås symboler"**
-3. Symboler kan ikke længere flyttes
-4. Klik på **"Lås op"** for at redigere igen
-
-<figure class="centered-figure">
-  <img 
-    src={symbolerLaasImg.src} 
-    alt="Lås symboler" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Lås symboler</figcaption>
-</figure>
-
-:::tip[Professionel tip]
-Lås symboler når du skal præsentere kortet, så de ikke flyttes ved uheld.
-:::
-
-### Auto skalering (Auto scale)
-
-Auto skalering gør at symbolerne bevarer samme visuelle størrelse uanset zoom-niveau:
-
-1. Aktivér **"Auto scale"**
-2. Symboler skaleres automatisk med zoom
-3. Deaktivér for at symboler har fast størrelse på kortet
-
-<figure class="centered-figure">
-  <img 
-    src={symbolerAutoScaleImg.src} 
-    alt="Auto scale af symboler" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Auto scale af symboler</figcaption>
-</figure>
-
-**Anvendelse:**
-- **Auto scale TIL:** Symbol skal være synligt ved alle zoom-niveauer
-- **Auto scale FRA:** Symbol repræsenterer faktisk størrelse på terræn
-
-## Tips og tricks
-
-### Konsistent skalering
-
-- Brug samme skalering for samme type symbol
-- Større symboler for vigtige punkter
-- Mindre symboler for sekundære punkter
-
-### Effektiv placering
-
-1. Zoom til korrekt niveau først
-2. Vælg symbol og indstillinger
-3. Placer alle symboler af samme type
-4. Skift til næste symboltype
-5. Gentag
-
-### Kombiner med tegneværktøj
-
-1. Tegn område med tegneværktøj
-2. Placer symboler inden for området
-3. Kombiner til komplet visualisering
-
-[Læs mere om tegneværktøjet →](/vidi/vidi-menuen/tegnevaerktoj)
-
-### Gem i projekt
+## Gem symboler
 
 {/* Afprøvet i Vidi 2026.12.1 med Vidis egen testserver i stedet for GC2: et symbol kommer tilbage ved genindlæsning, og er væk efter Ryd kortet. */}
 
-Symboler gemmes i din browser og kommer tilbage, når du genindlæser siden. De er ikke i en anden browser eller på en anden computer. Gem dem i et projekt, hvis du vil gemme dem fast eller dele dem:
-
-1. Placer alle symboler
-2. Gem som projekt
-3. Symboler genindlæses med projektet
-
-[Læs mere om projekter →](/vidi/vidi-menuen/projekter)
+Symboler gemmes i din browser og kommer tilbage, når du genindlæser siden. De er ikke i en anden browser eller på en anden computer. Gem dem i et [projekt](/vidi/vidi-menuen/projekter), hvis du vil gemme dem fast eller dele dem.
