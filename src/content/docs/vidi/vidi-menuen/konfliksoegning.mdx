@@ -18,7 +18,7 @@ import konfliktResultatSvg from '../resources/vidi-menu-konfliktsoegning-resulta
 
 Konfliktsøgning finder de lag, der overlapper et område i kortet. Området kan være en adresse, en matrikel, en tegning eller et objekt fra et lag. Resultatet vises i Vidi og kan hentes som PDF-rapport eller regneark.
 
-Søgningen omfatter også lag, der ikke er tændt. Hvilke lag og felter der er med, bestemmes i GC2. Se [Opsætning](#opsætning).
+Søgningen omfatter også lag, der ikke er tændt. Rasterlag er ikke med. Hvilke lag og felter der er med, bestemmes i GC2. Se [Opsætning](#opsætning).
 
 ![Ikonerne i Vidi-menuen. Konfliktsøgning er markeret](../resources/vidi-menu-konflikt.svg)
 *Vidi-menuen - konfliktsøgning*
@@ -46,7 +46,7 @@ Søgningen starter af sig selv, når området er valgt.
 
 :::caution[Kendt fejl: søgningen giver intet resultat med buffer 0]
 {/* Kendt fejl: https://github.com/mapcentia/vidi/issues/360 */}
-Står **Buffer** på 0, kommer der aldrig et resultat for en adresse eller en linje. Skriv mindst 1 i **Buffer**, før du søger.
+Står **Buffer** på 0, kommer der aldrig et resultat for en adresse, en markør eller en linje. Skriv mindst 1 i **Buffer**, før du søger.
 :::
 
 ### Med en adresse eller matrikel
@@ -101,6 +101,11 @@ Har du allerede tegnet noget med [Tegneværktøjet](/vidi/vidi-menuen/tegnevaerk
 
 Retter du **Buffer** efter en søgning, søger Vidi igen med det samme område og den nye afstand.
 
+:::caution[Kendt fejl: rapporten får en forkert tekst efter ny buffer]
+{/* Kendt fejl i Vidi 2026.12.1, endnu ikke oprettet som issue: conflictSearch/browser/index.js kalder makeSearch("1") eller makeSearch("HEJ"), når bufferen ændres, og teksten erstatter den oprindelige. Afprøvet i en midlertidig Vidi med en linje: "tegning" blev til "1". Fra kildekoden: "HEJ" for tegninger fra Tegn. */}
+Når du har rettet bufferen, står der **1** eller **HEJ** ved **Søgning foretaget med** i stedet for adressen eller **tegning**. Den samme tekst kommer med i rapporten. Resultatet er rigtigt nok. Skal du bruge rapporten, så ret bufferen først, og vælg derefter området igen.
+:::
+
 ## Resultatet
 
 <figure class="centered-figure">
@@ -144,15 +149,20 @@ De lange rapporter tager længere tid, fordi Vidi laver et print for hvert lag. 
 I rapporten **Kompakt** står de lag, der gav fejl, i en rød boks. **Lang, kun hits** har dem ikke med, og Vidi advarer om det, når du klikker på **Print rapport**.
 
 :::caution[Kendt fejl: rapporten bliver aldrig færdig]
-{/* Kendt fejl i Vidi 2026.12.1, endnu ikke oprettet som issue: 1) layerTree.getState() giver ingen order, før en laggruppe er flyttet, og så venter printet, til det stopper efter 60 sekunder (state.js kræver order). 2) conflictSearch/browser/controller.js læser config.puppeteerProcesses.max uden at tjekke, om puppeteerProcesses findes. */}
+{/* Kendt fejl i Vidi 2026.12.1, endnu ikke oprettet som issue. Begge dele er afprøvet i en midlertidig Vidi; 1 rammer også det almindelige Print, og med 2 hjalp en genstart ikke, men det gjorde et nyt build. 1) layerTree.getState() giver ingen order, før en laggruppe er flyttet, og så venter printet, til det stopper efter 60 sekunder (state.js kræver order). 2) conflictSearch/browser/controller.js læser config.puppeteerProcesses.max uden at tjekke, om puppeteerProcesses findes. */}
 I Vidi 2026.12.1 kan **Print rapport** blive ved med at arbejde, uden at der kommer en PDF. Flyt en laggruppe op eller ned i [lagstyringen](/vidi/vidi-menuen/lagstyring#omrokering-af-lag), og klik på **Print rapport** igen.
 
-De lange rapporter kræver desuden, at `puppeteerProcesses` er sat i Vidis `config.js`. Se [Print giver ingen PDF](/gc2/admin-drift-og-fejlsoegning#print-giver-ingen-pdf).
+De lange rapporter kræver desuden, at serveradministratoren har sat `puppeteerProcesses` i Vidis `config.js` og bygget Vidi igen. Se [Print giver ingen PDF](/gc2/admin-drift-og-fejlsoegning#print-giver-ingen-pdf).
 :::
 
 ### Hent som regneark
 
 Klik på **Excel**. Regnearket har et ark for hvert lag med konflikter og de samme felter som fanen **Data fra konflikter**. Der er ingen kort med. Filen er i formatet `.xlsb`, som åbnes i Excel.
+
+:::caution[Kendt fejl: lag kan mangle i regnearket]
+{/* Kendt fejl i Vidi 2026.12.1, endnu ikke oprettet som issue: conflictSearch/server/index.js bruger lagets titel som navn på arket uden at fjerne tegn, Excel ikke tillader. Fejlen bliver kun skrevet i serverens log. Afprøvet i en midlertidig Vidi med / i titlen; / ? [ ] er afprøvet med biblioteket xlsx. */}
+Et lag, der har et af tegnene `/ \ ? * [ ]` i titlen, kommer ikke med i regnearket, og Vidi giver ingen besked. Sammenlign med fanen **Med konflikter**, eller brug rapporten.
+:::
 
 ## Opsætning
 

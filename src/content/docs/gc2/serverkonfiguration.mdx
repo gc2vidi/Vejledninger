@@ -75,7 +75,7 @@ Filen har to dele:
 Vidis port sættes med miljøvariablen `PORT`. Standard er 3000.
 
 :::note[Genstart eller nyt build]
-Vidi læser `config.js`, når serveren starter, så en ændring kræver en genstart. Ændrer du `extensions`, `searchModules` eller `print.templates`, skal Vidi også bygges igen, fordi de indgår i den kode, browseren henter. Står en udvidelse i `enabledExtensions` uden at være bygget med, starter den ikke, selv om Vidi-konfigurationen er korrekt.
+Vidi læser `config.js`, når serveren starter, så en ændring kræver en genstart. Ændrer du `extensions`, `searchModules`, `print.templates` eller `puppeteerProcesses`, skal Vidi også bygges igen, fordi de indgår i den kode, browseren henter. Står en udvidelse i `enabledExtensions` uden at være bygget med, starter den ikke, selv om Vidi-konfigurationen er korrekt.
 :::
 
 ### Filer fra `configUrl`

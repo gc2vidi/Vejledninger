@@ -89,6 +89,12 @@ Vidi-serveren laver print ved at åbne kortet i en Chrome uden skærm på server
 
 Printet stopper efter 60 sekunder, og serveren laver højst to print ad gangen. Begge dele kan ændres i `config.js` med `print.timeout` (i millisekunder) og `puppeteerProcesses.max`. Vidi-serverens log skriver `Printing` med kortets adresse, når et print starter, og `Destroying browser after timeout`, når det er stoppet.
 
+{/* Afprøvet i en midlertidig Vidi 2026.12.1. Begge er kendte fejl, endnu ikke oprettet som issue: state.js kræver order i layerTree, og conflictSearch/browser/controller.js læser config.puppeteerProcesses.max i den kode, browseren henter. */}
+I Vidi 2026.12.1 er der to kendte fejl, som også giver et print uden PDF:
+
+- **Alle print:** Printet bliver aldrig færdigt, før brugeren har flyttet et lag eller en laggruppe i lagstyringen. Se [Print](/vidi/vidi-menuen/print).
+- **De lange rapporter i Konfliktsøgning:** De starter ikke, når `puppeteerProcesses` mangler i `config.js`. Sæt den, f.eks. `puppeteerProcesses: {min: 1, max: 2}`, og byg Vidi igen. En genstart er ikke nok.
+
 ## Login og OAuth-klienter
 
 Kontrolcentret logger ind via GC2's indbyggede OpenID Connect-login med OAuth-klienten `gc2-cli`. Klienterne ligger i tabellen `settings.clients` i hver database og kan kun ændres via GC2's API (`/api/v4/clients`), ikke i Kontrolcentret eller administrationsmodulet. To indstillinger er nyttige at kende:
