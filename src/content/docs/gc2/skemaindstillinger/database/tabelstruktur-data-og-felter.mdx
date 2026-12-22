@@ -82,7 +82,7 @@ Et felt kan få en standardværdi, når brugeren opretter et nyt objekt i Vidi. 
 }
 ```
 
-`$user.name` udfyldes med den indloggede brugers navn, og `$user.properties.<navn>` med en egenskab fra brugerens profil. Standardværdierne gælder alle redigerbare lag i konfigurationen, som har et felt med det navn. Læs mere under [`extensionConfig`](/gc2/konfigurationer/alle-indstillinger#extensionconfig).
+`$user.name` udfyldes med den indloggede brugers navn, og `$user.properties.<navn>` med en egenskab fra brugerens profil. Standardværdierne gælder alle redigerbare lag i konfigurationen, som har et felt med det navn. Værdierne `0` og `false` kan ikke bruges som standardværdi her. Vidi lader feltet stå tomt. Læs mere under [`extensionConfig`](/gc2/konfigurationer/alle-indstillinger#extensionconfig).
 
 **I databasen.** En standardværdi på kolonnen gælder uanset hvilken klient, der opretter objektet, f.eks. Vidi eller QGIS:
 

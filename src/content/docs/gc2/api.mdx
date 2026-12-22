@@ -110,7 +110,7 @@ SQL API'et sender geometrien i Web Mercator (EPSG:3857), hvis `srs` ikke er sat.
 | `geoformat` | Geometrien i CSV og Excel: `wkt` eller `geojson`. Uden den kommer geometrien ikke med. |
 | `key` | API-nøglen, når kaldet kræver den. |
 | `params` | Værdier til pladsholdere i `q`, se [Værdier i SQL'en](#værdier-i-sqlen). |
-| `lifetime` | Gemmer svaret i det angivne antal sekunder, så samme forespørgsel svarer hurtigere næste gang. |
+| `lifetime` | Gemmer svaret i det angivne antal sekunder, så samme forespørgsel svarer hurtigere næste gang. Se [Gem svaret med lifetime](#gem-svaret-med-lifetime). |
 
 ### Formater
 
@@ -143,6 +143,18 @@ curl -X POST "https://gc2.example.dk/api/v2/sql/kommune" \
 ```
 
 Alle parametrene fra tabellen ovenfor kan sendes i JSON på samme måde.
+
+### Gem svaret med lifetime
+
+Med `lifetime` gemmer GC2 svaret i det antal sekunder, du angiver. Sendes den samme SQL igen inden for tiden, svarer GC2 med det gemte svar uden at spørge databasen. Rettes data imens, ses ændringen først, når tiden er gået.
+
+{/* Afprøvet i GC2 2026.12.1 med SQL API'et (params, srs og format) og med /api/v4/sql (params). */}
+
+:::caution[Kendt fejl: lifetime giver svaret på en anden forespørgsel]
+GC2 genkender kun et gemt svar på teksten i `q` og på `lifetime`. Værdierne i `params` og valget af `srs` og `format` tæller ikke med. Sender du samme `q` med `gid` 3 og lige efter med `gid` 4, får du objekt 3 begge gange. Det samme gælder `/api/v4/sql`.
+
+Brug derfor ikke `lifetime` sammen med `params`, og brug altid samme `srs` og `format` til den samme `q`.
+:::
 
 ### Ret data
 
@@ -215,7 +227,7 @@ Ved en fejl sender API'et en HTTP-statuskode og JSON med `"success": false` og e
 | 403 `Forbidden` | Laget kræver en nøgle, og nøglen mangler eller er forkert. |
 | 403 `INSUFFICIENT_PRIVILEGES` | Nøglen er gyldig, men brugeren må ikke rette i laget. |
 | 403 `MISSING_PARAMETER` | `q` mangler. |
-| 500 | Fejl i SQL'en. `message` indeholder PostgreSQL's fejlbesked, f.eks. at en kolonne ikke findes. |
+| 400 | Fejl i SQL'en. `message` indeholder PostgreSQL's fejlbesked, f.eks. at en kolonne ikke findes, og `sql_state` indeholder PostgreSQL's fejlkode. Før GC2 2026.11.9 var statuskoden 500. |
 
 En forkert nøgle afvises kun, når kaldet kræver en nøgle. Læser et script fra et åbent lag, virker det derfor også med en forkert nøgle. Test nøglen mod et lag med `Read/write`, eller med en sætning, der retter data.
 

@@ -91,7 +91,7 @@ Printet stopper efter 60 sekunder, og serveren laver højst to print ad gangen. 
 
 ## Login og OAuth-klienter
 
-Kontrolcentret logger ind via GC2's indbyggede OpenID Connect-login med OAuth-klienten `gc2-cli`. Klienterne ligger i tabellen `settings.clients` i hver database og kan kun ændres via GC2's API (`/api/v4/client`), ikke i Kontrolcentret eller administrationsmodulet. To indstillinger er nyttige at kende:
+Kontrolcentret logger ind via GC2's indbyggede OpenID Connect-login med OAuth-klienten `gc2-cli`. Klienterne ligger i tabellen `settings.clients` i hver database og kan kun ændres via GC2's API (`/api/v4/clients`), ikke i Kontrolcentret eller administrationsmodulet. To indstillinger er nyttige at kende:
 
 - **Redirect-adresser:** Efter login sender GC2 brugeren videre til en redirect-adresse. GC2 godkender adressen, når den er en sti på GC2-serveren, ligger på GC2's eget værtsnavn (`host` i `App.php`) eller under `sessionDomain`, står i `redirectUriHosts` i `App.php` eller er registreret på klienten. Kontrolcentret på GC2's egen adresse kræver derfor ingen registrering. Peger adressen et andet sted hen, stopper login med fejlen `invalid_client` og teksten "is not registered with redirect uri".
 - **To-faktor-login:** Er `two_factor` slået til på klienten, sender GC2 en engangskode på e-mail efter adgangskoden. Koden gælder i 10 minutter og skrives i feltet **One-time code from e-mail**. Det kræver, at serveradministratoren har sat mailafsendelse op i GC2 (`notification` i `App.php`), og at brugeren har en e-mailadresse. Indstillingen er slået fra som standard.

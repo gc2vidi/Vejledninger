@@ -53,6 +53,7 @@ Under knappen, der laver klasserne, står **Force**. Den bestemmer, hvad der ske
 - **Force ikke sat**: Wizarden fletter de nye klasser med de gamle efter klassens navn.
   - En klasse med samme navn som en ny klasse opdateres, men kun i de dele, som du ikke selv har rettet siden sidste kørsel. Har du f.eks. rettet farven på klassen `Sø`, beholder `Sø` din farve, også selvom du vælger et andet farveskema.
   - Klasser, der ikke findes i den nye kørsel, bliver liggende.
+  - En klasse, du selv har slettet siden sidste kørsel, kommer igen, hvis værdien stadig findes i feltet.
 
 Slå **Force** til, når du skifter fra en fane til en anden, f.eks. fra <MenuPath items="Enkelt" /> til <MenuPath items="Unique" />. Ellers ligger den gamle klasse tilbage sammen med de nye. Den gamle klasse har intet udtryk og passer derfor på alle objekter.
 
@@ -123,6 +124,23 @@ Hele forløbet fra start til slut:
 
 :::note[Felter uden værdi]
 Har nogle objekter ingen værdi i et tekstfelt, laver wizarden en klasse med et tomt navn og udtrykket `'[felt]'=''`. Klassen tegner objekterne uden værdi. Giv den et navn som `Ukendt`, så den kan læses i signaturforklaringen.
+:::
+
+{/* Afprøvet i GC2 2026.12.1: Unique på varchar, int, date, timestamp, boolean, numeric og double precision, og udtrykkene i tabellen. */}
+
+:::caution[Kendt fejl: Unique laver ikke altid et udtryk, der virker]
+Unique virker på tekstfelter og heltal. I andre tilfælde skal du selv rette **Expression** på klasserne:
+
+| Feltet | Hvad sker der | Skriv i stedet |
+| --- | --- | --- |
+| Decimaltal | Klasserne får intet udtryk. Alle objekter tegnes med den samme klasse. | `[pris]=2.5` |
+| Dato | Som decimaltal | `'[dato]'='2024-02-01'` |
+| Tidspunkt | Som decimaltal | `'[tid]'='2024-01-01 10:00:00'` |
+| Ja/nej (boolean) | Som decimaltal | `'[aktiv]'='true'` eller `'[aktiv]'='false'` |
+| Tekst med en apostrof, f.eks. `O'Brien` | Objekter med værdien tegnes ikke. | `"[navn]"="O'Brien"` |
+| Heltal uden værdi | Objekter uden værdi tegnes ikke. | `'[antal]'=''` |
+
+Til decimaltal er [Intervaller](#intervaller) ofte et bedre valg.
 :::
 
 ## Intervaller

@@ -25,6 +25,7 @@ Enkelte indstillinger kan selv blive overstyret, eller de overstyrer noget andet
 |---|---|
 | [`activeLayers`](#activelayers) | Lag, der er tændt i et link, tændes oven i. Et gemt projekt erstatter dem. |
 | [`initZoomCenter`](#initzoomcenter) | Går forud for udsnittet i et link, i et gemt projekt og for skemaets udstrækning i GC2. |
+| [`restoreStateOnStartup`](#restorestateonstartup) | Et link med lag eller udsnit og et projekt i adressen (`?state=`) går forud. Selv går den forud for `activeLayers`, når brugeren har været på kortet før. |
 | [`snapshot`](#snapshot) | Et projekt i adressen (`?state=`) går forud. |
 | [`template`](#template) | En skabelon i adressen (`?tmpl=`) går forud. |
 | [`theme`](#theme) | Brugerens valg med temaknappen går forud. |
@@ -59,6 +60,7 @@ Lagnavnet kan have et præfiks, der bestemmer lagtypen. Uden præfiks tændes la
 | Intet eller `t:` | Tile-lag |
 | `v:` | Vektorlag |
 | `mvt:` | Vektortiles |
+| `w:` | WebGL-lag |
 
 Et element kan også være et tag, f.eks. `tag:friluftsliv`. Så tændes alle lag med tagget, hver med sin standardtype. Se [Tags](/gc2/skemaindstillinger/database/tags#brug-tags-i-vidi).
 
@@ -85,6 +87,16 @@ Et gemt projekt, kortet åbner med. Standard er `null`.
 ```
 
 Projektets id står i projektets link, se [Projekter](/vidi/vidi-menuen/projekter). Et projekt i adressen (`?state=`) går forud. Er `initZoomCenter` sat, bruges dens udsnit i stedet for projektets.
+
+### `restoreStateOnStartup`
+
+`true` åbner kortet, som brugeren forlod det sidst: med de samme tændte lag, filtre, udsnit og baggrundskort. Standard er `false`.
+
+```json
+{ "restoreStateOnStartup": true }
+```
+
+Det huskes i brugerens egen browser. Første gang kortet åbnes, bruges `activeLayers` og de andre indstillinger som normalt. Åbnes kortet fra et link med lag eller udsnit eller fra et gemt projekt, bruges linket eller projektet. Er `initZoomCenter` sat, bruges dens udsnit. Indstillingen kræver Vidi 2026.12.0 eller nyere.
 
 ### `crs`
 
@@ -267,7 +279,7 @@ Indstillinger til udvidelserne, med én nøgle pr. udvidelse. Standard er `{}`.
 |---|---|
 | `coordinates` | `default`: koordinatformatet fra start, `dd`, `dms` eller `utm`. `lockUtmZoneTo`: fast UTM-zone, f.eks. `32`. |
 | `conflictSearch` | `startBuffer`: bufferen i meter fra start. `searchString`: ekstra skemaer, der søges i. `searchLoadedLayers`: `false` søger kun i `searchString`. `getProperty`: søger med hele ejendommen, dvs. alle ejendommens matrikler, i stedet for adressen eller den enkelte matrikel. `getParcelFromAddress`: søger ved adressesøgning med den matrikel, adressen ligger på. |
-| `editor` | `alwaysActivate`: `false` skjuler redigeringen, til brugeren er logget ind. `addOnStart`: et lag (`schema.tabel`), hvor tilføj-tilstanden åbner fra start. `repeatMode`: starter et nyt objekt efter hver gem. `defaultValues`: standardværdier pr. felt. `tooltip`: hjælpetekst i HTML. |
+| `editor` | `alwaysActivate`: `false` skjuler redigeringen, til brugeren er logget ind. `addOnStart`: et lag (`schema.tabel`), hvor tilføj-tilstanden åbner fra start. `repeatMode`: starter et nyt objekt efter hver gem. `defaultValues`: standardværdier pr. felt. `doNotScaleImages`: `true` gemmer billeder i fuld størrelse. `tooltip`: hjælpetekst i HTML. |
 | `session` | `checkInterval`: hvor mange sekunder der går mellem hvert tjek af, om brugeren stadig er logget ind. Standard er `60`, og `0` slår tjekket fra. Se [Log ind](/vidi/extensions/session). |
 | `streetView` | `default`: den tjeneste, der vælges først. `cowi` og `mapillary`: adresser til tjenesterne. |
 | `symbols` | `files`: de symbolfiler, brugeren kan vælge imellem. |
@@ -316,7 +328,7 @@ En velkomstbesked i HTML, der vises, når kortet åbner. Standard er tom.
 { "startUpModal": "<p>Velkommen til naturkortet. Klik på et område for at se, hvilken beskyttelse der gælder.</p>" }
 ```
 
-Brugeren kan vælge ikke at se beskeden igen. Ændrer du teksten, vises den igen for alle.
+Brugeren kan vælge ikke at se beskeden igen. Valget huskes i 90 dage. Ændrer du teksten, vises den igen for alle.
 
 ### `template`
 
@@ -489,6 +501,10 @@ Styrer, hvad der sker, når der er en ny version af Vidi. Med `false` opdaterer 
 ### `statelessDraw`
 
 `true` gør, at brugerens tegninger ikke huskes, når kortet åbnes igen. Standard er `false`.
+
+### `rasterLayersInMaplibre`
+
+`true` tegner tile-lagene i det samme MapLibre-kort som MVT- og WebGL-lag, så alle lagtyper følger lagtræets rækkefølge. Standard er `false`. Virker i `EPSG:3857` og `EPSG:25832` og ikke for baggrundskort. Se [Lagtyper i Vidi](/gc2/teknisk-arkitektur-og-lagvisning/lagtyper-i-vidi#maplibre-lagene-deler-ét-lærred).
 
 ### `mode`
 

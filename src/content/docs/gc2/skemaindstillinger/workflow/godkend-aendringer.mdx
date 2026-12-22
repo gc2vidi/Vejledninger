@@ -10,7 +10,7 @@ import kontrollerGif from '../../resources/gc2-workflow-godkend-kontroller.gif?u
 import julieSvg from '../../resources/gc2-workflow-godkend-2-julie.svg?url';
 import visAlleSvg from '../../resources/gc2-workflow-godkend-3-vis-alle.svg?url';
 
-{/* Afprøvet i GC2 2026.11.10. Kendt fejl om overlappende udgaver: samme version. */}
+{/* Afprøvet i GC2 2026.11.10. Kendt fejl om overlappende udgaver: samme version. Kendt fejl om manglende rækker afprøvet i GC2 2026.12.1. */}
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
@@ -93,6 +93,21 @@ Nederst på fanen står, hvor mange rækker i listen der har status Drafted, Rev
 Listen er ikke kun det, du skal godkende. Den viser den seneste ændring af hvert objekt, som du ikke selv har haft i en rolle, uanset status. Derfor står der også udgivne objekter, som en Publisher eller databaseejeren har oprettet eller rettet. En Reviewer kan ikke gøre noget ved dem. Klikker Carl på <MenuPath items="Check feature" />, svarer GC2 `This feature has been published so a reviewer can't update it.`
 
 Se på **Status** for at finde det, du skal tage stilling til. En Reviewer skal se efter Drafted (1), og en Publisher efter Drafted (1) og Reviewed (2).
+
+{/* v4 (/api/v4/workflow) viser alle rækkerne. */}
+
+:::caution[Kendt fejl: Listen kan mangle ændringer]
+Har skemaet flere lag med versionering, kan en ændring mangle i listen, også med <MenuPath items="Show all" />. **Version id** tælles for hvert lag for sig, så to lag kan have objekter med samme nummer. Listen viser kun den nyeste af dem.
+
+En tom liste betyder derfor ikke altid, at alt er godkendt. Databaseejeren kan finde de ændringer, der mangler at blive udgivet, med SQL for hvert lag:
+
+```sql
+SELECT gid, gc2_status FROM natur.balpladser_2026
+WHERE gc2_status < 3 AND gc2_version_end_date IS NULL;
+```
+
+En ændring, der mangler i listen, kan godkendes ved at rette objektet i Vidi eller i GC2's kort.
+:::
 
 Sletninger står kun i listen med <MenuPath items="Show all" />. De kan ikke godkendes. Klikker du på <MenuPath items="Check feature" /> på en sletning, svarer GC2 `You can't change the history!`
 

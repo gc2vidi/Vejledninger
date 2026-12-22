@@ -93,7 +93,7 @@ En ny formular har `*` i alle fem tidsfelter, og **Active** er slået til. Gemme
 
 ## Tidsplanen
 
-Tidsplanen består af fem felter: **Min** (0-59), **Hour** (0-23), **Day of month** (1-31), **Month** (1-12) og **Day of week** (0-6, hvor 0 er søndag og 1 er mandag). `*` betyder "alle". Jobbet kører, når alle fem felter passer.
+Tidsplanen består af fem felter: **Min** (0-59), **Hour** (0-23), **Day of month** (1-31), **Month** (1-12) og **Day of week** (0-6, hvor 0 er søndag og 1 er mandag). `*` betyder "alle". Jobbet kører, når alle felterne passer. Der er én undtagelse: Er både **Day of month** og **Day of week** udfyldt, kører jobbet, når bare ét af de to passer. `0 3 1 * 1` kører altså kl. 3.00 både den 1. i måneden og hver mandag.
 
 Felterne er lister, men du kan også skrive i dem, f.eks. `*/15` for hvert kvarter, `1-5` for mandag til fredag eller `1,15` for den 1. og den 15.
 

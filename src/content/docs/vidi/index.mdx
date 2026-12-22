@@ -2,6 +2,9 @@
 title: Vidi 
 description: Introduktion til Vidi kortapplikation
 ---
+
+import gc2VidiArkitekturSvg from './resources/index-vidi-GC2-arkitektur.svg?url';
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
 ## Hvad er Vidi?
@@ -36,8 +39,10 @@ Tænk på det som:
 - **QGIS (eller andet GIS-software)** = Professionelt redigeringsværktøj til avanceret databehandling
 
 
-![Vidi / GC2 arkitektur](./resources/index-vidi-GC2-arkitektur.svg)
-*Sammenhængen mellem Vidi, GC2, databasen og GIS-software*
+<figure class="centered-figure">
+  <img src={gc2VidiArkitekturSvg} alt="Sammenhængen mellem Vidi, GC2, database og GIS-værktøjer" style={{ width: '820px', maxWidth: '100%' }} />
+  <figcaption>Sammenhængen mellem Vidi, GC2, databasen og GIS-software</figcaption>
+</figure>
 
 Når du åbner et kort i Vidi, henter systemet automatisk data fra databasen via GC2. Alle indstillinger – som hvilke lag der skal vises, hvordan de skal se ud, og hvilke søgefunktioner der er tilgængelige – er sat op i GC2.
 

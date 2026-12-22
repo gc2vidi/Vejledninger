@@ -77,13 +77,13 @@ WebGL kan tegne mange simple objekter hurtigt. Stylingen er en MapLibre-style so
 
 MVT- og WebGL-lag tegnes alle i ét fælles MapLibre-kort oven på Leaflets kort. De ligger derfor samlet. Indbyrdes følger de lagtræets rækkefølge, men et MVT-lag kan ikke ligge mellem to Tile-lag.
 
-Kører Vidi med `rasterLayersInMaplibre: true` i konfigurationen, tegnes Tile-lagene også af MapLibre. Så følger alle lagtyper lagtræets rækkefølge. Det virker i `EPSG:3857` og `EPSG:25832`.
+Kører Vidi med [`rasterLayersInMaplibre`](/gc2/konfigurationer/alle-indstillinger#rasterlayersinmaplibre) sat til `true` i konfigurationen, tegnes Tile-lagene også af MapLibre. Så følger alle lagtyper lagtræets rækkefølge. Det virker i `EPSG:3857` og `EPSG:25832`.
 
 ## Se det i browseren
 
 Du kan se, hvilken type et lag vises som, i browserens udviklerværktøjer:
 
-1. Tryk på <Key>F12</Key>, og vælg fanen **Network**.
+1. Tryk på <Key items="F12" />, og vælg fanen **Network**.
 2. Tænd laget i Vidi.
 3. Skriv `api/` i filteret.
 

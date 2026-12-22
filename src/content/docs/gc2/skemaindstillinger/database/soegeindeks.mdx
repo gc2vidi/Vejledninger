@@ -187,7 +187,7 @@ Vidis danske søgning kan slå op i indekset, når `searchConfig` har en `extraS
 | `host` | GC2-serverens adresse, hvis indekset ligger på en anden GC2 end den, Vidi bruger. Udelad den ellers. |
 | `zoom` | Zoomniveauet, når brugeren vælger et resultat. Standard er 18. |
 | `index.name` | Laget som `skema/tabel`. |
-| `index.field` | Feltet, der søges i og vises i resultatlisten. |
+| `index.field` | Feltet, der søges i og vises i resultatlisten. Værdierne bør være entydige. Har to objekter samme tekst, åbner Vidi det samme objekt for dem begge. |
 | `index.key` | Feltet i indekset, der finder rækken i laget, normalt `gid`. |
 | `relation.name` | Laget som `skema.tabel`. Vidi henter det valgte objekt herfra. |
 | `relation.key` | Kolonnen i laget, der svarer til `index.key`. |
