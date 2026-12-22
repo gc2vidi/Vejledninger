@@ -2,10 +2,15 @@
 title: Hvis noget ikke virker
 description: Genindlæs eller nulstil Vidi i browseren, og send de rigtige oplysninger videre, hvis kortet ikke virker
 ---
+import starterLangsomtSvg from './resources/vidi-besked-starter-langsomt.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: beskeden om langsom start efter 15 sekunder (kaldet til GC2 blev holdt tilbage), Afbryd, og at Opdater ikke gør noget. Beskeden Du er blevet logget ud er afprøvet på siden Login. Knapperne i browserens udviklerværktøjer er ikke afprøvet igen. */}
 
 **Forfatter:** [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
 Vidi gemmer kortets tilstand i browseren, f.eks. tændte lag, kortudsnit og tegninger. Er de gemte data forældede eller beskadigede, kan kortet indlæses forkert, vise en gammel opsætning eller ikke reagere. Prøv trinene i rækkefølge.
+
+Viser Vidi en besked, så se først [Beskeder fra Vidi](#beskeder-fra-vidi).
 
 ## 1. Genindlæs siden
 
@@ -31,14 +36,6 @@ Data på serveren, f.eks. gemte projekter og indsendte rettelser, slettes ikke. 
 5. Klik på **Clear site data**.
 6. Luk udviklerværktøjerne, og tryk på <Key items={['Ctrl', 'F5']} />.
 
-<MediaPlaceholder
-  title="Nulstil Vidi i Chrome"
-  file="vidi-nulstil-chrome.gif"
-  format="GIF"
->
-  Vidi åbent i Chrome. Udviklerværktøjerne åbnes med F12, fanen Application vælges, Storage vælges i menuen til venstre, og der klikkes på Clear site data. Til sidst lukkes udviklerværktøjerne, og siden genindlæses.
-</MediaPlaceholder>
-
 ## 3. Kontakt den, der står for kortet
 
 Virker kortet stadig ikke, så kontakt den, der står for kortet i din organisation, og send:
@@ -50,3 +47,24 @@ Virker kortet stadig ikke, så kontakt den, der står for kortet i din organisat
 - om du har prøvet at nulstille Vidi
 
 Administratoren kan derefter finde årsagen med [Admin-drift og fejlsøgning](/gc2/admin-drift-og-fejlsoegning#faktapakke-til-support).
+
+## Beskeder fra Vidi
+
+### Vidi tager lang tid om at starte
+
+Er kortet ikke klar efter 15 sekunder, viser Vidi denne besked nederst til højre:
+
+<figure class="centered-figure">
+  <img src={starterLangsomtSvg} alt="Besked: Vidi tager lang tid om at starte. Opdater for at rydde cache og genstart. Afbryd for at vente. Under teksten er knapperne Opdater og Afbryd" style={{ width: '350px', maxWidth: '100%' }} />
+  <figcaption>Beskeden, når Vidi er længe om at starte.</figcaption>
+</figure>
+
+Klik på **Afbryd**, hvis du vil vente. Beskeden kommer igen efter 15 sekunder, hvis kortet stadig ikke er klar.
+
+:::caution[Kendt fejl: Opdater gør ikke noget]
+Knappen **Opdater** virker ikke. [Genindlæs siden](#1-genindlæs-siden) med <Key items={['Ctrl', 'F5']} /> i stedet. Hjælper det ikke, så [nulstil Vidi i browseren](#2-nulstil-vidi-i-browseren).
+:::
+
+### Du er blevet logget ud
+
+Din session er udløbet. Klik på **Luk**, og log ind igen. [Læs mere om login →](/vidi/extensions/session#når-sessionen-udløber)
