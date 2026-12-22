@@ -89,7 +89,7 @@ Vidi-serveren laver print ved at åbne kortet i en Chrome uden skærm på server
 
 Printet stopper efter 60 sekunder, og serveren laver højst to print ad gangen. Begge dele kan ændres i `config.js` med `print.timeout` (i millisekunder) og `puppeteerProcesses.max`. Vidi-serverens log skriver `Printing` med kortets adresse, når et print starter, og `Destroying browser after timeout`, når det er stoppet.
 
-{/* Afprøvet i en midlertidig Vidi 2026.12.1. Begge er kendte fejl, endnu ikke oprettet som issue: state.js kræver order i layerTree, og conflictSearch/browser/controller.js læser config.puppeteerProcesses.max i den kode, browseren henter. */}
+{/* Afprøvet i en midlertidig Vidi 2026.12.1. Begge er kendte fejl. Alle print: https://github.com/mapcentia/vidi/issues/362 , state.js kræver order i layerTree. De lange rapporter er endnu ikke oprettet som issue: conflictSearch/browser/controller.js læser config.puppeteerProcesses.max i den kode, browseren henter. */}
 I Vidi 2026.12.1 er der to kendte fejl, som også giver et print uden PDF:
 
 - **Alle print:** Printet bliver aldrig færdigt, før brugeren har flyttet et lag eller en laggruppe i lagstyringen. Det kan være nødvendigt igen, når brugeren har åbnet et projekt. Se [Print](/vidi/vidi-menuen/print).

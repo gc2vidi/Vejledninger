@@ -149,7 +149,7 @@ De lange rapporter tager længere tid, fordi Vidi laver et print for hvert lag. 
 I rapporten **Kompakt** står de lag, der gav fejl, i en rød boks. **Lang, kun hits** har dem ikke med, og Vidi advarer om det, når du klikker på **Print rapport**.
 
 :::caution[Kendt fejl: rapporten bliver aldrig færdig]
-{/* Kendt fejl i Vidi 2026.12.1, endnu ikke oprettet som issue. Begge dele er afprøvet i en midlertidig Vidi; 1 rammer også det almindelige Print, og med 2 hjalp en genstart ikke, men det gjorde et nyt build. 1) layerTree.getState() giver ingen order, før en laggruppe er flyttet, og så venter printet, til det stopper efter 60 sekunder (state.js kræver order). 2) conflictSearch/browser/controller.js læser config.puppeteerProcesses.max uden at tjekke, om puppeteerProcesses findes. */}
+{/* Kendt fejl i Vidi 2026.12.1. 1 er https://github.com/mapcentia/vidi/issues/362 , 2 er endnu ikke oprettet som issue. Begge dele er afprøvet i en midlertidig Vidi; 1 rammer også det almindelige Print, og med 2 hjalp en genstart ikke, men det gjorde et nyt build. 1) layerTree.getState() giver ingen order, før en laggruppe er flyttet, og så venter printet, til det stopper efter 60 sekunder (state.js kræver order). 2) conflictSearch/browser/controller.js læser config.puppeteerProcesses.max uden at tjekke, om puppeteerProcesses findes. */}
 I Vidi 2026.12.1 kan **Print rapport** blive ved med at arbejde, uden at der kommer en PDF. Flyt en laggruppe op eller ned i [lagstyringen](/vidi/vidi-menuen/lagstyring#omrokering-af-lag), og klik på **Print rapport** igen.
 
 De lange rapporter kræver desuden, at serveradministratoren har sat `puppeteerProcesses` i Vidis `config.js` og bygget Vidi igen. Se [Print giver ingen PDF](/gc2/admin-drift-og-fejlsoegning#print-giver-ingen-pdf).

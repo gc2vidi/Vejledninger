@@ -41,7 +41,7 @@ Pilen ved siden af <MenuPath items="Åben" /> har to valg mere:
 - **Åben HTML side** åbner printet som en hjemmeside, hvor du kan flytte og zoome i kortet.
 
 :::caution[Kendt fejl: printet bliver aldrig færdigt]
-{/* Kendt fejl i Vidi 2026.12.1, endnu ikke oprettet som issue: layerTree.getState() giver ingen order, før et lag eller en laggruppe er flyttet, og state.js og print.js kræver den. Afprøvet i en midlertidig Vidi: print virker efter flytning, også efter genindlæsning, men hænger igen, når man åbner et projekt (Genskab eller link), der er gemt uden en flytning. En ny flytning hjælper. */}
+{/* Kendt fejl i Vidi 2026.12.1, https://github.com/mapcentia/vidi/issues/362 : layerTree.getState() giver ingen order, før et lag eller en laggruppe er flyttet, og state.js og print.js kræver den. Afprøvet i en midlertidig Vidi: print virker efter flytning, også efter genindlæsning, men hænger igen, når man åbner et projekt (Genskab eller link), der er gemt uden en flytning. En ny flytning hjælper. */}
 
 I Vidi 2026.12.1 kan <MenuPath items="Print" /> blive ved med at arbejde, uden at der kommer en fil. Flyt et lag eller en laggruppe op eller ned i [lagstyringen](/vidi/vidi-menuen/lagstyring#omrokering-af-lag), og klik på <MenuPath items="Print" /> igen.
 
