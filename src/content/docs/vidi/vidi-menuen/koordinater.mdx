@@ -1,116 +1,68 @@
 ---
 title: Koordinater
-description: Arbejd med koordinater i forskellige koordinatsystemer
+description: Se koordinater for markøren og kortets udstrækning, og gå til en koordinat
 sidebar:
   order: 11
 ---
-import koordinaterImg from '../resources/vidi-menu-koordinater.gif';
-import koordinaterPositionImg from '../resources/vidi-menu-koordinater-position.gif';
-import koordinaterUdstraekningImg from '../resources/vidi-menu-koordinater-udstraekning.gif';
-import koordinaterPanorerImg from '../resources/vidi-menu-koordinater-pan-to.gif';
+import koordinaterPanelSvg from '../resources/vidi-menu-koordinater-panel.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: de tre koordinatsystemer, markørens position, udstrækning, og Gå til med komma, mellemrum, decimalkomma og mellemrum til sidst i alle tre systemer. Kendte fejl: Udstrækning følger først med, når kortet flyttes; et ekstra mellemrum i Gå til med UTM sender kortet langt væk; øst for ca. 12 grader bruger Udstrækning og Gå til zone 33, selvom lockUtmZoneTo er 32 (markøren viser zone 32). Udvejen med at flytte kortet mod vest er afprøvet ved København. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk)
 
-## Hvad er koordinat-udvidelsen?
+## Hvad er Koordinater?
 
-Koordinat-udvidelsen gør det muligt at arbejde med koordinater i forskellige koordinatsystemer. Du kan se din aktuelle position, skifte visning mellem formater og navigere til en bestemt koordinat.
+Koordinater viser, hvor markøren er i kortet, og hvor kortets kanter ligger. Du kan også flytte kortet til en koordinat, du kender.
 
-![Vidi-menuen - koordinater](../resources/vidi-menu-koordinater.svg)
+![Ikonerne i Vidi-menuen. Koordinater er markeret](../resources/vidi-menu-koordinater.svg)
 *Vidi-menuen - koordinater*
 
-:::note[Extension påkrævet]
-Koordinater er en extension der ikke er aktiveret som standard. Kontakt din administrator, hvis du har brug for denne funktion. 
-
-[Læs mere om koordinater extension →](/vidi/extensions/coordinates)
+:::note[Kræver en udvidelse]
+Koordinater vises kun i menuen, når udvidelsen `coordinates` er slået til. Se [Aktivér udvidelsen](/vidi/extensions/coordinates#aktivér-udvidelsen).
 :::
-
-
-## Åbn koordinat-funktionen
-
-1. Klik på **koordinat-ikonet** i Vidi-menuen
-2. Koordinat-panelet åbnes med de tilgængelige funktioner
-
-<figure class="centered-figure">
-  <img 
-    src={koordinaterImg.src} 
-    alt="Koordinater i Vidi-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Koordinater i Vidi-menuen</figcaption>
-</figure>
-
-## Koordinatsystemer
-
-Du kan vælge mellem følgende koordinatsystemer. Når du skifter koordinatsystem, opdateres de viste koordinater automatisk.
-
-### WGS84 - Bredde/Længdegrader
-
-**Bredde/længde i decimalgrader:**
-- Format: B: `57.04601`, L: `9.94400`
-- Bruges til: GPS, internationale systemer
-
-**Bredde/længde i grader, minutter og sekunder (DMS):**
-- Format: B: `57°02'45.6" N`, L: `9°56'38.4" E`
-- Bruges til: Navigation, traditionel kortlæsning
-
-### ETRS89 / UTM Zone 32N
-- Format: X: `557273`, Y: `6322912`
-- Bruges til: Danske geodata
-
-![Vidi-menuen - valg af koordinatsystemer](../resources/vidi-menu-koordinater-systemer.svg)
-*Vidi-menuen - valg af koordinatsystemer*
 
 ## Se koordinater
 
-### Markør-position
-
-Når du bevæger musen over kortet, vises koordinaterne for markørens aktuelle position løbende.
-<figure class="centered-figure">
-  <img 
-    src={koordinaterPositionImg.src} 
-    alt="Koordinater for markør-position" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Koordinater for markør-position</figcaption>
-</figure>
-
-### Kortets udstrækning
-
-Du kan også se koordinaterne for kortets udstrækning (bounding box):
-- **Vestligste kant**
-- **Østligste kant**
-- **Nordligste kant**
-- **Sydligste kant**
+1. Klik på <UiIcon set="bi" name="globe" title="Koordinater" /> **Koordinater** i menuen.
+2. Vælg koordinatsystem øverst i panelet.
+3. Flyt musen over kortet. Koordinaterne under **Markør position** følger med.
 
 <figure class="centered-figure">
-  <img 
-    src={koordinaterUdstraekningImg.src} 
-    alt="Koordinater for kortets udstrækning" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Koordinater for kortets udstrækning</figcaption>
+  <img src={koordinaterPanelSvg} alt="Panelet Koordinater med UTM valgt. Under valget af koordinatsystem står markørens position, kortets udstrækning og feltet Koordinat til at gå til et sted" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>Panelet Koordinater med UTM valgt.</figcaption>
 </figure>
 
-## Gå til koordinater
+| Koordinatsystem | Sådan vises en position |
+|---|---|
+| **Bredde/længde, decimal grader** | B: `56.16123` L: `9.66454` |
+| **Bredde/længde, grader, minutter og sekunder** | `56° 9' 40" N` `9° 39' 52" E` |
+| **UTM** | Zone, X (øst) og Y (nord) i meter |
 
-Du kan navigere til specifikke koordinater:
+Under **Udstrækning** står koordinaterne for kortets fire kanter. Har du lige skiftet koordinatsystem, så flyt kortet lidt. Først da skifter tallene under **Udstrækning** med.
 
-1. **Indtast koordinater** i tekstfeltet
-2. Brug formatet `X Y` eller `Længde Bredde` med mellemrum som separator
-3. Formatet skal matche det valgte koordinatsystem
-4. Tryk på <Key items="Enter" />, så panorerer kortet automatisk til positionen
+## Gå til en koordinat
 
-<figure class="centered-figure">
-  <img 
-    src={koordinaterPanorerImg.src} 
-    alt="Panorer til koordinater" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Panorer til koordinater</figcaption>
-</figure>
+1. Vælg det koordinatsystem, din koordinat er i.
+2. Skriv koordinaten i feltet under **Gå til**, og tryk på <Key items="Enter" />.
 
-:::tip[Formateksempler]
-- `55°40'34"N 12°34'06"E` (DMS)
-- `57.04601 9.94400` (decimalgrader)
-- `557169 6322888` (ETRS89 / UTM Zone 32N)
+Kortet flytter sig, så koordinaten er midt i. Zoomniveauet er det samme, og der bliver ikke sat en markør.
+
+| Koordinatsystem | Skriv sådan | Rækkefølge |
+|---|---|---|
+| **Bredde/længde, decimal grader** | `56.1612 9.6645` | Bredde og så længde |
+| **Bredde/længde, grader, minutter og sekunder** | `56°9'40"N 9°39'52"E` | Bredde og så længde |
+| **UTM** | `536000 6225000` | X og så Y |
+
+Brug punktum som decimaltegn, ikke komma. Skriv ét mellemrum mellem tallene og ingen mellemrum til sidst. Kan Vidi ikke læse koordinaten, kommer beskeden **Couldn't pan to coords**.
+
+:::caution[Kendt fejl: kortet ender et helt forkert sted]
+Med **UTM** flytter kortet langt væk uden en besked, hvis der er et ekstra mellemrum mellem tallene eller til sidst. Slet mellemrummet, og tryk på <Key items="Enter" /> igen.
 :::
+
+:::caution[Kendt fejl: UTM øst for 12 grader]
+Når midten af kortet er øst for 12 grader, f.eks. i København, regner **Udstrækning** og **Gå til** i zone 33. Er UTM låst til zone 32 i opsætningen, viser **Markør position** stadig zone 32. En koordinat i zone 32 sender derfor kortet for langt mod øst. Flyt kortet til f.eks. Fyn først, og gå så til koordinaten. Du kan også bruge decimalgrader.
+:::
+
+## Opsætning
+
+I Vidi-konfigurationen bestemmer administratoren, hvilket koordinatsystem der er valgt fra starten, og om UTM er låst til én zone. Se [Aktivér udvidelsen](/vidi/extensions/coordinates#aktivér-udvidelsen) og [`extensionConfig`](/gc2/konfigurationer/alle-indstillinger#extensionconfig).

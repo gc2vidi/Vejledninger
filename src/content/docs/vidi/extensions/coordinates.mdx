@@ -1,33 +1,40 @@
 ---
 title: Koordinater (coordinates)
-description: Arbejd med koordinater i forskellige koordinatsystemer
+description: Slå Koordinater til i Vidi, og vælg koordinatsystemet fra start
 sidebar:
   order: 4
 ---
 
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: at Koordinater kommer i menuen, når coordinates er slået til, at default vælger formatet (dd uden indstilling, utm med), og markørens zone i København med og uden lockUtmZoneTo. Ikke afprøvet: dms som default. */}
+
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk)
 
-## Hvad er coordinates-extension?
+## Hvad er coordinates?
 
-coordinates-extensionen gør det muligt at arbejde med koordinater i forskellige koordinatsystemer. Du kan se, konvertere og navigere til koordinater direkte i Vidi.
+Udvidelsen **coordinates** giver Vidi værktøjet Koordinater. Det viser koordinaterne for markøren og for kortets udsnit, og brugeren kan gå til et sted ved at skrive dets koordinater.
 
-## Funktioner
+[Læs mere om brugen af Koordinater →](/vidi/vidi-menuen/koordinater)
 
-- 🌐 Vælg mellem koordinatsystemer (WGS84, ETRS89 UTM32N)
-- 📍 Se koordinater for markør-position
-- 🗺️ Se koordinater for kortets udstrækning
-- 🎯 "Gå til" koordinater (navigation)
+## Aktivér udvidelsen
 
-## Sådan bruges coordinates
+Skriv `coordinates` i `enabledExtensions` i Vidi-konfigurationen. Med disse indstillinger starter værktøjet med UTM zone 32, som er den mest brugte i Danmark:
 
-Du finder en detaljeret guide til brug af koordinat-funktionen her:
+```json
+{
+  "enabledExtensions": ["coordinates"],
+  "extensionConfig": {
+    "coordinates": { "default": "utm", "lockUtmZoneTo": 32 }
+  }
+}
+```
 
-[Læs mere om koordinater →](/vidi/vidi-menuen/koordinater)
+| Indstilling | Betydning |
+|---|---|
+| `default` | Formatet fra start: `dd` (decimalgrader), `dms` (grader, minutter og sekunder) eller `utm`. Standard er `dd`. |
+| `lockUtmZoneTo` | Fast UTM-zone. Uden den bruger Vidi stedets egen zone, og det er zone 33 øst for 12 grader, f.eks. i København og på Bornholm. Den faste zone gælder kun markørens position, se [Gå til en koordinat](/vidi/vidi-menuen/koordinater#gå-til-en-koordinat). |
 
-## Aktivering af extension
+Udvidelsen er med i Vidis standardopsætning.
 
-coordinates-extensionen aktiveres i GC2's kørselskonfiguration. Kontakt din systemadministrator for at få aktiveret denne extension.
+[Læs mere om extensionConfig i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#extensionconfig)
 
-:::note[Til administratorer]
-[Læs mere om kørselskonfiguration i GC2](/gc2/) (kommer snart).
-:::
+[Trin for trin: Aktivér en udvidelse →](/vidi/extensions/oversigt#aktivér-en-udvidelse)

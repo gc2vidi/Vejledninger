@@ -1,32 +1,30 @@
 ---
-title: Vejvisning (Directions)
-description: Rutevejledning via Google Maps integration
+title: Rutevejledning (directions)
+description: Slå Rutevejledning til i Vidi, så brugeren kan åbne en rute i Google Maps
 sidebar:
   order: 2
 ---
 
+{/* Afprøvet i Vidi 2026.12.1, hvor directions var bygget med: knappen, beskeden uden Find mig, beskeden ved knappen, og adressen, der åbnes i Google Maps. */}
+
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk)
 
-## Hvad er Directions-extension?
+## Hvad er directions?
 
-Directions-extensionen integrerer Google Maps vejvisning direkte i Vidi. Dette gør det muligt at få rutevejledning fra din aktuelle position til et valgt punkt på kortet.
+Udvidelsen **directions** giver værktøjslinjen knappen <UiIcon set="bi" name="arrow-90deg-right" title="Rutevejledning" /> Rutevejledning. Brugeren klikker på et sted i kortet, og Google Maps åbner i et nyt vindue med ruten fra brugerens position til stedet.
 
-## Funktioner
+[Læs mere om brugen af Rutevejledning →](/vidi/vaerktojslinjen/placering#rutevejledning)
 
-- 🚗 Beregn ruter fra din GPS-position til et punkt på kortet
-- 🗺️ Åbn rutevejledning i Google Maps
-- 📍 Vælg destination ved at klikke direkte på kortet
+## Aktivér udvidelsen
 
-## Sådan bruges Directions
+Skriv `directions` i `enabledExtensions` i Vidi-konfigurationen. Udvidelsen har ingen indstillinger:
 
-Du finder en detaljeret guide til brug af vejvisningsfunktionen her:
+```json
+{ "enabledExtensions": ["directions"] }
+```
 
-[Læs mere om vejvisning →](/vidi/vaerktojslinjen/placering#vejvisning)
+- **Build:** Udvidelsen er ikke med i Vidis standardopsætning. Serveradministratoren skal først [bygge den med](/vidi/extensions/oversigt#byg-udvidelsen-med).
+- **Position:** Brugeren skal have slået [Find mig](/vidi/vaerktojslinjen/placering#find-mig--gps-placering) til. Ellers viser Vidi beskeden "Aktiver geolokation før du kan få rutevejledning".
+- **Data til Google:** Brugerens position og det valgte sted sendes til Google Maps.
 
-## Aktivering af extension
-
-Directions-extensionen aktiveres i GC2's kørselskonfiguration. Kontakt din systemadministrator for at få aktiveret denne extension.
-
-:::note[Til administratorer]
-[Læs mere om kørselskonfiguration i GC2](/gc2/) (kommer snart).
-:::
+[Trin for trin: Aktivér en udvidelse →](/vidi/extensions/oversigt#aktivér-en-udvidelse)

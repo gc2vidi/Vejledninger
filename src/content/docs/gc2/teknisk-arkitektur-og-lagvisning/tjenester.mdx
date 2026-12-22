@@ -1,0 +1,58 @@
+---
+title: Tjenester
+description: Hvilke af GC2's tjenester Vidi selv bruger, hvilke der er til QGIS og andre systemer, og hvem i GC2 der svarer
+sidebar:
+  order: 3
+---
+
+{/* Afprøvet i GC2 2026.12.0 og Vidi 2026.12.1. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+GC2 udstiller de samme lag gennem flere tjenester. Nogle bruger Vidi selv, andre er til QGIS og andre systemer. Adresserne står i dialogen **Tjenester**, se [Tjenester og API](/gc2/skemaindstillinger/database/tjenester-og-api). Her kan du se, hvem i GC2 der svarer på dem.
+
+## Hvem svarer?
+
+| Tjeneste | Adresse | Svarer | Bruges af |
+|---|---|---|---|
+| WMS | `/wms/<database>/<skema>` | GC2, som sender videre til MapServer, QGIS Server eller en ekstern WMS | Vidi (Tile og MVT), GC2's kort |
+| OWS (WMS og WFS) | `/ows/<database>/<skema>` | GC2, som sender videre til MapServer | QGIS og andre systemer |
+| WFS-T | `/wfs/<database>/<skema>/<epsg>` | GC2 selv. Læser og skriver direkte i PostGIS | QGIS, redigering i GC2's kort |
+| Tiles | `/mapcache/<database>/[wms\|wmts\|tms\|gmaps]` | MapCache. Spørger MapServer, når en tile mangler | Vidi med **Use tile cache**, andre systemer |
+| SQL API | `/api/v2/sql/<database>` | GC2 selv. Kører SQL'en i PostgreSQL | Vidi (Vector og WebGL), scripts |
+| OGC API Features | `/api/v4/ogc/database/<database>/...` | GC2 selv | QGIS og andre systemer |
+
+Vidi bruger altså WMS, tiles og SQL API'et, men ikke WFS. WFS er ikke en lagtype i Vidi.
+
+## WMS: tre mulige tegnere
+
+Når GC2 får en WMS-forespørgsel på `/wms/...` eller `/ows/...`, ser GC2 på laget og vælger, hvem der skal tegne det:
+
+| Laget | Tegnes af |
+|---|---|
+| Et almindeligt lag | MapServer med skemaets mapfil, f.eks. `demo_natur_wms.map` |
+| Et lag fra et QGIS-projekt | QGIS Server med projektfilen |
+| Et lag med en **WMS source** | Den eksterne WMS. GC2 sender forespørgslen videre |
+
+Filtrerer brugeren laget i Vidi, skriver GC2 en midlertidig mapfil med filteret i `app/tmp/` og tegner med den. Se [Konfiguration, filer og cache](/gc2/teknisk-arkitektur-og-lagvisning/konfiguration-filer-og-cache).
+
+## To slags WFS
+
+GC2 har to WFS-tjenester, som ikke er ens:
+
+- **`/wfs/...`** er GC2's egen WFS-T. GC2 læser og skriver selv i PostGIS. Den bruges til at redigere fra QGIS og i GC2's kort, og den respekterer [workflow](/gc2/skemaindstillinger/workflow) og [versionering](/gc2/skemaindstillinger/workflow/versionering).
+- **`/ows/...`** er MapServers WMS og WFS for skemaet. Den kan kun læse.
+
+## Tiles fra MapCache
+
+MapCache er et modul i GC2's Apache. Forespørgsler på `/mapcache/...` går direkte til MapCache og ikke gennem GC2's PHP-kode. Mangler en tile, beder MapCache MapServer om at tegne den og gemmer den.
+
+MapCache har et tilesæt for hvert lag i databasen: `natur.fredede_omraader` med PNG-tiles og `natur.fredede_omraader.mvt` med vektortiles. Hvordan du rydder tilesne, står under [Tile cache](/gc2/skemaindstillinger/kort/tile-cache).
+
+## Adgang
+
+GC2 kontrollerer lagets [authentication og privilegier](/gc2/skemaindstillinger/database/privilegier-og-authentication), før det sender en forespørgsel videre. Et lag med authentication **Read/write** giver `401` til en anonym WMS-, WFS- eller SQL-forespørgsel.
+
+Den, der spørger, er altid GC2-brugeren. Når Vidi spørger for en bruger, der er logget ind, er det brugerens egen GC2-session, se [Teknisk arkitektur](/gc2/teknisk-arkitektur-og-lagvisning#browseren-taler-med-vidi). Når QGIS spørger, er det den bruger og det password eller den API-nøgle, der står i QGIS-forbindelsen.
+
+GC2's API'er og kald står under [GC2's API'er](/gc2/api).

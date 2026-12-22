@@ -1,0 +1,92 @@
+---
+title: Avancerede lagindstillinger
+description: Hvad felterne i dialogen Avanceret gør, og hvilke af dem GC2 selv udfylder
+---
+
+import avanceretSvg from '../../resources/gc2-database-avanceret.svg?url';
+import hoejdekurverImg from '../../resources/vidi-wms-kilde-hoejdekurver.png';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Dialogen **Avanceret** samler tekniske indstillinger for ét lag. GC2 udfylder selv flere af felterne, når du importerer et QGIS-projekt eller et billede. På de fleste lag er resten tomme. Ret kun et felt, når du ved, hvad det gør.
+
+## Åbn dialogen
+
+1. Under <MenuPath items="Database" /> vælger du ét lag i listen.
+2. Klik på <MenuPath items="Avanceret" /> i værktøjslinjen.
+3. Ret felterne, og klik på <MenuPath items="Opdater" />.
+
+<figure class="centered-figure">
+  <img src={avanceretSvg} alt="Under Database er laget balpladser_2026 valgt, og dialogen Avanceret opsætning af 'balpladser_2026' er åben med type = 'Bålplads' i feltet SQL where clause. Knappen Avanceret i værktøjslinjen og feltet SQL where clause er markeret" style={{ width: '100%' }} />
+  <figcaption>Dialogen Avanceret for laget balpladser_2026 med filteret fra eksemplet nedenfor i SQL where clause.</figcaption>
+</figure>
+
+GC2 skriver "Indstillinger opdateret", når felterne er gemt. Dialogen bliver stående, så du lukker den selv.
+
+## Felterne
+
+| Felt | Hvad det gør |
+|---|---|
+| **Meta data URL** | En adresse med mere om laget, f.eks. en side med metadata. I Vidis [Konfliktsøgning](/vidi/vidi-menuen/konfliksoegning) bliver lagets navn i resultatet et link til adressen. |
+| **WMS kilde** | En WMS-adresse, som GC2 henter lagets kortbilleder fra i stedet for at tegne lagets egne data. GC2 udfylder feltet, når du importerer et QGIS-projekt. Se [Vis et lag fra en anden WMS](#vis-et-lag-fra-en-anden-wms) herunder. |
+| **WMS EPSGs** | Koordinatsystemer, som lagets WMS og WFS tilbyder ud over lagets eget, f.eks. `EPSG:4326 EPSG:3857`. Adskil dem med mellemrum. GC2 udfylder feltet, når du importerer et QGIS-projekt. |
+| **Not queryable** | `true` slår klik-info fra, når laget er tændt som tile-lag i Vidi. Er laget tændt som vektorlag, viser Vidi stadig en popup. |
+| **Is baselayer** | Lad den stå på `false`. Med `true` forsvinder laget fra Vidis lagtræ og står i stedet under **Baggrund**, hvor det ikke kan vises. Baggrundskort i Vidi sættes op med [`baseLayers`](/gc2/konfigurationer/alle-indstillinger#baselayers). |
+| **SQL where clause** | Et filter på lagets kortbilleder. Se [SQL where clause](#sql-where-clause) herunder. |
+| **File source** | Filnavnet på billedet bag et lag fra <MenuPath items="Tilføj billeder" />. GC2 udfylder feltet ved importen, se [Tilføj raster og billede](/gc2/skemaindstillinger/database/opret-og-importer-lag#tilføj-raster-og-billede). |
+| **Enable sql filtering in Viewer** | Bruges kun af GC2's gamle viewer, ikke af Vidi. |
+| **ES trigger table** | Bruges, når laget indekseres i Elasticsearch. Se [ES trigger table](#es-trigger-table) herunder. |
+| **Feature id** | Gemmes, men bruges ikke af GC2. Et view skal derfor have kolonnen `gid`, se [Database view](/gc2/skemaindstillinger/database/opret-og-importer-lag#database-view). |
+| **QML** | Lagets QGIS-stil. Det er det samme felt som fanen QML under Kort, se [QML-styling fra QGIS](/gc2/skemaindstillinger/kort/qml-og-qgis-styling). |
+| **View definition** | SQL'en bag laget, hvis laget er et view. Feltet kan ikke rettes her. |
+
+Ret ikke **WMS kilde**, **WMS EPSGs** eller **File source** på et lag, som GC2 har udfyldt ved en import. Laget viser så ikke længere det importerede projekt eller billede.
+
+## Vis et lag fra en anden WMS
+
+Med **WMS kilde** kan et lag i GC2 vise kortbilleder fra en anden WMS, f.eks. fra Datafordeleren. Laget kan så bruges i Vidi som alle andre lag.
+
+1. Opret et tomt punktlag, f.eks. `hoejdekurver`, under <MenuPath items="Nyt lag" /> og <MenuPath items="Tomt lag" />. Laget skal ikke have data, men GC2 skal have en tabel at knytte laget til. Se [Tomt lag](/gc2/skemaindstillinger/database/opret-og-importer-lag#tomt-lag).
+2. Vælg laget, og klik på <MenuPath items="Avanceret" />.
+3. Skriv WMS'ens adresse i **WMS kilde** med navnet på det ønskede lag i `LAYERS`. Eksemplet herunder viser Datafordelerens højdekurver med 0,5 m ækvidistance:
+
+   ```
+   https://wms.datafordeler.dk/DHMNedboer/dhm/1.0.0/WMS?apikey=<din-nøgle>&LAYERS=dhm_kurve_0_5_m
+   ```
+
+4. Klik på <MenuPath items="Opdater" />, og genindlæs GC2 med <Key items="F5" />. Så skriver GC2 lagets kortdefinition med den nye kilde.
+
+GC2 tilføjer selv resten af forespørgslen, f.eks. `REQUEST=GetMap`, udsnittet og koordinatsystemet. `apikey` skal kun med, hvis tjenesten kræver en nøgle, og det gør Datafordeleren.
+
+<figure class="centered-figure">
+  <img src={hoejdekurverImg.src} alt="Vidi ved Fælledparken i Silkeborg med brune højdekurver fra Datafordeleren lagt gennemsigtigt over OpenStreetMap" style={{ width: '100%' }} />
+  <figcaption>Laget hoejdekurver i Vidi. Kurverne kommer fra Datafordeleren via GC2.</figcaption>
+</figure>
+
+Tjenesten bestemmer selv, hvornår laget tegnes. Datafordelerens 0,5 m-kurver vises kun, når du er zoomet langt ind. Længere ude er laget tomt, uden en fejlbesked.
+
+## SQL where clause
+
+Feltet tager en betingelse som efter `WHERE` i SQL, men uden ordet `WHERE`. Eksemplet herunder viser kun bålpladser af typen Bålplads i laget `balpladser_2026`:
+
+```sql
+type = 'Bålplads'
+```
+
+Filteret virker kun på lagets kortbilleder fra WMS, dvs. kortet i GC2 og tile-lag i Vidi. I eksemplet viser kortet kun bålpladser af typen Bålplads og ikke f.eks. bålhytter. WFS, SQL API'et og Vidis vektorlag giver stadig alle typer, så filteret skjuler ikke data. Brug [privilegier og Authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication), hvis data ikke må ses.
+
+Filteret virker først, når GC2 har skrevet lagets kortdefinition igen:
+
+1. Klik på <MenuPath items="Opdater" /> i dialogen.
+2. Genindlæs GC2 i browseren med <Key items="F5" />. GC2 skriver kortdefinitionen, når siden åbner.
+3. Ryd lagets tile cache, hvis laget bruger tile cache. Se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache).
+
+:::caution[En fejl i filteret giver ingen fejlbesked]
+Staver du f.eks. et kolonnenavn forkert, bliver laget bare tomt i kortet. Andre lag i samme kort vises som normalt. Er laget tomt efter en ændring, så tjek filteret først.
+:::
+
+## ES trigger table
+
+Når et lag indekseres i Elasticsearch fra administrationsmodulet, lægger GC2 en trigger på laget. Triggeren sender ændringer i data videre til GC2's realtidsbeskeder, men den opdaterer ikke søgeindekset, se [Søgeindeks](/gc2/skemaindstillinger/database/soegeindeks#hold-indekset-opdateret). En trigger kan ikke ligge på et view. Er laget et view, skriver du derfor den tabel, viewet bygger på, som `skema.tabel`. Tabellen skal have en kolonne med samme navn og værdi som viewets nøgle, normalt `gid`. Bruger viewet en anden kolonne som nøgle, tilføjer du den til sidst: `skema.tabel.kolonne`.
+
+Feltet bruges kun, hvis Elasticsearch er sat op på serveren.

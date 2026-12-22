@@ -1,0 +1,148 @@
+---
+title: Opret et job
+description: Opret et Scheduler-job, sæt tidsplanen og test jobbet, før det kører af sig selv
+sidebar:
+  order: 2
+---
+
+import nytJobSvg from '../../resources/gc2-scheduler-2-nyt-job.svg?url';
+import opretOgTestGif from '../../resources/gc2-scheduler-opret-og-test.gif?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Et job beskriver, hvor data hentes fra, hvilken tabel de lægges i, og hvornår det sker. Denne artikel opretter et job, der hver nat kl. 3 henter vejmidterne i Silkeborg Kommune fra GeoDanmark på Datafordeleren og lægger dem i tabellen `natur.vejmidter_silkeborg`.
+
+:::note[Krævet adgang]
+Du skal være logget ind som databaseejer, og Scheduler skal være slået til for databasen. Se [Scheduler](/gc2/skemaindstillinger/scheduler).
+:::
+
+## Eksemplet
+
+GeoDanmarks vejmidter for hele landet er knap 2,5 millioner linjer. Kommunen har kun brug for sine egne, så adressen beder Datafordeleren om de vejmidter, hvor `kommunekode` er `0740`, Silkeborg. Det er 54.929 linjer:
+
+```text
+https://wfs.datafordeler.dk/GEODKV/GEODKV_WFS/1.0.0/WFS?service=WFS&version=2.0.0&request=GetFeature&typeName=vejmidte_current&srsName=EPSG:25832&cql_filter=kommunekode='0740'&sortBy=objectid&apikey=<apikey>
+```
+
+| Del af adressen | Betydning |
+| --- | --- |
+| `typeName=vejmidte_current` | Laget med de gældende vejmidter |
+| `srsName=EPSG:25832` | Koordinaterne leveres i EPSG:25832. Skriv det samme i **Epsg** |
+| `cql_filter=kommunekode='0740'` | Henter kun vejmidter i Silkeborg Kommune. Skriv jeres egen kommunekode med fire cifre |
+| `sortBy=objectid` | Fast rækkefølge, så GC2 kan hente data i bidder uden at få objekter to gange |
+| `apikey=<apikey>` | Jeres API-nøgle til Datafordeleren |
+
+Datafordeleren kræver en gratis API-nøgle:
+
+1. Log ind på [portal.datafordeler.dk](https://portal.datafordeler.dk).
+2. Opret eller vælg et IT-system.
+3. Klik på **Opret** under **API-Keys**.
+
+Nøglen vises kun én gang, så gem den med det samme. Den gælder i 2 år. Skriv i kalenderen, hvornår den udløber, for jobbet holder op med at virke, når nøglen gør.
+
+:::caution[Nøglen står i adressen]
+Nøglen gemmes som en del af jobbets **Url**. Alle, der kan åbne fanen <MenuPath items="Scheduler" />, kan se den. Brug en nøgle til et IT-system, der kun bruges til GC2.
+
+Nøglen kan også komme til at stå i jobbets log, som kan læses uden login. Det sker, hvis kilden er en fil eller en WFS 1.x, og serveren sender videre til en ny adresse, f.eks. fra `http` til `https`. Skriv derfor den endelige adresse i **Url**.
+:::
+
+## Opret jobbet
+
+1. Klik på <MenuPath items="New" /> på fanen <MenuPath items="Scheduler" />.
+2. Sæt tidsplanen i felterne ud for **Cron**: `0` i **Min** og `3` i **Hour**. Lad de tre andre stå på `*`. Så kører jobbet kl. 3.00 hver nat. Andre eksempler:
+
+   | Min | Hour | Day of month | Month | Day of week | Jobbet kører |
+   | --- | --- | --- | --- | --- | --- |
+   | `0` | `3` | `*` | `*` | `*` | hver nat kl. 3.00 |
+   | `30` | `5` | `*` | `*` | `1` | hver mandag kl. 5.30 |
+   | `0` | `4` | `1` | `*` | `*` | den 1. i hver måned kl. 4.00 |
+
+   Flere eksempler står under [Tidsplanen](#tidsplanen).
+3. Skriv `vejmidter_silkeborg` i **Table**, og vælg `natur` i **Schema**.
+4. Indsæt adressen fra eksemplet i **Url** med jeres egen nøgle og kommunekode.
+5. Skriv `25832` i **Epsg**, og vælg `MULTILINESTRING` i **Type** og `UTF8` i **Encoding**.
+6. Fjern fluebenet i **Download schema**. Datafordeleren afviser GC2's opslag af feltbeskrivelsen, fordi det sendes uden nøglen.
+7. Fjern fluebenet i **Active**, så jobbet ikke kører af sig selv, før du har testet det.
+8. Klik på <MenuPath items="Save" />.
+
+<figure class="centered-figure">
+  <img src={nytJobSvg} alt="Formularen Job udfyldt med Cron 0 3 * * *, Table vejmidter_silkeborg, Schema natur, Url til Datafordelerens vejmidter med filter på kommunekode 0740, Epsg 25832, Type MULTILINESTRING og Encoding UTF8. Tidsplanen, det tomme Download schema og det tomme Active er markeret" style={{ width: '600px', maxWidth: '100%' }} />
+  <figcaption>Jobbet kører kl. 3 hver nat, men først når Active er slået til.</figcaption>
+</figure>
+
+Jobbet står nu i listen med `false` i **Active**.
+
+:::caution[Et nyt job kører hvert minut]
+En ny formular har `*` i alle fem tidsfelter, og **Active** er slået til. Gemmer du uden at ændre tidsplanen, kører jobbet hvert minut, indtil du slår det fra.
+:::
+
+## Felterne
+
+| Felt | Betydning |
+| --- | --- |
+| **Cron** | Tidsplanen i fem felter. Se [Tidsplanen](#tidsplanen). |
+| **Table** | Tabellen, som data lægges i. Findes den ikke, opretter jobbet den. GC2 laver navnet om til små bogstaver uden æ, ø, å og mellemrum: `Bålpladser 2026` bliver til `balpladser_2026`. Et navn, der begynder med et tal, får `_` foran. |
+| **Schema** | Skemaet, som tabellen ligger i. Skemaet skal findes i forvejen. |
+| **Url** | Adressen på filen eller tjenesten. Se [Datakilder](/gc2/skemaindstillinger/scheduler/datakilder). |
+| **Epsg** | Koordinatsystemet, som data **har** i kilden, f.eks. `25832` eller `4326`. GC2 omregner ikke koordinaterne. |
+| **Type** | Geometritypen. `AUTO` bruger kildens type. Vælg f.eks. `MULTIPOLYGON`, hvis kilden blander polygoner og multipolygoner. Vælg altid typen for en WFS, se [WFS](/gc2/skemaindstillinger/scheduler/datakilder#wfs). |
+| **Encoding** | Tegnsættet i kilden: `UTF8` eller `LATIN1`. Står der forkerte tegn i stedet for æ, ø og å, eller fejler jobbet med `Non UTF-8 content`, så prøv `LATIN1`. |
+| **Extra fields**, **Delete/append**, **Pre-run SQL**, **Post-run SQL** | Styrer, hvordan tabellen opdateres. Se [Sådan opdateres tabellen](/gc2/skemaindstillinger/scheduler/saadan-opdateres-tabellen). |
+| **Download schema** | Gælder kun WFS og GML. GC2 henter tjenestens beskrivelse af felterne og bruger feltnavne og -typer derfra. Lad den være slået til, undtagen for Datafordeleren, se [Eksemplet](#eksemplet). Fejler et WFS-job med `Too many recursive tries to fetch page-1`, så se [Typiske fejl](/gc2/skemaindstillinger/scheduler/overvaagning-og-fejlsoegning#typiske-fejl). |
+| **Active** | Om jobbet kører efter tidsplanen. <MenuPath items="Run" /> virker også, når **Active** er slået fra. |
+
+## Tidsplanen
+
+Tidsplanen består af fem felter: **Min** (0-59), **Hour** (0-23), **Day of month** (1-31), **Month** (1-12) og **Day of week** (0-6, hvor 0 er søndag og 1 er mandag). `*` betyder "alle". Jobbet kører, når alle felterne passer. Der er én undtagelse: Er både **Day of month** og **Day of week** udfyldt, kører jobbet, når bare ét af de to passer. `0 3 1 * 1` kører altså kl. 3.00 både den 1. i måneden og hver mandag.
+
+Felterne er lister, men du kan også skrive i dem, f.eks. `*/15` for hvert kvarter, `1-5` for mandag til fredag eller `1,15` for den 1. og den 15.
+
+| Min | Hour | Day of month | Month | Day of week | Jobbet kører |
+| --- | --- | --- | --- | --- | --- |
+| `0` | `3` | `*` | `*` | `*` | hver nat kl. 3.00 |
+| `30` | `5` | `*` | `*` | `1` | hver mandag kl. 5.30 |
+| `*/15` | `6-18` | `*` | `*` | `1-5` | hvert kvarter fra 6.00 til 18.45 på hverdage |
+| `0` | `4` | `1` | `*` | `*` | den 1. i hver måned kl. 4.00 |
+| `0` | `2` | `1` | `1,4,7,10` | `*` | den 1. januar, april, juli og oktober kl. 2.00 |
+
+Er tidsplanen ugyldig, gemmer GC2 ikke jobbet og viser fejlen, f.eks. `Invalid CRON field value 61 at position 0`. Position 0 er **Min**, 1 er **Hour** og så videre.
+
+:::note[Tidspunktet er serverens]
+Tidsplanen regnes i serverens tidszone, ikke i dansk tid. Kører serveren UTC, som GC2's Docker-image gør, kører `0 3 * * *` kl. 4 om vinteren og kl. 5 om sommeren. Spørg serveradministratoren, hvilken tidszone serveren bruger.
+:::
+
+Læg gerne tunge jobs om natten og på forskellige minutter, så de ikke henter data samtidig.
+
+## Test jobbet
+
+1. Vælg jobbet i listen.
+2. Klik på <MenuPath items="Run" />. GC2 viser kort `Running the job, please wait...`, men jobbet kører videre i baggrunden. Eksemplet tager omkring et minut.
+3. Vent lidt, og klik på <MenuPath items="Reload" />.
+
+Er kørslen gået godt, står der `true` i **Success on latest** og et tidspunkt i **Last success**. Står der `false`, så se i loggen, hvad der gik galt, se [Overvågning og fejlsøgning](/gc2/skemaindstillinger/scheduler/overvaagning-og-fejlsoegning).
+
+{/* Kendt fejl: https://github.com/mapcentia/geocloud2/issues/180 */}
+Klik kun på <MenuPath items="Run" /> én gang. Et nyt klik, mens jobbet kører, starter ikke en ny kørsel, men det ødelægger logfilen fra den kørsel, der er i gang.
+
+<figure class="centered-figure">
+  <img src={opretOgTestGif} alt="Animation: Et nyt job oprettes med Table vejmidter_silkeborg, Schema natur og en WFS-adresse fra Datafordeleren. Download schema og Active slås fra, og jobbet gemmes. Jobbet vælges i listen og startes med Run. Efter Reload skifter Success on latest fra false til true" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Jobbet oprettes, køres og kontrolleres. Ventetiden, mens jobbet kører, er klippet ud.</figcaption>
+</figure>
+
+Kontrollér derefter data. Laget `vejmidter_silkeborg` står nu under <MenuPath items="Database" /> og kan ses under <MenuPath items="Kort" />. Giv det titel og gruppe, se [Lagets grundindstillinger](/gc2/skemaindstillinger/database/lagets-grundindstillinger).
+
+Sammenlign også antallet af rækker med kilden. Loggen viser, hvor mange objekter tjenesten meldte, f.eks. `Fetched 6 page(s) of 54929 matched features`, og tabellen skal have det samme antal. Feltet `objectid` er ikke brugbart i tabellen, for tallet er for stort, og alle rækker får samme værdi. Brug `id_lokalid` til at finde en vejmidte.
+
+## Slå jobbet til
+
+1. Vælg jobbet, og klik på <MenuPath items="Edit" />.
+2. Sæt flueben i **Active**.
+3. Klik på <MenuPath items="Update" />.
+
+Hold øje med **Last success** efter den første nat. Står tidspunktet ikke til den forventede tid, så se [Overvågning og fejlsøgning](/gc2/skemaindstillinger/scheduler/overvaagning-og-fejlsoegning#jobbet-kører-ikke-til-tiden).
+
+## Ret og slet jobs
+
+<MenuPath items="Edit" /> åbner det valgte job i formularen. Ret felterne, og klik på <MenuPath items="Update" />. Ændringen gælder fra næste kørsel.
+
+<MenuPath items="Delete" /> sletter det valgte job efter bekræftelsen `Do you really want to delete the job?`. Tabellen og laget bliver. Slet dem under <MenuPath items="Database" />, hvis de ikke skal bruges mere.

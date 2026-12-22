@@ -1,0 +1,72 @@
+---
+title: Roller og rettigheder
+description: Hvad Author, Reviewer og Publisher må i et lag med workflow, og hvilke fejl brugerne får
+sidebar:
+  order: 4
+---
+
+{/* Afprøvet i GC2 2026.11.10. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Hvad en sub-bruger må i et lag med workflow, afhænger af to ting: rollen og objektets status. Reglerne gælder al redigering gennem GC2, altså GC2's kort, Editor i Vidi og QGIS via WFS.
+
+Eksemplerne bruger laget Bålpladser 2026, hvor Lilly er Author, Carl er Reviewer og Julie er Publisher.
+
+## Hvad må hver rolle?
+
+Tabellen viser, hvad der sker, når en bruger opretter, retter eller sletter et objekt med en bestemt status:
+
+| Rolle | Opret | Ret kladde (1) | Ret kontrolleret (2) | Ret udgivet (3) | Slet kladde (1) | Slet kontrolleret eller udgivet |
+|---|---|---|---|---|---|---|
+| **Author** | Ja, status 1 | Ja, status 1 | Nej | Nej | Ja | Nej |
+| **Reviewer** | Ja, status 2 | Ja, status 2 | Ja, status 2 | Nej | Ja | Kun kontrolleret (2) |
+| **Publisher** | Ja, status 3 | Ja, status 3 | Ja, status 3 | Ja, status 3 | Ja | Ja |
+
+En rettelse er altså også en godkendelse. Retter Carl en kladde, bliver den kontrolleret, og retter Julie den, bliver den udgivet. Brugerens navn bliver gemt i `gc2_workflow` som `author`, `reviewer` eller `publisher`.
+
+<MenuPath items="Check feature" /> på fanen <MenuPath items="Workflow" /> svarer til at gemme objektet uden ændringer. Reglerne er de samme, se [Godkend ændringer](/gc2/skemaindstillinger/workflow/godkend-aendringer).
+
+## Det betyder reglerne i praksis
+
+**En Author kan kun rette kladder.** Når workflow slås til, bliver alle eksisterende objekter udgivet. En Author kan derfor kun oprette nye objekter og rette dem, indtil de er kontrolleret. Skal Lilly have en udgivet bålplads rettet, må hun bede Carl eller Julie om det.
+
+**En Author kan rette andres kladder.** GC2 tjekker ikke, hvem der oprettede kladden. Retter en anden Author Lillys kladde, bliver den anden Author skrevet som `author` på objektet i stedet for Lilly.
+
+**Trin kan springes over.** En Publisher kan udgive en kladde direkte. Bagefter står der en `author` og en `publisher` på objektet, men ingen `reviewer`.
+
+**Sletninger skal ikke godkendes.** Et slettet objekt forsvinder fra kortet med det samme, også når det er en Author, der sletter sin kladde. Sletningen står kun i listen, når du klikker på <MenuPath items="Show all" />.
+
+## Fejlbeskederne
+
+Brugeren får en fejl, når handlingen ikke er tilladt. Beskederne er på engelsk:
+
+| Situation | Besked |
+|---|---|
+| Author retter et kontrolleret objekt | `This feature has been reviewed, so a author can't edit it.` |
+| Author retter et udgivet objekt | `This feature has been published, so a author can't edit it.` |
+| Author sletter et udgivet objekt | `This feature has been published, so a author can't delete it.` |
+| Author klikker på Check feature på et kontrolleret eller udgivet objekt | `This feature has been reviewed, so an author can't update it.` eller `... published, ...` |
+| Reviewer retter eller sletter et udgivet objekt | `This feature has been published, so a reviewer can't edit it.` eller `... can't delete it.` |
+| Reviewer klikker på Check feature på et udgivet objekt | `This feature has been published so a reviewer can't update it.` |
+| Sub-bruger uden rolle retter i laget | `You don't have a role in the workflow of '<tabel>'` |
+| Sub-bruger med rolle, men kun privilegiet **Kun læse** | `Insufficient privileges to insert/update/delete: <skema>.<tabel>` |
+
+## Sub-brugere uden rolle
+
+En sub-bruger uden rolle kan ikke oprette, rette eller slette i laget, heller ikke med **Læse og skrive**. Personen kan stadig se laget og bruge det i Vidi.
+
+Nye sub-brugere får **Ingen**. Husk at give dem en rolle, se [Slå workflow til](/gc2/skemaindstillinger/workflow/slaa-workflow-til#giv-sub-brugerne-roller).
+
+Omvendt giver en rolle ikke ret til at skrive. Rollen virker kun sammen med privilegiet **Læse og skrive**.
+
+## Databaseejeren
+
+Databaseejeren har ingen rolle og er uden for workflow:
+
+- Nye objekter fra ejeren bliver udgivet med det samme, uden navne i `gc2_workflow`.
+- Retter ejeren et objekt, beholder det sin status. En kladde forbliver en kladde.
+- Ejerens ændringer står i listen på fanen <MenuPath items="Workflow" /> hos brugerne med en rolle.
+- Ejeren kan ikke bruge <MenuPath items="Check feature" />. GC2 svarer `You don't have a role in the workflow`.
+
+Ejerens egen liste på fanen <MenuPath items="Workflow" /> er tom, og <MenuPath items="Show all" /> er grå. Ejeren kan se status for hvert objekt i felterne `gc2_status` og `gc2_workflow` under <MenuPath items="Data" />.

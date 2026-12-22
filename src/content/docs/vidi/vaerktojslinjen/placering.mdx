@@ -1,74 +1,67 @@
 ---
 title: Placering og rutevejledning
-description: Brug GPS-placering og få rutevejledning i kortet
+description: Vis din egen position i kortet, og åbn en rute i Google Maps
 sidebar:
   order: 3
 ---
-import vaerktojslinjenPlaceringTilladelseImg from '../resources/vaerktojslinjen-vidi-placering-tilladelse.svg';
-import vaerktojslinjenFindMigImg from '../resources/vaerktojslinjen-vidi-find-mig.jpg';
+import findMigSvg from '../resources/vaerktojslinjen-vidi-find-mig.svg?url';
+import rutevejledningSvg from '../resources/vaerktojslinjen-vidi-rutevejledning.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 med en opdigtet position i Chrome: Find mig til og fra, at kortet følger en position, der flytter sig, orange og blå prik, tekst ved klik på prikken, beskeden når placering er afvist, og at Ryd kortet ikke slår Find mig fra. Rutevejledning er afprøvet med udvidelsen directions slået til i browseren: beskeden uden Find mig, beskeden ved knappen, adressen til Google Maps, og at et klik på knappen fortryder. Ikke afprøvet: en rigtig telefon, browserens eget spørgsmål om tilladelse, http uden s og selve siden i Google Maps. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
-Vidi har en række værktøjer, der gør det muligt at finde ens placering og få vejvisning via google maps.
+Med **Find mig** ser du din egen position i kortet. Med **Rutevejledning** åbner du en rute i Google Maps fra din position til et sted, du vælger i kortet.
 
-![Placeringsværktøjer i værktøjslinjen](../resources/vaerktojslinjen-vidi-placering.svg)
+![Værktøjslinjen med Find mig og Rutevejledning markeret](../resources/vaerktojslinjen-vidi-placering.svg)
 *Placeringsværktøjerne i højre side af kortet*
 
 ## Find mig – GPS-placering
 
-"Find mig"-funktionen bruger din enheds placeringstjeneste til at vise din aktuelle position på kortet.
+1. Klik på <UiIcon set="bi" name="geo-alt" title="Find mig" /> **Find mig** i værktøjslinjen.
+2. Spørger browseren, om siden må bruge din placering, så sig ja.
 
-### Sådan bruger du Find mig
-
-1. **Klik på placerings-ikonet** i værktøjslinjen
-2. **Giv tilladelse** til at bruge din placering, hvis browseren spørger, se første figur herunder.
-3. **Kortet zoomer** automatisk til din position og viser den med et markør, se anden figur herunder.
+Kortet flytter til din position og viser den med en orange prik. Zoomniveauet er det samme som før, så zoom selv ind, hvis du vil tættere på.
 
 <figure class="centered-figure">
-  <img 
-    src={vaerktojslinjenPlaceringTilladelseImg.src} 
-    alt="Find mig-funktionen tilladelse" 
-    style={{ width: '300px', maxWidth: '100%' }} 
-  />
-  <figcaption>Find mig-funktionen tilladelse</figcaption>
+  <img src={findMigSvg} alt="Kort med en orange prik ved positionen. Ikonet Find mig i værktøjslinjen er orange og markeret" style={{ width: '580px', maxWidth: '100%' }} />
+  <figcaption>Ikonet og prikken er orange, når kortet følger din position.</figcaption>
 </figure>
 
-<figure class="centered-figure">
-  <img 
-    src={vaerktojslinjenFindMigImg.src} 
-    alt="Find mig-funktionen viser din aktuelle position" 
-    style={{ width: '300px', maxWidth: '100%' }} 
-  />
-  <figcaption>Find mig-funktionen viser din aktuelle position og orientering</figcaption>
-</figure>
+Farven viser, om kortet følger med, når du bevæger dig:
 
-:::tip[Godt at vide]
-Nøjagtigheden af placeringen afhænger af din enhed og om du bruger GPS, WiFi eller mobilnetværk til lokalisering. På en computer vil placeringen typisk være mindre præcis end på en smartphone med GPS.
+- **Orange:** Kortet følger din position.
+- **Blå:** Du har selv flyttet kortet. Prikken viser stadig din position, men kortet bliver, hvor det er.
+
+Klik på **Find mig** igen for at komme tilbage til din position, når den er uden for kortet. Kan du se prikken, slår klikket i stedet Find mig fra. [Ryd kortet](/vidi/vaerktojslinjen/kortadministration#ryd-kortet) slår ikke Find mig fra.
+
+:::tip[Hvor præcis er positionen?]
+Klik på prikken for at se usikkerheden i meter. Teksten er på engelsk. En telefon med GPS er som regel mere præcis end en computer.
 :::
 
-### Genaktivering af placering
+### Hvis Find mig ikke virker
 
-Hvis du flytter kortet væk fra din position, kan du:
-- Klikke på placerings-ikonet igen for at centrere kortet på din aktuelle position
-- Deaktivere funktionen ved at klikke på ikonet endnu en gang
+Har browseren ikke lov til at bruge din placering, viser Vidi beskeden "Geolocation error: User denied Geolocation." Kontrollér:
 
-### Placering virker ikke?
-
-Hvis "Find mig" ikke virker, kan det skyldes:
-
-- **Manglende tilladelse** – Giv browseren tilladelse til at bruge din placering
-- **Enhedens indstillinger** – Tjek at GPS/placering er aktiveret på din enhed
-- **Browser-indstillinger** – Nogle browsere blokerer placeringstjenester som standard
+- **Browseren:** Giv siden lov til at bruge din placering. I Chrome og Edge finder du tilladelsen ved at klikke på ikonet til venstre for adressen.
+- **Enheden:** Slå placering til i enhedens indstillinger.
+- **Adressen:** Kortets adresse skal begynde med `https://`. Ellers giver browseren ikke siden din placering.
 
 ## Rutevejledning
 
-:::note[Extension påkrævet]
-Rutevejledning er en extension der ikke er aktiveret som standard. Kontakt din administrator, hvis du har brug for denne funktion. [Læs mere om direction extension →](/vidi/extensions/directions)
+:::note[Rutevejledning er en udvidelse]
+Mangler knappen, er udvidelsen ikke slået til. Kontakt din administrator, eller se [Aktivér udvidelsen](/vidi/extensions/directions#aktivér-udvidelsen).
 :::
 
-### Sådan bruger du rutevejledning
+1. Slå **Find mig** til. Ruten begynder ved din position.
+2. Klik på <UiIcon set="bi" name="arrow-90deg-right" title="Rutevejledning" /> **Rutevejledning** i værktøjslinjen. Ved knappen står "Klik i kortet for rutevejledning".
+3. Klik på det sted i kortet, du vil hen til.
 
-1. **Start først Find mig-funktionen** – aktiver din GPS-position
-2. **Klik på Rutevejlednings-ikonet** i værktøjslinjen
-3. **Vælg destination** – klik på det ønskede sted på kortet
-4. **Google Maps åbnes** i et nyt vindue med rutevejledning fra din position til destinationen
+<figure class="centered-figure">
+  <img src={rutevejledningSvg} alt="Knappen Rutevejledning nederst i værktøjslinjen er markeret. Ved siden af står Klik i kortet for rutevejledning" style={{ width: '580px', maxWidth: '100%' }} />
+  <figcaption>Vidi venter på, at du klikker på det sted, du vil hen til.</figcaption>
+</figure>
+
+Google Maps åbner i et nyt vindue med ruten. Din position og stedet sendes til Google.
+
+Fortryder du, så klik på knappen igen i stedet for i kortet.

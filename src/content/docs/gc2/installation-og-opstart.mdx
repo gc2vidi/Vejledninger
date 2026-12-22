@@ -1,0 +1,288 @@
+---
+title: Installation og opstart
+description: Start GC2 og Vidi lokalt med Docker, og se hvad en produktionsinstallation kræver
+---
+
+import produktionSvg from './resources/gc2-installation-1-produktion.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 i et midlertidigt testmiljø: opskriften, migreringen, sign-up, login i Kontrolcentret, administrationsmodulet, WMS og Vidi. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+GC2 og Vidi kører i Docker. Artiklen viser, hvordan du starter dem på din egen computer for at afprøve dem og følge vejledningerne, og hvad en installation til rigtige brugere skal have på plads.
+
+:::note[Til serveradministratorer]
+Artiklen er til den, der installerer og driver GC2 og Vidi. Serveradministratoren kan være en kollega i jeres egen organisation eller en leverandør.
+:::
+
+## Lokal afprøvning
+
+Opskriften herunder starter GC2, Vidi, PostgreSQL/PostGIS og Redis på din egen computer. Den er kun til afprøvning: passwords er eksempler, og intet er sikret.
+
+{/* gc2-vidi-docker-compose blev arkiveret 21-12-2026, se https://github.com/mapcentia/gc2-vidi-docker-compose/issues/2. Det bruger images, som ikke længere findes på Docker Hub. */}
+
+:::caution[Brug ikke gc2-vidi-docker-compose]
+GC2's README henviser til repository'et `gc2-vidi-docker-compose`, men det er arkiveret og virker ikke længere. Brug opskriften herunder i stedet.
+:::
+
+### Det skal du bruge
+
+- Docker Desktop på Windows eller macOS, eller Docker Engine med Compose-pluginet på Linux
+- portene `8080` og `3000`, som ikke må være i brug
+- adgang til internettet under bygningen, hvor GC2 og Vidi hentes fra GitHub og pakkerne fra npm og Packagist
+
+### Filerne
+
+Lav en mappe, f.eks. `gc2-vidi`, med fire filer:
+
+```text
+gc2-vidi/
+├── docker-compose.yml
+├── gc2/
+│   ├── Dockerfile
+│   └── App.local.php
+└── vidi/
+    └── Dockerfile
+```
+
+`docker-compose.yml` starter de fire tjenester. `GC2_REF` og `VIDI_REF` er de versioner, der bygges:
+
+```yaml
+# GC2 og Vidi til lokal afprøvning. Kun til test: passwords er eksempler.
+name: gc2-vidi
+
+services:
+  postgis:
+    image: mapcentia/postgis:pg17-postgis3-trixie-2
+    environment:
+      GC2_USER: gc2
+      GC2_PASSWORD: "1234"
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+  redis:
+    image: redis:7
+
+  gc2core:
+    build:
+      context: ./gc2
+      args:
+        GC2_REF: "2026.12.1"
+    privileged: true
+    depends_on: [postgis, redis]
+    environment:
+      POSTGRES_HOST: postgis
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: postgres
+      POSTGRES_USER: gc2
+      POSTGRES_PASSWORD: "1234"
+      POSTGRES_PGBOUNCER: "false"
+    ports:
+      - "8080:80"
+
+  vidi:
+    build:
+      context: ./vidi
+      args:
+        VIDI_REF: "2026.12.1"
+    depends_on: [gc2core]
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+```
+
+MapCentias image `mapcentia/gc2` indeholder MapServer, MapCache, QGIS Server og GC2's kildekode, men ikke administrationsmodulet, Kontrolcentret eller konfigurationen. `gc2/Dockerfile` henter den valgte version og bygger resten:
+
+```dockerfile
+FROM mapcentia/gc2:php8.4-trixie-6
+ARG GC2_REF
+WORKDIR /var/www/geocloud2
+
+# Hent GC2-versionen, og byg administrationsmodulet og Kontrolcentret
+RUN git fetch --depth 1 origin "${GC2_REF}" && git checkout -f FETCH_HEAD
+RUN npm install && node build.mjs production && node hacks.mjs
+RUN cd dashboard && npm install && npm run build
+
+# Konfiguration: GC2's Docker-skabelon plus de lokale tilpasninger
+COPY App.local.php /tmp/App.local.php
+RUN cp docker/conf/gc2/App.php app/conf/App.php \
+    && cat /tmp/App.local.php >> app/conf/App.php \
+    && cp docker/conf/gc2/Connection.php app/conf/Connection.php
+```
+
+`gc2/App.local.php` lægges i forlængelse af GC2's skabelon til `App.php`, se [Serverkonfiguration](/gc2/serverkonfiguration):
+
+```php
+
+// MapCache og MapServer kører i samme container som GC2
+App::$param['mapCache']['host'] = 'http://127.0.0.1';
+App::$param['mapCache']['wmsHost'] = 'http://127.0.0.1';
+
+// Knapperne til Vidi i Kontrolcentret
+App::$param['vidiUrl'] = 'http://localhost:3000';
+```
+
+`vidi/Dockerfile` gør det samme for Vidi og bruger Vidis egen Docker-konfiguration, hvor GC2 hedder `http://gc2core`:
+
+```dockerfile
+FROM mapcentia/vidi:node24-trixie-2
+ARG VIDI_REF
+WORKDIR /var/www/vidi
+
+# Hent Vidi-versionen, brug Vidis Docker-konfiguration, og byg
+RUN git fetch --depth 1 origin "${VIDI_REF}" && git checkout -f FETCH_HEAD
+RUN cp docker/conf/vidi/config.js config/config.js
+RUN npm install && npm run build && npm run build:css && npm run build:libs
+```
+
+### Start
+
+1. Åbn en terminal i mappen `gc2-vidi`, og byg og start tjenesterne. Første gang tager det en del minutter:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+2. Opret GC2's systemdatabaser. Kommandoen skal køres første gang, og hver gang du har skiftet til en ny version af GC2:
+
+   ```bash
+   docker compose exec gc2core php app/migration/run.php
+   ```
+
+3. Opret den første database og databaseejer på `http://localhost:8080/dashboard/sign-up`. Navnet bliver både brugernavn og databasens navn.
+4. Log ind på `http://localhost:8080/dashboard/`, se [Log ind og kontrolcenter](/gc2/log-ind-og-dashboard).
+5. Opret eller importér et lag i skemaet `public`, og giv det en **Group**, se [Opret og importer lag](/gc2/skemaindstillinger/database/opret-og-importer-lag). Et lag uden gruppe vises ikke i Vidi.
+6. Åbn Vidi på adressen herunder. Erstat `kommune` med navnet på din database:
+
+   ```text
+   http://localhost:3000/app/kommune/public
+   ```
+
+### Skift version
+
+Ret `GC2_REF` og `VIDI_REF` i `docker-compose.yml` til en anden version, f.eks. en nyere udgivelse fra GitHub, og byg igen med `docker compose up -d --build`. Kør derefter migreringen i trin 2 igen.
+
+Billederne i `FROM` (`php8.4-trixie-6` og `node24-trixie-2`) opdateres sjældnere end GC2 og Vidi. Se de nyeste udgaver af `mapcentia/gc2` og `mapcentia/vidi` på Docker Hub, når du skifter til en ny større version.
+
+### Stop og nulstil
+
+`docker compose down` stopper og fjerner containerne, men beholder databasen. `docker compose down -v` sletter også databasen, så du starter forfra.
+
+Ser noget forkert ud, så begynd med loggen:
+
+```bash
+docker compose ps
+docker compose logs --tail=100 gc2core
+```
+
+### Udvikling i GC2 eller Vidi
+
+Skal du ændre selve koden, så brug repository'erne [geocloud2](https://github.com/mapcentia/geocloud2) og [vidi](https://github.com/mapcentia/vidi). GC2 har et Dev Container-miljø til VS Code og PhpStorm, som er beskrevet i GC2's `README.md`.
+
+## Produktion
+
+En installation til rigtige brugere bygger på de samme dele som den lokale, men databasen ligger for sig, trafikken går gennem HTTPS, og der skal være backup og overvågning.
+
+<figure class="centered-figure">
+  <img src={produktionSvg} alt="Browseren går via HTTPS til en reverse proxy, som sender kort.example.dk til Vidi og gc2.example.dk til GC2. Vidi, GC2, Redis og mappen app/wms ligger på en applikationsserver med Docker. GC2 forbinder direkte til PostgreSQL/PostGIS, og MapServer kan valgfrit gå gennem PgBouncer" style={{ width: '640px', maxWidth: '100%' }} />
+  <figcaption>En enkel produktionsinstallation. Kun MapServer går gennem PgBouncer.</figcaption>
+</figure>
+
+### Databasen
+
+GC2 kræver PostgreSQL med PostGIS. Databasen kan være en managed tjeneste eller jeres egen server. Kontrollér før valget:
+
+- at udvidelserne `postgis`, `postgis_raster` og `pgcrypto` kan installeres, og `pgrouting`, hvis I skal bruge den
+- at GC2's bruger kan oprette databaser og roller. Hver ny GC2-database oprettes som en kopi af `template_geocloud`.
+- at databasen kun kan nås fra applikationsserveren, f.eks. over et privat netværk
+- at backup er slået til, og at I har prøvet at gendanne en backup
+
+Har I en database i forvejen, klargør GC2's installationsside `/install` den med PostGIS, skemaet `settings` og GC2's systemdatabase `mapcentia`. Begræns adgangen til `/install`, når installationen er færdig.
+
+### PgBouncer
+
+GC2 kan fint forbinde direkte til PostgreSQL. PgBouncer er kun nødvendig, hvis databasen har for få forbindelser til jeres belastning. MapServer åbner en forbindelse pr. lag pr. kortbillede, så det er MapServer, der har gavn af PgBouncer.
+
+Lad derfor kun MapServer og QGIS Server gå gennem PgBouncer, og lad resten af GC2 forbinde direkte. Det gøres med miljøvariablerne herunder. Hver variabel, du ikke sætter, falder tilbage på den tilsvarende `POSTGRES_*`:
+
+```ini
+MAPSERVER_POSTGRES_HOST=pgbouncer.internal.example
+MAPSERVER_POSTGRES_PORT=6432
+MAPSERVER_POSTGRES_PGBOUNCER=true
+```
+
+Kør PgBouncer i transaction mode. Genstarter du PgBouncer, så genstart også GC2. Ellers fejler hver MapServer-proces én forespørgsel, før den forbinder igen. Mapfiler og QGIS-projekter bruger den forbindelse, de blev skrevet med, indtil de skrives igen, se [Konfiguration, filer og cache](/gc2/teknisk-arkitektur-og-lagvisning/konfiguration-filer-og-cache).
+
+:::caution[Peg ikke POSTGRES_HOST på en PgBouncer i transaction mode]
+Scheduler holder sine låse i én databasesession. Bag en PgBouncer i transaction mode går låsene tabt, og Scheduler stopper med fejlen `gc2scheduler connection is not session-sticky`. Lad derfor `POSTGRES_HOST` pege direkte på PostgreSQL.
+:::
+
+### Applikationsserveren
+
+GC2 og Vidi kører som containere på en Linux-server med Docker. Byg billederne som i den lokale opskrift, og lås `GC2_REF` og `VIDI_REF` til bestemte versioner. Byg aldrig ud fra `master` i produktion.
+
+GC2 læser forbindelsen til databasen fra miljøvariabler. Eksemplet herunder viser dem. Hent passwordet fra jeres system til hemmeligheder, ikke fra en fil i et repository:
+
+```ini
+POSTGRES_HOST=db.internal.example
+POSTGRES_PORT=5432
+POSTGRES_DB=postgres
+POSTGRES_USER=gc2
+POSTGRES_PASSWORD=<hemmelig-værdi>
+POSTGRES_PGBOUNCER=false
+MODE_ENV=prod
+```
+
+Det skal også være på plads:
+
+- **Redis** til GC2's cache og til sessioner i GC2 og Vidi. Kører I flere servere, skal de dele den samme Redis, ellers bliver brugerne logget ud, når de rammer en anden server. Vidi bruger Redis, når `redis.host` er sat i `config.js`, se [Serverkonfiguration](/gc2/serverkonfiguration#vidis-configjs).
+- **Mappen `app/wms/`** skal ligge på et volume, der overlever en genstart. Her ligger mapfiler, MapCache-konfigurationen og gemte tiles. Kører flere GC2-containere, skal de dele mappen.
+- **Cron** kører i GC2-containeren og starter bl.a. Scheduler, MapCache-konfigurationen, forhåndsgenerering af tiles, søgeindeks og opdatering af materialized views hvert minut. Kører I GC2 i flere containere, så lad cron køre i én af dem. Læs mere om Scheduler i [Det skal serveradministratoren sørge for](/gc2/skemaindstillinger/scheduler#det-skal-serveradministratoren-sørge-for).
+
+### Domæner og HTTPS
+
+Placér en reverse proxy foran containerne, som tager imod HTTPS og sender trafikken videre, f.eks. `https://kort.example.dk` til Vidi på port 3000 og `https://gc2.example.dk` til GC2 på port 80. Kun proxyen skal kunne nås fra internettet. PostgreSQL, Redis og containernes egne porte skal ikke.
+
+Sæt bagefter adresserne i konfigurationen:
+
+| Indstilling | Hvor | Værdi |
+|---|---|---|
+| `vidiUrl` | GC2's `App.php` | Vidis offentlige adresse, f.eks. `https://kort.example.dk` |
+| `gc2.host` | Vidis `config.js` | GC2's adresse set fra Vidi-containeren, f.eks. `http://gc2core` |
+| `redirectUriHosts` | GC2's `App.php` | Andre værtsnavne, som et login må sende brugeren videre til. Se [Login og OAuth-klienter](/gc2/admin-drift-og-fejlsoegning#login-og-oauth-klienter). |
+
+### Opdatering
+
+1. Afprøv den nye version i et testmiljø først.
+2. Tag en backup af databasen.
+3. Ret `GC2_REF` og `VIDI_REF`, og byg billederne igen.
+4. Start containerne, og kør migreringen:
+
+   ```bash
+   docker compose exec gc2core php app/migration/run.php
+   ```
+
+5. Åbn administrationsmodulet for hvert skema, så GC2 skriver mapfilerne igen, og kontrollér kortet i Vidi.
+
+Læs GC2's `CHANGELOG.md` for versionerne mellem jeres gamle og den nye. Nogle udgaver ændrer cron-jobs eller kræver, at migreringen køres, før en funktion virker.
+
+### Accepttest
+
+Afprøv mindst følgende, før brugerne får adgang:
+
+1. login som databaseejer og som sub-bruger
+2. import af et vektorlag og af et raster, hvis I bruger raster
+3. styling og laggrupper, og at laget vises i Vidi som tiles og som vektorlag
+4. WMS og WFS, f.eks. fra QGIS
+5. en udgivet Vidi-konfiguration, print og de udvidelser, I bruger
+6. et Scheduler-job, der kører til tiden, hvis I bruger Scheduler
+7. gendannelse af en backup til et separat testmiljø
+
+## Næste skridt
+
+- [Log ind og kontrolcenter](/gc2/log-ind-og-dashboard)
+- [Serverkonfiguration](/gc2/serverkonfiguration)
+- [Admin-drift og fejlsøgning](/gc2/admin-drift-og-fejlsoegning)
+- [Teknisk arkitektur](/gc2/teknisk-arkitektur-og-lagvisning)

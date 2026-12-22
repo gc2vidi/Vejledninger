@@ -1,18 +1,71 @@
 ---
 title: Offline-kort (offlineMap)
-description: Offline brug af kort i Vidi
+description: Gem et udsnit af baggrundskortet i browseren, så du kan bruge det uden netforbindelse
 sidebar:
   order: 11
 ---
+import offlinePanelSvg from '../resources/vidi-offlinemap-panel.svg?url';
+
+{/* Afprøvet i Vidi 2026.12.1: gem et område med osm og med et XYZ-kort, åbn kortet uden net (browser og service worker afbrudt), kortet inden for og uden for området, et lag, der var tændt, knapperne Vis kortområde, Opdater og Slet, og at et WMS-kort ikke bliver gemt. Ikke afprøvet: baggrundskort af typerne WMTS og MVT, telefon og tablet. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
-## Hvad er OfflineMap?
+## Hvad er offlineMap?
 
-OfflineMap-udvidelsen gør det muligt at bruge Vidi offline ved at gemme kortdata lokalt.
+Med udvidelsen **offlineMap** kan du gemme et udsnit af baggrundskortet i browseren. Så kan du se det i marken, også uden netforbindelse.
 
-## Typiske anvendelser
+Kun baggrundskortet gemmes. Lagene fra GC2 er ikke med, og et lag, der var tændt, vises ikke uden forbindelse.
 
-- **Feltarbejde uden netværk:** Arbejd i områder uden dækning
-- **Beredskab:** Adgang til kort ved netværksudfald
-- **Mobile arbejdspladser:** Brug kort uden stabil internetforbindelse
+:::caution[Kendt fejl: WMS-kort bliver ikke gemt]
+Er baggrundskortet et WMS-kort, skriver Vidi **Færdig**, men der er ikke gemt noget kort. Vælg et baggrundskort, der hentes som kortfliser, før du gemmer området, f.eks. OpenStreetMap. Den, der står for kortet, kan se typen i [`baseLayers`](/gc2/konfigurationer/alle-indstillinger#baselayers): `osm` og typen `XYZ` virker, `wms` gør ikke.
+:::
+
+## Gem et kortområde
+
+Gør det, mens du har forbindelse.
+
+1. Vælg det [baggrundskort](/vidi/vidi-menuen/baggrundskort), du vil gemme, og zoom til området.
+2. Klik på <UiIcon set="bi" name="cloud-arrow-down" title="Offline kort" /> **Offline kort** i Vidi-menuen.
+3. Fold **Gem kortområde** ud, og klik på **Udvælg område**.
+4. Træk en firkant i kortet.
+5. Skriv en kommentar, så du kan kende området igen.
+6. Vælg det mindste og det største zoomniveau under **Zoom**. For hvert ekstra niveau bliver der cirka fire gange så mange kortfliser at hente, så vælg ikke et større, end du har brug for.
+7. Klik på **Gem**, og vent, til der står **Færdig**.
+
+<figure class="centered-figure">
+  <img src={offlinePanelSvg} alt="Panelet Offline kort. Under Gem kortområde er knapperne Udvælg område igen og Ryd, kommentaren Tilsyn ved Julsø, zoom fra 12 til 15 og knappen Gem. Under Gemte kortområder står Feltarbejde ved Silkeborg med tre knapper. Ikonet Offline kort i menuen er markeret" style={{ width: '484px', maxWidth: '100%' }} />
+  <figcaption>Et nyt område er klar til at blive gemt, og et andet er gemt i forvejen.</figcaption>
+</figure>
+
+## Brug kortet uden forbindelse
+
+Åbn den samme adresse i den samme browser. Vidi starter uden forbindelse og viser baggrundskortet i det område og på de zoomniveauer, du har gemt. Uden for dem mangler kortet.
+
+Prøv det derhjemme først: Slå netforbindelsen fra, og åbn kortet.
+
+Området ligger kun i den browser, du gemte det i. [Nulstiller du Vidi](/vidi/hvis-noget-ikke-virker), eller sletter du browserens data, skal du gemme det igen.
+
+## Gemte kortområder
+
+Under **Gemte kortområder** har hvert område tre knapper:
+
+- <UiIcon set="bi" name="eye" title="Vis kortområde" /> viser området i kortet. Klik igen for at skjule det.
+- <UiIcon set="bi" name="arrow-clockwise" title="Opdater" /> henter kortet igen.
+- <UiIcon set="bi" name="trash" title="Slet" /> sletter området.
+
+## Aktivér udvidelsen
+
+Skriv `offlineMap` i `enabledExtensions` i Vidi-konfigurationen, og giv kortet et baggrundskort, der kan gemmes. Udvidelsen har ingen indstillinger:
+
+```json
+{
+  "enabledExtensions": ["offlineMap"],
+  "baseLayers": [{ "id": "osm", "name": "OpenStreetMap" }]
+}
+```
+
+- **Build:** Udvidelsen er med i Vidis standardopsætning.
+- **HTTPS:** Vidi skal køre over HTTPS. Ellers kan browseren ikke gemme kortet.
+- **Vilkår:** Tjek, at udbyderen af baggrundskortet tillader, at det gemmes til brug uden forbindelse.
+
+[Trin for trin: Aktivér en udvidelse →](/vidi/extensions/oversigt#aktivér-en-udvidelse)

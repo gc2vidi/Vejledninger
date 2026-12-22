@@ -1,0 +1,70 @@
+---
+title: Signaturforklaring
+description: Hvordan signaturforklaringen dannes af klasserne, og hvordan du bruger dit eget billede
+---
+
+import foerSvg from '../../resources/gc2-kort-signatur-1-foer.svg?url';
+import navnSvg from '../../resources/gc2-kort-signatur-2-navn.svg?url';
+import efterSvg from '../../resources/gc2-kort-signatur-3-efter.svg?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+GC2 laver signaturforklaringen ud fra lagets klasser. Hver klasse giver én linje med et lille billede af klassens symbol og klassens **Name**. Den samme signaturforklaring vises på fanen <MenuPath items="Signatur" /> i GC2 og i [Vidis signaturforklaring](/vidi/vidi-menuen/signaturforklaring).
+
+Det betyder:
+
+- Klassens **Name** er teksten i signaturforklaringen. Skriv navne, som brugerne forstår.
+- Klasserne står i rækkefølge efter **Sort id**.
+- En klasse uden navn vises ikke i Vidis signaturforklaring. Har ingen af lagets klasser et navn, er laget slet ikke med i signaturforklaringen.
+- Lag med [QML-styling](/gc2/skemaindstillinger/kort/qml-og-qgis-styling) får signaturforklaringen fra QGIS Server.
+
+## Eksempel: Forståelige navne på clusterklasserne
+
+[Class wizard](/gc2/skemaindstillinger/kort/class-wizard#clusters) har givet laget `udsigtspunkter` to klasser med navnene `Single` og `Cluster`. Navnene står også i signaturforklaringen:
+
+<figure class="centered-figure">
+  <img src={foerSvg} alt="Fanen Signatur for Udsigtspunkter med en blå prik for Single og en grøn firkant for Cluster. Signaturforklaringen er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Klassernes navne fra Class wizard er tekniske.</figcaption>
+</figure>
+
+### Giv klasserne nye navne
+
+1. Vælg laget, klik på fanen <MenuPath items="Klasser" />, og klik på den klasse, der skal have et nyt navn. I eksemplet er det `Single`.
+2. Skriv det nye navn i **Name** på fanen <MenuPath items="Base" />, og tryk på <MenuPath items="Opdater" />. I eksemplet er det `Udsigtspunkt`.
+3. Gør det samme for de andre klasser. I eksemplet får `Cluster` navnet `Flere udsigtspunkter`.
+
+<figure class="centered-figure">
+  <img src={navnSvg} alt="Klassen Cluster er valgt, og Name er ændret til Flere udsigtspunkter. Klassen, Name og Opdater er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Navnet rettes på fanen Base.</figcaption>
+</figure>
+
+Udtrykkene er de samme, så kortet ser ud som før.
+
+### Kontrollér signaturforklaringen
+
+Klik på fanen <MenuPath items="Signatur" />:
+
+<figure class="centered-figure">
+  <img src={efterSvg} alt="Fanen Signatur med Udsigtspunkt og Flere udsigtspunkter. Signaturforklaringen er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Signaturforklaringen bruger de nye navne.</figcaption>
+</figure>
+
+:::note[Class wizard og nye navne]
+Kører du Class wizard igen uden **Force**, genkender den klasserne på navnet. Klasser med nye navne bliver så liggende ved siden af de nye klasser fra Class wizard. Se [Class wizard](/gc2/skemaindstillinger/kort/class-wizard#force-overskriv-eller-flet).
+:::
+
+## Skjul en klasse i signaturforklaringen
+
+Tøm klassens **Name**, hvis klassen ikke skal stå i Vidis signaturforklaring, f.eks. en klasse, der kun tegner en kant under en anden klasse. Klassen tegnes stadig i kortet.
+
+## Dit eget billede
+
+Kan klasserne ikke forklare laget godt nok, kan du bruge dit eget billede i stedet. Det kan f.eks. være et billede fra et fagsystem eller en tegning med forklarende tekst.
+
+1. Læg billedet på en webadresse. Se [Hvor kan ikonerne ligge?](/gc2/skemaindstillinger/kort/svg-og-billedsymboler#hvor-kan-ikonerne-ligge) for forslag.
+2. Skriv adressen i **Image URL** på fanen <MenuPath items="Signatur" />, f.eks. `https://static.example.dk/signatur/udsigtspunkter.png`.
+3. Tryk på <MenuPath items="Opdater" />.
+
+Billedet skal være en PNG, og GC2-serveren skal kunne hente det uden login. I Vidi står billedet i stedet for lagets titel i signaturforklaringen. Lav derfor billedet, så det også viser, hvilket lag det hører til.
+
+Tøm **Image URL**, og tryk på <MenuPath items="Opdater" /> for at gå tilbage til signaturforklaringen fra klasserne.

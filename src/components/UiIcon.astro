@@ -1,0 +1,68 @@
+---
+// Shows a real UI icon in the same pill as MenuPath.
+// The icons come from the libraries GC2 and Vidi themselves use:
+//   set="bi"   Bootstrap Icons  (Vidi, GC2 login page)       name = file name, e.g. "trash"
+//   set="mui"  Material Icons   (GC2 Kontrolcenter)          name = file name, e.g. "edit", "delete"
+//   set="fa"   Font Awesome 4.7 (GC2 admin)                 name = icon without fa-, e.g. "arrows-alt";
+//                                                            add the glyph to src/icons/fa4 first
+//   set="draw" Leaflet.draw     (Vidi drawing and measuring) name = polyline, polygon, rectangle,
+//                                                            circle, marker, edit, remove
+// Optional `label` adds text after the icon, e.g. <UiIcon set="mui" name="launch" label="Vidi" />.
+import fs from 'node:fs';
+import path from 'node:path';
+
+interface Props {
+  set: 'bi' | 'mui' | 'fa' | 'draw';
+  name: string;
+  label?: string;
+  title?: string;
+}
+
+const { set, name, label, title } = Astro.props as Props;
+
+// Leaflet.draw sprite (public/icons/leaflet-draw-spritesheet.svg): x offset of each icon in a
+// 300x30 sprite, as in leaflet.draw.css (.leaflet-draw-toolbar .leaflet-draw-draw-* etc.)
+const drawIcons: Record<string, number> = {
+  polyline: 2,
+  polygon: 31,
+  rectangle: 62,
+  circle: 92,
+  marker: 122,
+  edit: 152,
+  remove: 182,
+};
+
+let svg = '';
+if (set === 'draw') {
+  if (!(name in drawIcons)) {
+    throw new Error(`UiIcon: unknown Leaflet.draw icon "${name}" (use ${Object.keys(drawIcons).join(', ')})`);
+  }
+} else {
+  const dirs = {
+    bi: 'node_modules/bootstrap-icons/icons',
+    mui: 'node_modules/@material-design-icons/svg/filled',
+    fa: 'src/icons/fa4',
+  };
+  const file = path.join(process.cwd(), dirs[set], `${name}.svg`);
+  if (!fs.existsSync(file)) {
+    throw new Error(`UiIcon: unknown icon "${name}" in set "${set}" (${file})`);
+  }
+  // Normalise attributes on the opening <svg> tag only; child fills (e.g. fill="none") stay intact
+  svg = fs
+    .readFileSync(file, 'utf8')
+    .replace(/<svg\b[^>]*>/, tag => tag
+      .replace(/\s(width|height|class|fill)="[^"]*"/g, '')
+      .replace('<svg', '<svg width="1.15em" height="1.15em" fill="currentColor" aria-hidden="true" focusable="false"'));
+}
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const drawStyle = set === 'draw'
+  ? `background-image:url(${base}/icons/leaflet-draw-spritesheet.svg);--x:${drawIcons[name]}`
+  : undefined;
+---
+<span class="menupath ui-icon" role="img" title={title ?? label ?? name} aria-label={title ?? label ?? name}>
+  <kbd class="menu">
+    {set === 'draw' ? <span class="ui-icon-draw" style={drawStyle} aria-hidden="true" /> : <Fragment set:html={svg} />}
+    {label && <span class="ui-icon-label">{label}</span>}
+  </kbd>
+</span>

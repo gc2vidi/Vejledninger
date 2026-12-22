@@ -1,0 +1,101 @@
+---
+title: Tile cache
+description: Hvorfor Vidi kan vise en gammel udgave af et lag, og hvordan du rydder lagets tile cache
+---
+
+import faneSvg from '../../resources/gc2-kort-tilecache-1-fane.svg?url';
+
+{/* Kendt fejl med tomt Cache-felt: geocloud2#177. Rydning af lag og skema afprøvet i GC2 2026.12.1 med Disk og SQLite, også med et låst lag. Rydning af vektortiles med REST API'et er kun afprøvet med Disk. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Når Vidi viser et lag som tiles, tegner GC2 kortet i små firkantede billeder og gemmer dem i en tile cache. Næste gang nogen ser det samme sted, sendes det gemte billede, så kortet vises hurtigere.
+
+Prisen er, at tiles ikke bliver tegnet igen af sig selv. Ændrer du laget, viser Vidi stadig de gamle tiles, indtil lagets tile cache er ryddet.
+
+## Hvornår ryddes cachen?
+
+GC2 rydder selv lagets tile cache, når du gemmer en ændring under <MenuPath items="Kort" />, f.eks. med <MenuPath items="Opdater" /> på en klasse, med Class wizard eller med <MenuPath items="Update QML" />. Cachen ryddes også, når objekter rettes i Vidi eller med WFS.
+
+GC2 rydder **ikke** cachen, når data ændres uden om GC2, f.eks.:
+
+- når data rettes direkte i databasen, f.eks. fra QGIS med en PostGIS-forbindelse
+- når data ændres med SQL API'et eller et job, der opdaterer tabellen
+- når en ikonfil på en webadresse ændres med det samme navn. Se [Når du retter et ikon](/gc2/skemaindstillinger/kort/svg-og-billedsymboler#når-du-retter-et-ikon).
+
+Så skal du selv rydde cachen.
+
+:::caution[Kendt fejl: Lagets tile cache bliver ikke ryddet]
+Lagets tile cache kan ikke ryddes, hvis feltet **Cache** på fanen <MenuPath items="Tile cache" /> er tomt. Det gælder både, når GC2 selv rydder cachen, og når du gør det. GC2 viser ingen fejl, men Vidi bliver ved med at vise de gamle tiles.
+
+1. Vælg en værdi i **Cache**, og tryk på <MenuPath items="Opdater" />. Vælg den samme type, som serveren bruger i forvejen. Spørg serveradministratoren, hvis du ikke ved, hvilken det er.
+2. Vælg en klasse på fanen <MenuPath items="Klasser" />, og tryk på <MenuPath items="Opdater" />. Du behøver ikke ændre noget i klassen.
+
+Trin 2 rydder cachen. GC2 husker den gamle indstilling i op til en time, så trin 1 er ikke nok alene. Bagefter virker <MenuPath items="Opdater" /> på fanen <MenuPath items="Tile cache" /> igen.
+
+Gemmer serveren tiles med `Disk`, kan du også rydde hele skemaets cache, se [Ryd hele skemaets cache](#ryd-hele-skemaets-cache).
+:::
+
+## Ryd lagets cache
+
+1. Vælg laget under <MenuPath items="Kort" />.
+2. Klik på fanen <MenuPath items="Tile cache" />.
+3. Tryk på <MenuPath items="Opdater" />.
+
+GC2 gemmer fanens indstillinger og rydder lagets tile cache. Du behøver ikke ændre noget på fanen først.
+
+<figure class="centered-figure">
+  <img src={faneSvg} alt="Fanen Tile cache for balpladser_2026 med felterne Meta tile size 3, Meta buffer size 10, Lock false og Cache disk. Fanen, Opdater og Cache er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Opdater på fanen Tile cache rydder lagets cache.</figcaption>
+</figure>
+
+Tilene bliver tegnet igen, efterhånden som brugerne ser kortet. De første visninger efter en rydning er derfor lidt langsommere.
+
+Browseren gemmer som standard tiles i 30 sekunder. Genindlæs Vidi, hvis ændringen ikke kommer frem med det samme.
+
+### Vektortiles (MVT)
+
+:::caution[Kendt fejl: Vektortiles bliver ikke ryddet]
+Med `Disk` og `SQLite` rydder GC2 kun lagets billedtiles (PNG eller JPEG). Vises laget som **MVT** med **Use tile cache**, bliver de gamle vektortiles liggende. Det gælder både, når GC2 selv rydder cachen, og når du gør det på fanen.
+
+Databaseejeren kan rydde dem med [REST API'et](/gc2/api#rest-api-v4). Skriv `.mvt` efter lagets navn:
+
+```bash
+curl -X DELETE "https://gc2.example.dk/api/v4/mapcache/database/kommune/tileset/natur.balpladser_2026.mvt" \
+  -H "Authorization: Bearer $GC2_TOKEN"
+```
+:::
+
+## Ryd hele skemaets cache
+
+<MenuPath items="Ryd tile cache" /> i værktøjslinjen under <MenuPath items="Database" /> beder om en bekræftelse og rydder derefter skemaets tile cache. Knappen er kun aktiv, når du er logget ind som databasens ejer.
+
+Hvad der bliver ryddet, afhænger af, hvordan serveren gemmer tiles. Spørg serveradministratoren, hvis du ikke ved det.
+
+| Serveren bruger | Knappen rydder |
+| --- | --- |
+| `Disk` (standard i GC2's Docker-skabelon) | Alle lag i skemaet, også deres vektortiles |
+| `SQLite` | Kun skemaets fælles tiles, hvor alle lag er tegnet i ét billede. Lagenes egne tiles bliver liggende, selv om GC2 skriver, at cachen er slettet. Ryd i stedet lagene ét ad gangen. |
+| `S3` eller `Memcache` | Intet. GC2 viser fejlen `Cannot clear a 's3' tile cache from here.` |
+
+Det anbefales kun at rydde hele skemaet, når mange lag er ændret, f.eks. efter en stor dataopdatering. Bagefter skal alle tiles i skemaet tegnes igen, og det belaster serveren.
+
+## Felterne på fanen
+
+| Felt | Betydning |
+| --- | --- |
+| **Meta tile size** | GC2 tegner flere tiles ad gangen som ét stort billede og deler det bagefter. Feltet er antallet af tiles på hver led, f.eks. `3` for 3 × 3. Større billeder giver færre afskårne labels ved kanterne af tiles. |
+| **Meta buffer size (px)** | En ekstra kant i pixel om det store billede, som skæres fra bagefter. Mindsker fejl i symboler og labels ved kanterne. |
+| **Time to live (TTL)** | Hvor mange sekunder browseren må gemme en tile. Påvirker ikke, hvor længe tiles ligger i GC2's cache. |
+| **Auto expire** | Tiles, der er ældre end dette antal sekunder, tegnes igen, når de bliver vist. Nyttigt for lag, hvor data ændres uden om GC2. |
+| **Format** | Billedformatet. `PNG` (standard) kan være gennemsigtigt. JPEG giver mindre filer, men ingen gennemsigtighed, og egner sig kun til f.eks. luftfoto. |
+| **Lock** | Låser lagets cache, så den ikke kan ryddes. Til lag, der aldrig ændres, og som er dyre at tegne. Låsen holder ikke sikkert, når hele skemaets cache ryddes. |
+| **Layers** | Andre lag, der tegnes oven på laget i de samme tiles, f.eks. `natur.balpladser_2026`. Adskil flere lag med komma. |
+| **Cache** | Hvor tiles gemmes: `Disk`, `SQLite`, `S3` eller `Memcache`. Vælg kun en anden type end serverens, hvis serveradministratoren har sat den op. |
+| **S3 tile set name** | Navnet på tile-sættet i S3. Bruges kun med **Cache** `S3`. |
+
+Ændringer på fanen gemmes med <MenuPath items="Opdater" />, som også rydder lagets cache.
+
+## Tiles eller ikke i Vidi
+
+Om Vidi viser laget som tiles fra cachen, styres af lagets meta-indstillinger. Se [Tile settings](/gc2/skemaindstillinger/database/meta#tile-settings).

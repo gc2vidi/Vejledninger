@@ -29,8 +29,9 @@ Det er en god idé at have følgende på plads:
 2. [GitHub Desktop](https://desktop.github.com/)
 3. [Visual Studio Code](https://code.visualstudio.com/)
 4. [Node.js](https://nodejs.org/) — nødvendig for at køre projektet lokalt
+5. Adgang til en GC2 og en Vidi, som du må afprøve ting på. Se [Afprøv før du skriver](#afprøv-før-du-skriver).
 
-Vi anbefaler GitHub Desktop og Visual Studio Code, fordi de gør det lettere at arbejde med branches, commits og filer uden at skulle kunne alle Git-kommandoer på forhånd.
+Det anbefales at bruge GitHub Desktop og Visual Studio Code, fordi de gør det lettere at arbejde med branches, commits og filer uden at skulle kunne alle Git-kommandoer på forhånd.
 
 ## Hent projektet og kom i gang lokalt
 
@@ -51,10 +52,10 @@ Vi anbefaler GitHub Desktop og Visual Studio Code, fordi de gør det lettere at 
   <figcaption>GitHub Desktop - Klon repositorium</figcaption>
 </figure>
 
-Projektmappen kan åbnes i Visual Studio via Github Dekstop, via følgende måder:
+Projektmappen kan åbnes i Visual Studio Code fra GitHub Desktop på følgende måder:
 1. Klik på **Projektmappen → Open in Visual Studio Code**
 2. Højreklik på projektmappen og vælg **Open in Visual Studio Code**
-3. Tryk på Anvend genvejstasten <Key items={['Ctrl', 'Shift', 'A']} />
+3. Tryk på genvejstasten <Key items={['Ctrl', 'Shift', 'A']} />
 
 <figure class="centered-figure">
   <img
@@ -74,13 +75,15 @@ npm install
 npm run dev
 ```
 
-Det installerer de nødvendige pakker og starter en lokal udviklingsserver, så du kan se dine ændringer i browseren.
+Det installerer de nødvendige pakker og starter en lokal udviklingsserver på `http://localhost:4321`, så du kan se dine ændringer i browseren.
 
-Hvis du vil kontrollere at indholdet er gyldigt, kan du køre:
+Før du afleverer, så kør:
 
 ```bash
-npm run check
+npm run build
 ```
+
+Det kontrollerer indholdet og bygger hele sitet på samme måde, som når det bliver udgivet. Fejler kommandoen, bliver dit bidrag heller ikke udgivet.
 
 :::note[Hvis du er ny]
 Det er helt normalt, at første opstart tager lidt tid. Hvis du går i stå, så bed om hjælp tidligt i stedet for at kæmpe alene for længe.
@@ -88,52 +91,80 @@ Det er helt normalt, at første opstart tager lidt tid. Hvis du går i stå, så
 
 ## Find den rigtige fil
 
-Vidi-artikler ligger under `src/content/docs/vidi/`, mens GC2-artikler ligger under `src/content/docs/gc2/`.
+Vidi-artikler ligger under `src/content/docs/vidi/`, og GC2-artikler ligger under `src/content/docs/gc2/`. Mappestrukturen følger menuen til venstre, så siden `/gc2/skemaindstillinger/scheduler/opret-et-job` ligger i `src/content/docs/gc2/skemaindstillinger/scheduler/opret-et-job.mdx`.
 
-Hvis du er i tvivl om hvilken fil du skal redigere, så find først siden i navigationen på websitet og slå derefter den tilsvarende MDX-fil op i projektet. Gode eksempler at kigge på er:
+Gode eksempler at kigge på er:
 
-- [Tegneværktøj →](/vidi/vidi-menuen/tegnevaerktoj)
-- [Søgning →](/vidi/vidi-menuen/soegning)
-- [Indlejring →](/vidi/extensions/embed)
+- [Scheduler →](/gc2/skemaindstillinger/scheduler): et afsnit med en oversigt og fire artikler
+- [Class wizard →](/gc2/skemaindstillinger/kort/class-wizard): et gennemgående eksempel med figurer og en kendt fejl
+- [Tegneværktøj →](/vidi/vidi-menuen/tegnevaerktoj): en Vidi-artikel med GIF'er
 
-:::tip[GC2 er under opbygning]
-GC2-dokumentationen vil blive udbygget løbende. Indtil videre er Vidi-artiklerne den bedste skabelon for struktur, sprog og brug af billeder.
-:::
+### Menuen
 
-## Sådan skriver du i dokumentationen
+Vidi-menuen bygges automatisk ud fra mapperne. GC2-menuen står i `astro.config.mjs` under `sidebar`, så en ny GC2-artikel skal også tilføjes dér, ellers kan den ikke findes i menuen.
 
-### Artikelens opbygning
+## Sådan er dokumentationen bygget op
 
-De fleste artikler følger samme mønster:
+### Afsnit og artikler
 
-1. Frontmatter med titel og beskrivelse
-2. Forfatterlinje
-3. En indledende sektion der forklarer hvad siden handler om
-4. Konkrete trin eller eksempler
-5. Billeder eller GIF'er tæt på de handlinger der beskrives
-6. Callouts med tip, noter eller advarsler
+Et emne med flere opgaver er et afsnit: en mappe med en oversigt i `index.mdx` og én artikel pr. opgave. [Scheduler](/gc2/skemaindstillinger/scheduler) har f.eks. artiklerne Opret et job, Datakilder, Sådan opdateres tabellen og Overvågning og fejlsøgning.
+
+Oversigten forklarer:
+
+- hvad funktionen gør, og hvad der sker, når den bruges
+- hvilken adgang der kræves, i en note øverst
+- hvornår funktionen er det rigtige valg, og hvornår noget andet er bedre
+- hvad serveradministratoren skal have sat op, hvis det er relevant
+- hvilke artikler der hører til afsnittet, som en nummereret liste nederst
+
+Hver artikel klarer én opgave og bygger på ét gennemgående eksempel, f.eks. et job, der henter bålpladser hver nat. Brug eksempler, som en læser uden kendskab til jeres data kan følge.
+
+Et lille emne kan godt være én artikel. Del den op, når den bliver lang, eller når læserne kommer for at løse forskellige opgaver.
+
+### Artiklens opbygning
+
+En artikel består af:
+
+1. Frontmatter med titel, beskrivelse og evt. rækkefølge i menuen
+2. Import af figurer
+3. En kommentar om, hvilken version indholdet er afprøvet i
+4. Forfatterlinje
+5. En kort indledning uden overskrift: hvad kan man, og hvorfor er det nyttigt?
+6. Afsnit med trin, eksempler og figurer tæt på de handlinger, de viser
+7. Callouts med noter, tips, advarsler og kendte fejl
 
 Et udgangspunkt kan se sådan ud:
 
 ```mdx
 ---
-title: Min artikel
-description: Kort beskrivelse af siden
+title: Opret et job
+description: Opret et job, der henter data efter en fast tidsplan
+sidebar:
+  order: 2
 ---
-import minGif from './resources/artikelnavn-afsnit-figur-beskrivelse.gif';
+
+import nytJobSvg from '../../resources/gc2-scheduler-2-nyt-job.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1. */}
 
 **Forfatter:** [Dit navn](mailto:din@mail.dk)
 
-## Hvad er dette?
+Et job henter data fra en webadresse og lægger dem i en tabel. Artiklen viser,
+hvordan du opretter et job, der henter bålpladser hver nat.
 
-Kort introduktion til emnet.
+:::note[Krævet adgang]
+Du skal være logget ind som databaseejer.
+:::
 
-## Sådan gør du
+## Opret jobbet
 
-1. Første trin
-2. Andet trin
-3. Tredje trin
+1. Klik på <MenuPath items="New" />.
+2. Udfyld felterne.
 ```
+
+### Overskrifter
+
+Undgå en lang, flad liste af `##`-overskrifter. Saml de afsnit, der hører sammen, under én `##` med `###` under. Overskrifterne vises i indholdsfortegnelsen til højre, så de skal give et overblik over siden.
 
 ### Forfatterlinje
 
@@ -145,47 +176,154 @@ Når du opretter en ny artikel eller bidrager væsentligt til en eksisterende, s
 
 Hvis der allerede står forfattere på siden, tilføjer du dig selv til listen med et komma.
 
-### Billeder
+## Sprog og skrivestil
 
-Almindelige billeder — screenshots og illustrationer — kan indsættes direkte med Markdown-syntaks. De behøver ikke at blive importeret først:
+Læserne er erfarne brugere og administratorer. Skriv derfor kun det, der er særligt for funktionen, og spring det over, de allerede ved.
+
+- Skriv kort og konkret i hele sætninger. Én pointe pr. afsnit.
+- Skriv "f.eks.", ikke "fx".
+- Skriv anbefalinger upersonligt: "Det anbefales at ...".
+- Introducér hvert kodeeksempel, f.eks. "Eksemplet herunder henter de første ti objekter:".
+- Brug eksempeladresser som `https://kort.example.dk/...`, aldrig `localhost` eller rigtige servere. Installationsvejledningen er den eneste undtagelse.
+- Skriv aldrig API-nøgler eller passwords. Skriv f.eks. `apikey=<din-nøgle>`.
+- Nævn ikke leverandører ved navn i teksten. Skriv "leverandøren" eller "serveradministratoren". Forfatterlinjen er fin.
+- Link ikke til andre organisationers websider som eksempler.
+- Udelad tricks, der kun løser et enkelt tilfælde.
+
+### Knapper, taster og ikoner
+
+Tre komponenter kan bruges direkte i alle MDX-filer:
+
+| Komponent | Bruges til | Eksempel |
+|---|---|---|
+| `MenuPath` | Knapper, faner og menustier | `<MenuPath items={['Database', 'Struktur']} />` |
+| `Key` | Tastaturgenveje | `<Key items={['Ctrl', 'Shift', 'G']} />` |
+| `UiIcon` | Ikonknapper med det rigtige ikon fra GC2 eller Vidi | `<UiIcon set="mui" name="settings" title="Skemaindstillinger" />` |
+
+Skriv navnet på knapper og faner præcis, som det står i programmet, også når det er på engelsk.
+
+### Links
+
+Brug almindelige Markdown-links med stien fra roden, evt. med et anker til en overskrift:
 
 ```mdx
-![Beskrivelse af billedet](./resources/mit-billede.png)
-*Billedtekst her*
+Se [Tidsplanen](/gc2/skemaindstillinger/scheduler/opret-et-job#tidsplanen).
 ```
 
-Billedet centreres automatisk, og billedteksten vises centreret nedenunder. Det er en tilpasning i dokumentationens CSS, der gør at den kursive tekst under billedet (`*...*`) bliver til en pæn, centreret billedtekst. Denne fremgangsmåde dækker langt de fleste tilfælde.
+### Callouts
 
-Billeder lægges i en `resources`-mappe ved siden af MDX-filen. Navngiv dem med et genkendeligt mønster, for eksempel `vidi-menu-soegning-adresse.gif` eller `bidrag-vscode-explorer.png`.
+| Callout | Bruges til |
+|---|---|
+| `:::note[Krævet adgang]` | Hvilken bruger eller opsætning artiklen kræver |
+| `:::tip` | En genvej eller en god vane |
+| `:::caution` | Noget, der kan gå galt eller overraske |
+| `:::danger` | Noget, der kan slette data eller åbne for adgang |
+| `:::caution[Kendt fejl: ...]` | En fejl i GC2 eller Vidi, se herunder |
 
-### GIF'er og figure-elementet
+## Afprøv før du skriver
 
-GIF'er skal importeres øverst i filen, fordi de typisk bruges sammen med `<figure>` for at styre bredde og billedtekst:
+Alt, hvad der står i dokumentationen, skal være afprøvet i den nyeste udgave af GC2 og Vidi. Det gælder især fremgangsmåder, standardværdier og fejlbeskeder.
+
+- **Brug et testmiljø.** Afprøv på en installation, som kun bruges til test, aldrig på en produktionsserver eller et testmiljø, som andre bruger. GC2 og Vidi kan køres lokalt med Docker, se [Lokal afprøvning](/gc2/installation-og-opstart#lokal-afprøvning).
+- **Afprøv ændringer i et midlertidigt miljø.** Skal du afprøve en løsning eller en omvej, der ændrer data eller opsætning, så gør det i et midlertidigt miljø, som du sletter bagefter. Så forbliver dit faste testmiljø en ren kopi af GC2 og Vidi.
+- **Skriv versionen ned.** Skriv i en kommentar under importerne, hvilken version du har afprøvet i, f.eks. `{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1. */}`. Kommentaren vises ikke på siden.
+
+### Kendte fejl
+
+Finder du en fejl i GC2 eller Vidi, så meld den til MapCentia på GitHub, og beskriv den i en `Kendt fejl`-boks. Skriv, hvad brugeren ser, og hvordan fejlen undgås, hvis det kan lade sig gøre:
 
 ```mdx
-import minGif from './resources/artikelnavn-afsnit-figur-beskrivelse.gif';
+:::caution[Kendt fejl: Lagets tile cache bliver ikke ryddet]
+Lagets tile cache kan ikke ryddes, hvis feltet **Cache** er tomt. ...
+:::
+```
+
+Skriv issue-nummeret i kommentaren øverst i filen, f.eks. `{/* Kendt fejl afprøvet i GC2 2026.12.0 (geocloud2#177). */}`, så boksen kan fjernes, når fejlen er rettet. En omvej kommer kun med i boksen, når den er afprøvet.
+
+## Figurer
+
+En figur skal vise præcis det, teksten handler om, og kunne læses uden at zoome.
+
+### Screenshots
+
+- **Beskær** til den dialog eller det panel, teksten handler om. Indholdskolonnen er 720 px bred, så en figur bør højst være 800 px bred. Gør vinduet smallere før du tager billedet, hvis dialogen er bredere.
+- **Optag i dobbelt opløsning**, f.eks. med skærmskalering på 200 %, så figuren er skarp på skærme med skalering. En dialog på 800 px bliver til et billede på 1600 px, som vises i 800 px.
+- **Brug eksempelværdier.** Ret adresser til `https://kort.example.dk`, og fjern nøgler og passwords, før du tager billedet.
+
+### Røde bokse
+
+Figurer, der peger på en knap eller et felt, har røde bokse og gemmes som SVG med screenshottet indlejret. En boks har runde hjørner og en rød streg på 4 px, set på skærmen, og ligger ca. 8 px fra det, den markerer. Den må ikke røre naboknapper eller tekst. En figur, der er beskåret, så hele billedet er pointen, har ingen boks.
+
+Eksemplet herunder viser en SVG med et screenshot på 1600 × 600 px, der vises i 800 × 300 px, og én boks. `viewBox` og boksen regnes i billedets egne pixel, så hjørner og streg er dobbelt så store som på skærmen:
+
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="800" height="300" viewBox="0 0 1600 600">
+  <image width="1600" height="600" xlink:href="data:image/png;base64,..."/>
+  <rect x="24" y="80" width="240" height="72" rx="16" ry="16"
+        style="fill:none;stroke:#ff0000;stroke-width:8;stroke-linecap:round;stroke-linejoin:round"/>
+</svg>
+```
+
+### GIF'er
+
+Brug en GIF, når bevægelse eller rækkefølge er vigtig for forståelsen. Kan et stillbillede forklare det lige så godt, så brug et stillbillede. Optag i 30 billeder i sekundet, og lad være med at tabe billeder for at gøre filen mindre. Til optagelse kan [ShareX](https://getsharex.com/) anbefales.
+
+### Diagrammer
+
+Brug Mermaid til enkle diagrammer og en tegnet SVG til de mere avancerede.
+
+**Mermaid** skrives direkte i MDX-filen og passer til et kort forløb med få kasser, f.eks. roller i workflow eller hvilken klasse et objekt tegnes med. Tegn diagrammet vandret (`flowchart LR`). Brug kun et lodret diagram (`flowchart TB`), når et vandret ville blive så bredt, at teksten ikke kan læses.
+
+````mdx
+```mermaid
+flowchart LR
+    A[Author opretter] --> R[Reviewer kontrollerer]
+    R --> P[Publisher udgiver]
+```
+````
+
+**En tegnet SVG** er bedre, når diagrammet har grupper, flere slags forbindelser, eller når Mermaid gør det så lille eller så højt, at det er svært at læse. Se f.eks. [Teknisk arkitektur](/gc2/teknisk-arkitektur-og-lagvisning). Tegn det, så det ligner de andre diagrammer:
+
+- højst 720 px bredt, så det vises i fuld størrelse
+- systemets skrift med tekst som tekst, ikke som stier, i 16 px i overskrifter og 14 px i resten
+- kasser med afrundede hjørner: Vidi i blå (`#e8f0fb` med kant `#3b6fb6`), GC2 i grøn (`#e9f5ec` med kant `#3f8a55`) og andre systemer i grå (`#f3f4f6` med kant `#6b7280`)
+- en server eller container som en stiplet ramme (`#fafafa` med kant `#9ca3af`) omkring det, den indeholder
+- mørkegrå pile (`#374151`) og stiplede pile for det, der er valgfrit
+
+Diagrammet sættes ind som en figur, se herunder.
+
+### Placering og navngivning
+
+Figurer lægges i `src/content/docs/gc2/resources/` eller `src/content/docs/vidi/resources/`. Brug aldrig en figur fra den anden mappe. Kopiér den i stedet. Navngiv filen efter afsnittet og rækkefølgen, f.eks. `gc2-scheduler-2-nyt-job.svg`.
+
+### Sæt figuren ind
+
+SVG og GIF importeres med `?url`, og PNG uden:
+
+```mdx
+import nytJobSvg from '../../resources/gc2-scheduler-2-nyt-job.svg?url';
+import oversigtPng from '../../resources/gc2-oversigt.png';
 
 <figure class="centered-figure">
-  <img
-    src={minGif.src}
-    alt="Min gif figur beskrivelse"
-    style={{ width: '800px', maxWidth: '100%' }}
-  />
-  <figcaption>Min gif figur beskrivelse</figcaption>
+  <img src={nytJobSvg} alt="Dialogen New job med felterne Url og Table. Url er markeret" style={{ width: '800px', maxWidth: '100%' }} />
+  <figcaption>Jobbet henter en CSV-fil og lægger den i tabellen balpladser.</figcaption>
 </figure>
 ```
 
-Brug `<figure>` når du har brug for at styre bredde eller højde, eller du vil centrere en GIF med en tydelig billedtekst. Til almindelige screenshots er den simple Markdown-variant oftest nok.
+En PNG sættes ind med `src={oversigtPng.src}`. Sæt bredden til figurens bredde, så den vises i 100 %.
 
-GIF'er er gode når bevægelse eller en sekvens er vigtig for forståelsen. Hvis et stillbillede forklarer det lige så godt, er det ofte bedre at bruge et screenshot. Til optagelse af GIF'er kan [ShareX](https://getsharex.com/) anbefales.
+- **Alt-teksten** beskriver, hvad figuren viser, og hvad der er markeret.
+- **Billedteksten** forklarer, hvad læseren skal se, og forudsætter ikke, at læseren kender eksempeldata.
+- Har en artikel figurer fra både GC2 og Vidi, kommer GC2-figuren først.
 
 ## Regler og gode vaner
 
 1. Tilføj dig selv som forfatter
 2. Hold ændringerne små og fokuserede, især i starten
-3. Brug GIF'er når bevægelse gør noget tydeligere
+3. Afprøv alt i et testmiljø, og skriv versionen ned
 4. Genbrug struktur fra eksisterende artikler
-5. Test siden lokalt før du afleverer
+5. Kør `npm run build`, før du afleverer
 6. Lav altid dit arbejde i en branch, aldrig direkte i `main`
 
 ## Sådan afleverer du dit bidrag
@@ -224,7 +362,7 @@ Når du har lavet dine ændringer og testet dem lokalt:
 
 1. Klik **Push origin** for at sende dine ændringer til GitHub
 2. Klik derefter **Create Pull Request** — det åbner GitHub i browseren
-3. Beskriv kort hvad du har ændret og hvorfor
+3. Beskriv kort hvad du har ændret og hvorfor, og hvilken version af GC2 eller Vidi du har afprøvet i
 4. Klik **Create pull request**
 
 <figure class="centered-figure">

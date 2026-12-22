@@ -1,88 +1,68 @@
 ---
 title: Signaturforklaring
-description: Vis og administrer signaturforklaring for kortlag
+description: Se hvad farver og symboler på kortet betyder, og vis signaturforklaringen oven på kortet
 sidebar:
   order: 6
 ---
-import SignaturImg from '../resources/vidi-menu-signatur.gif';
+import SignaturImg from '../resources/vidi-menu-signatur.gif?url';
+import PanelImg from '../resources/vidi-menu-signatur-panel.svg?url';
 
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: panelet med ét og flere lag, afkrydsningsfeltet ved et lag, removeDisabledLayersFromLegend til og fra, signaturen oven på kortet med menuen åben, lukket og i en anden fane, luk med krydset, og signaturen på et print. At et lag uden navngivne klasser ikke kommer med, og at knappen også lukker boksen, er læst i kildekoden (legend.js og bindEvent.js). */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
 ## Hvad er signaturforklaring?
 
-Signaturforklaringen viser symbolerne og farverne for de aktive kortlag. Den hjælper med at forstå, hvad forskellige features på kortet repræsenterer.
+Signaturforklaringen viser, hvad farverne og symbolerne på kortet betyder. Den viser de lag, der er tændt.
 
-![Vidi-menuen - signaturforklaring](../resources/vidi-menu-signaturforklaring.svg)
-*Vidi-menuen - signaturforklaring*
+![Ikonet for signaturforklaring i Vidi-menuen](../resources/vidi-menu-signaturforklaring.svg)
+*Signaturforklaring i Vidi-menuen*
 
-## Vis signaturforklaring
+## Vis signaturforklaringen
 
-### Åbn signaturforklaringen
-
-1. Klik på **signaturforklaring-ikonet** i Vidi-menuen
-2. Signaturforklaringen åbnes i menuen
-3. Kun **aktive lag** vises i signaturforklaringen
+Klik på **Signatur** <UiIcon set="bi" name="card-text" title="Signatur" /> i Vidi-menuen. Hvert lag står med sine farver og symboler.
 
 <figure class="centered-figure">
-  <img 
-    src={SignaturImg.src} 
-    alt="Vis signaturforklaring" 
-    style={{ width: '800px', maxWidth: '100%' }} 
+  <img
+    src={PanelImg}
+    alt="Panelet Signatur med to lag. Beskyttede naturtyper har fem farver: eng, hede, mose, overdrev og sø. Begge lag har et flueben."
+    style={{ width: '484px', maxWidth: '100%' }}
   />
-  <figcaption>Signaturforklaringen</figcaption>
+  <figcaption>Signaturforklaringen for to tændte lag</figcaption>
 </figure>
 
-## Vis signaturforklaring på kortet
+Listen følger med, når du tænder og slukker lag.
 
-Du kan vise signaturforklaringen direkte på kortvinduet i stedet for i menuen.
-
-1. Åbn signaturforklaringen i menuen
-2. Klik på <MenuPath items="Vis signaturen ovenpå kortet" />
-3. Signaturforklaringen flyttes til **nederst til højre** på kortet
-
-:::tip[Nyttigt]
-Vis signaturforklaring på kortet, når du:
-- Skal præsentere kortet for andre
-- Laver screenshots
-- Printer kortet
-- Vil have mere plads i menuen
+:::note[Fluebenet slukker laget på kortet]
+Fjerner du fluebenet ved et lag, slukker du laget på kortet, ikke kun i signaturforklaringen. På nogle kort bliver laget stående i listen uden flueben, så du kan tænde det igen. På andre forsvinder det, og så skal du tænde det i [lagstyringen](/vidi/vidi-menuen/lagstyring).
 :::
 
-:::caution[Vigtigt]
-Når du deaktiverer et lag i signaturforklaringen, slukkes både signaturen OG laget på kortet.
-:::
+## Vis signaturforklaringen oven på kortet
 
-### Automatisk opdatering
+1. Klik på **Signatur** <UiIcon set="bi" name="card-text" title="Signatur" /> i Vidi-menuen.
+2. Klik på <MenuPath items="Vis signaturen ovenpå kortet" />. Signaturforklaringen flytter til en boks nederst til højre på kortet.
+3. Luk boksen med krydset, eller klik på knappen igen. Så flytter signaturforklaringen tilbage til menuen.
 
-Signaturforklaringen opdateres automatisk når du:
-- **Tænder** eller **slukker** for lag
-- **Ændrer lagets styling** (i GC2)
-- **Skifter til et projekt** med andre aktive lag
+<figure class="centered-figure">
+  <img
+    src={SignaturImg}
+    alt="Signaturforklaringen åbnes i menuen, flyttes til en boks oven på kortet, bliver stående, mens lagstyringen er åben, og lukkes med krydset."
+    style={{ width: '800px', maxWidth: '100%' }}
+  />
+  <figcaption>Vis signaturforklaringen oven på kortet</figcaption>
+</figure>
 
-## Signaturforklaring i print
+Boksen bliver stående, når du skifter til en anden funktion eller lukker menuen.
 
-Når du printer kortet, kan du vælge om signaturforklaringen skal inkluderes:
+## Signaturforklaring på et print
 
-1. Gå til **Print-funktionen**
-2. Sæt flueben i afkrydsningsfeltet ved <MenuPath items="Vis signatur på print" />
-3. Signaturforklaringen inkluderes i PDF'en
+Når du laver et [print](/vidi/vidi-menuen/print), kommer signaturforklaringen med øverst til venstre. Vil du ikke have den med, så fjern fluebenet ved <MenuPath items="Vis signatur på print" />.
 
-![Signaturforklaring på print](../resources/vidi-menu-signatur-print.png)
-*Signaturforklaring på print*
+![Øverste venstre hjørne af et print med nordpil og signaturforklaring for to lag oven på kortet](../resources/vidi-menu-signatur-print.png)
+*Signaturforklaringen på et print*
 
-[Læs mere om print-funktionen →](/vidi/vidi-menuen/print)
+## Opsætning
 
-## Konfiguration af signaturer
+Farver, symboler og tekster kommer fra lagets klasser i GC2. Et lag uden navne på klasserne kommer ikke med. Se [Signaturforklaring i GC2](/gc2/skemaindstillinger/kort/signaturforklaring).
 
-Hvordan signaturer ser ud, konfigureres i GC2:
-
-- **Symboler** (punkter, linjer, polygoner)
-- **Farver** og **tykkelser**
-- **Mønstre** og **skravering**
-- **Beskrivende tekst** for hver symboltype
-- **Gruppering** af symboler
-
-:::note[GC2-konfiguration]
-[Læs mere om styling i GC2 →](/gc2/) (kommer snart)
-:::
+Om et slukket lag bliver stående i listen, bestemmes af `removeDisabledLayersFromLegend` i Vidi-konfigurationen. Se [Alle indstillinger](/gc2/konfigurationer/alle-indstillinger#removedisabledlayersfromlegend).

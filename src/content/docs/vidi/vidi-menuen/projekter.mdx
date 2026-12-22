@@ -1,220 +1,134 @@
 ---
 title: Projekter
-description: Gem og del kortopsætninger med projekter
+description: Gem kortet, som det ser ud nu, åbn det igen senere, og del det med et link
 sidebar:
   order: 8
 ---
-import projekterImg from '../resources/vidi-menu-projekter.gif';
-import projekterNytImg from '../resources/vidi-menu-projekter-nyt.gif';
-import projekterGenskabImg from '../resources/vidi-menu-projekter-genskab.gif';
-import projekterOpdateretImg from '../resources/vidi-menu-projekter-opdateret.gif';
-import projekterOverfoerImg from '../resources/vidi-menu-projekter-overfoer.svg';
+import projekterPanelSvg from '../resources/vidi-menu-projekter-panel.svg?url';
+import projekterGenskabGif from '../resources/vidi-menu-projekter-genskab.gif?url';
+import projekterOverfoerSvg from '../resources/vidi-menu-projekter-overfoer.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: gem, genskab, opdater, slet og overfør, både lokalt og som bruger; at udsnit, tændte lag, teksten i lagtræets filter, baggrundskort (også to på én gang) med gennemsigtighed, tegning og måling kommer tilbage; at to projekter kan hedde det samme; tags; at listen er tom, når browserens cookies er slettet, mens linket stadig virker, og at den ikke bliver tom af at rydde cachen alene; Link og PNG, også at initZoomCenter bestemmer udsnittet; at listen er fælles for konfigurationer i samme database. Fra Vidis kildekode: at filtre, labels, gennemsigtighed, stilarter og rækkefølge for lag, symboler og resultatet af en konfliktsøgning gemmes. Ikke afprøvet: Token og hvad en modtager ser, når lagene kræver login. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
 ## Hvad er projekter?
 
-Projektværktøjet gør det muligt at gemme og dele øjebliksbilleder af kortets tilstand. Du kan gemme aktive lag, kortudstrækning, tegninger og meget mere – og bruge projektet som en direkte genvej tilbage til, hvor du arbejdede tidligere.
+Et projekt er kortet, som det så ud, da du gemte det. Du kan åbne det igen senere og dele det med et link.
 
-![Vidi-menuen - projekter](../resources/vidi-menu-projekter.svg)
+![Ikonerne i Vidi-menuen. Projekter er markeret](../resources/vidi-menu-projekter.svg)
 *Vidi-menuen - projekter*
 
-## Hvad gemmes i et projekt?
+Et projekt husker:
 
-Når du gemmer et projekt, gemmes følgende:
+- kortets udsnit
+- de lag, der er tændt, med deres rækkefølge, filtre, gennemsigtighed og ændrede stilarter
+- baggrundskortet og teksten i lagtræets filter
+- tegninger, målinger og symboler
+- resultatet af en konfliktsøgning
 
-- ✅ **Kortudstrækning** (zoomniveau og position)
-- ✅ **Aktive lag** (hvilke lag er tændt/slukket)
-- ✅ **Baggrundskort** (valgte baggrundskort)
-- ✅ **Tegninger** (fra tegneværktøjet)
-- ✅ **Målinger** (fra måleværktøjet)
-- ✅ **Gennemsigtighedsindstillinger**
-- ✅ **Filtre** på lag
-
-## Åbn projektværktøjet
-
-Første skridt er at åbne projektværktøjet i Vidi-menuen.
-
-1. Klik på **projekt-ikonet** i Vidi-menuen
-2. En liste med eksisterende projekter vises
-3. Du kan nu gemme, indlæse eller administrere projekter
-
-
-<figure class="centered-figure">
-  <img 
-    src={projekterImg.src} 
-    alt="Tilgå projekter" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Tilgå projekter</figcaption>
-</figure>
+Lagenes data gemmes ikke. Et projekt viser altid de data, der er i laget nu. Titel, papir og de andre indstillinger i [Print](/vidi/vidi-menuen/print) er heller ikke med, når projektet åbnes i en ny fane eller af en anden.
 
 ## Gem et projekt
 
-Når du har sat kortet op, kan du gemme opsætningen som et projekt.
+1. Gør kortet klar: Tænd lag, vælg baggrundskort, og zoom til det rigtige sted.
+2. Klik på <UiIcon set="bi" name="folder" title="Projekter" /> **Projekter** i menuen.
+3. Skriv et navn i feltet **Ny titel**.
+4. Klik på <UiIcon set="bi" name="save" title="Gem" />.
 
-### Opret nyt projekt
-
-1. Opsæt kortet som du vil have det:
-   - Tænd for relevante lag
-   - Vælg baggrundskort
-   - Zoom til ønsket udstrækning
-   - Tegn evt. markeringer
-2. Klik på **projekt-ikonet** i menuen
-3. **Indtast et projekt-navn**
-4. Klik på **"Gem"**-ikonet
-5. Tilføj evt. et **tag** til projektet. Tags kan bruges til at filtrere projekter, hvis du har mange. Du kan også bruge filterfunktionen øverst til at søge i listen.
+Projektet kommer frem i listen under feltet.
 
 <figure class="centered-figure">
-  <img 
-    src={projekterNytImg.src} 
-    alt="Opret projekt og tilføj tag" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Opret projekt og tilføj tag</figcaption>
+  <img src={projekterPanelSvg} alt="Projekter i Vidi-menuen med to lokalt gemte projekter. Feltet Ny titel med gem-knappen er markeret, og på det øverste projekt er knapperne til at genskabe, opdatere, slette, dele link, kopiere token og lave PNG markeret" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>Øverst feltet til et nyt projekt og på hvert projekt knapperne til at bruge det.</figcaption>
 </figure>
 
+### Lokalt eller under din bruger
 
-## Gemmetyper
+Er du ikke logget ind, gemmes projektet lokalt. Når du er [logget ind](/vidi/extensions/session), har listen to dele, og du vælger selv, hvor du gemmer.
 
-Der er to måder at gemme projekter på:
+| | Lokal gemte projekter | Bruger gemte projekter |
+|---|---|---|
+| Kræver login | Nej | Ja |
+| Står i listen | Kun i den browser, du gemte i | I alle browsere, når du er logget ind |
+| Kan deles med link | Ja | Ja |
 
-### Lokalt gemte projekter
+:::note[Bemærk]
+Sletter du browserens cookies, forsvinder de lokale projekter fra listen. De bliver ikke slettet, men du kan ikke længere afspille, ændre eller slette dem. Links til dem virker stadig.
+:::
 
-Projektet er kun knyttet til din browser-session.
+### Flyt et lokalt projekt til din bruger
 
-**Fordele:**
-- ✅ Hurtig adgang
-- ✅ Ingen login påkrævet
+1. Log ind.
+2. Klik på <UiIcon set="bi" name="person-add" title="Overfør til bruger" /> på det lokale projekt.
+3. Klik på **OK**.
 
-**Ulemper:**
-- ⚠️ Forsvinder hvis browsercachen ryddes
-- ⚠️ Kun tilgængeligt i samme browser
-- ⚠️ Kan ikke slettes hvis referencen mistes
-
-### Bruger-gemte projekter
-
-Hvis du er **logget ind** i Vidi, gemmes projektet under din brugerprofil.
-
-**Fordele:**
-- ✅ Tilgængeligt fra alle browsere
-- ✅ Kan altid ændres og slettes
-- ✅ Persistent lagring
-- ✅ Kan deles med andre brugere
-
-**Ulemper:**
-- ⚠️ Kræver login
-
-
-## Indlæs et projekt
-
-Du kan til enhver tid genskabe en tidligere kortopsætning ved at indlæse projektet igen.
-
-1. Åbn **projektværktøjet**
-2. Find projektet i listen
-3. Klik på **afspilningsikonet (Play)** ved projektet
-4. Den gemte session genskabes
+Projektet flytter ned under **Bruger gemte projekter**.
 
 <figure class="centered-figure">
-  <img 
-    src={projekterGenskabImg.src} 
-    alt="Genskab projekt" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Genskab projekt</figcaption>
+  <img src={projekterOverfoerSvg} alt="Projekter i Vidi-menuen, når man er logget ind. Der er et projekt under Lokal gemte projekter og et under Bruger gemte projekter. Knappen med en person på det lokale projekt er markeret" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>Knappen med en person flytter projektet til din bruger.</figcaption>
 </figure>
 
+## Åbn et projekt
 
+Klik på <UiIcon set="bi" name="play-btn" title="Genskab projekt" /> på projektet. Det, du har i kortet nu, bliver erstattet.
+
+<figure class="centered-figure">
+  <img src={projekterGenskabGif} alt="Animation: Projektet Tur ved Gudenåen gemmes. Kortet flyttes, og baggrundskortet skiftes til OpenStreetMap. Et klik på Genskab projekt giver det gemte udsnit og baggrundskort tilbage" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Projektet gemmes, kortet ændres, og projektet genskabes.</figcaption>
+</figure>
+
+Listen viser også projekter, du har gemt i andre kort fra samme database. Åbn projektet i det kort, det er gemt i. Ellers kan der mangle lag.
 
 ## Opdater et projekt
 
-Hvis du vil gemme ændringer i et eksisterende projekt, gør du sådan:
+1. Åbn projektet med <UiIcon set="bi" name="play-btn" title="Genskab projekt" />.
+2. Ret kortet.
+3. Klik på <UiIcon set="bi" name="arrow-clockwise" title="Opdater projekter" /> på projektet. Navnet bliver til et felt.
+4. Ret navnet, hvis det skal være et andet, og tryk på <Key items="Enter" />.
 
-1. **Indlæs projektet** (klik på "Play"-ikonet)
-2. **Lav ændringer** (aktiver andre lag, zoom, tegn osv. ændre navn)
-3. **Gem projektet igen** med samme navn
-4. Projektet **opdateres** med de nye indstillinger
+Projektet bliver erstattet af kortet, som det ser ud nu. Det gælder også, når du kun retter navnet, så husk at åbne projektet først.
 
-<figure class="centered-figure">
-  <img 
-    src={projekterOpdateretImg.src} 
-    alt="Genskab projekt" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Opdater projekt</figcaption>
-</figure>
+Gemmer du i stedet et nyt projekt med samme navn, får du to projekter med det navn.
+
+## Find et projekt i en lang liste
+
+- Skriv en del af navnet i **Filter** øverst.
+- Giv projekterne tags. Klik i feltet nederst på projektet, skriv et ord, og klik på **Opret tag**. Øverst i panelet kommer en knap for hvert tag, så du kan skjule og vise projekterne med det. Projekter uden tags vises altid.
 
 ## Slet et projekt
 
-Du kan slette projekter, du ikke længere har brug for.
+Klik på <UiIcon set="bi" name="trash" title="Slet projekt" /> på projektet, og klik på **OK**. Et slettet projekt kan ikke hentes tilbage.
 
-:::caution[Vigtigt]
-Når et projekt slettes, kan det **ikke** genskabes!
-:::
+## Del et projekt
 
-### Slet projekt
+### Link
 
-1. Find projektet i listen
-2. Klik på **skraldespandsikonet**
-3. **Bekræft sletning** i dialogboksen
-4. Projektet slettes permanent
-
-:::note[Bemærk]
-Lokalt gemte projekter slettes ikke, hvis browsercachen bliver ryddet, men det er ikke længere muligt at afspille, ændre eller slette det. Projekt-links vil stadig virke. 
-:::
-
-## Avancerede funktioner
-
-Her finder du de funktioner, der typisk bruges til deling, publicering og overførsel af projekter.
-
-### Overfør lokale projekter til bruger
-
-Hvis du er logget ind, kan du overføre et lokalt gemt projekt til din brugerprofil:
-
-1. Find det lokale projekt i listen
-2. Klik på **personikonet** ved projektet
-3. Klik **OK** i dialogboksen
-
-Projektet gemmes herefter under din bruger og kan tilgås fra andre browsere.
-
-<figure class="centered-figure">
-  <img 
-    src={projekterOverfoerImg.src} 
-    alt="Genskab projekt" 
-    style={{ width: '460px', maxWidth: '100%' }} 
-  />
-  <figcaption>Overfør lokale projekter til bruger</figcaption>
-</figure>
-
-### Del link
-
-Du kan dele et projekt direkte med kolleger eller eksterne modtagere via et projektlink.
-
-1. Tryk på knappen <MenuPath items="Link" />
-2. Projektlinket kopieres til udklipsholderen
-3. **Send linket** til de ønskede modtagere
-4. Modtagere kan åbne projektet (kan kræve login for adgang til lag)
+Klik på <MenuPath items="Link" />. Linket er nu kopieret, og du kan sætte det ind i f.eks. en mail. Modtageren kan se projektet uden at være logget ind, men lag, der kræver login, kræver det stadig.
 
 :::note[Levetid af link]
-
-Hvis projektet er lokalt gemt, og browsercachen ryddes, vil linket stadig virke.
-
+Linket virker, så længe projektet findes. Er projektet gemt lokalt, virker linket også, efter at du har slettet browserens cookies.
 :::
 
-:::tip[Del projekter]
-Kopier projekt-linket og send det til kolleger for at dele en specifik kortopsætning.
+:::note[Linket åbner et andet sted end projektet]
+Er kortet sat op med et fast startudsnit, åbner linket dér i stedet for i projektets udsnit. Lag, baggrundskort og tegninger er rigtige. Det samme gælder PNG. Se [Opsætning](#opsætning).
 :::
-
-### Token
-Ved at trykke på knappen <MenuPath items="Token" /> kopieres en nøgle til udklipsholderen. Nøglen bruges til at oprette en indlejret version af Vidi, så et kort f.eks. kan vises på en hjemmeside.
-
-[Læs mere om indlejring af Vidi →](/vidi/extensions/embed)
 
 ### PNG
 
-Du kan få et statisk billede (PNG) af et projekt ved at trykke på knappen **PNG** og vælge den ønskede opløsning. Derefter kopieres et link til udklipsholderen. Åbn linket i en browser for at se og downloade PNG-billedet.
+1. Vælg en størrelse i listen ved siden af <MenuPath items="PNG" />.
+2. Klik på <MenuPath items="PNG" />. Et link til billedet er nu kopieret.
+3. Sæt linket ind i browserens adressefelt. Billedet kommer efter lidt tid, og du kan gemme det.
 
+### Token
 
+<MenuPath items="Token" /> kopierer en nøgle, der bruges til at vise projektet på en hjemmeside. Se [Indlejring (embed)](/vidi/extensions/embed).
 
+## Opsætning
 
+Disse indstillinger i Vidi-konfigurationen har betydning for projekter:
 
+- [`snapshot`](/gc2/konfigurationer/alle-indstillinger#snapshot) åbner kortet med et bestemt projekt.
+- [`initZoomCenter`](/gc2/konfigurationer/alle-indstillinger#initzoomcenter) giver kortet et fast startudsnit. Det går forud for udsnittet i projektets link.
+- [`restoreStateOnStartup`](/gc2/konfigurationer/alle-indstillinger#restorestateonstartup) åbner kortet, som brugeren forlod det, uden at der er gemt et projekt.

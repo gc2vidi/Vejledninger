@@ -1,35 +1,81 @@
 ---
 title: Symboler (symbols)
-description: Placer og administrer SVG-symboler på kortet
+description: Slå Symboler til i Vidi, og lav filen med de symboler, brugerne kan vælge
 sidebar:
   order: 6
 ---
 
+{/* Afprøvet i Vidi 2026.12.1, hvor symbols var bygget med: files med title og desc, desc i SVG'en, stateless, options med rotate, delete og extra, symbolOptions med scale og onlyOne, en manglende files, en fil, der ikke findes, og scriptet parse.py. */}
+
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk)
 
-## Hvad er symbols-extension?
+## Hvad er symbols?
 
-symbols-extensionen gør det muligt at placere SVG-symboler på kortet med skalering og rotation. Perfekt til markering af interessepunkter og tematiske kort.
+Udvidelsen **symbols** giver Vidi værktøjet Symboler. Brugeren trækker et symbol ud på kortet og kan flytte, dreje og skalere det.
 
-## Funktioner
+[Læs mere om brugen af Symboler →](/vidi/vidi-menuen/symboler)
 
-- 🎨 Placer SVG-symboler på kortet
-- 📏 Skalér symboler
-- 🔄 Rotér symboler
-- 🔒 Lås symboler (forhindrer utilsigtet ændring)
-- 📐 Auto scale (behold størrelse ved zoom)
-- 📂 Forskellige kategorier af symboler
+## Aktivér udvidelsen
 
-## Sådan bruges symbols
+Skriv `symbols` i `enabledExtensions` i Vidi-konfigurationen, og angiv mindst én [symbolfil](#lav-en-symbolfil) i `files`:
 
-Du finder en detaljeret guide til brug af symbol-funktionen her:
+```json
+{
+  "enabledExtensions": ["symbols"],
+  "extensionConfig": {
+    "symbols": {
+      "files": [
+        { "file": "friluftsliv.json", "title": "Friluftsliv", "desc": "Træk et symbol ud på kortet." }
+      ]
+    }
+  }
+}
+```
 
-[Læs mere om symboler →](/vidi/vidi-menuen/symboler)
+- **Build:** Udvidelsen er ikke med i Vidis standardopsætning. Serveradministratoren skal først [bygge den med](/vidi/extensions/oversigt#byg-udvidelsen-med), både under `browser` og `server`.
+- **Symbolfiler:** Uden `files`, eller hvis filen ikke findes, er der ingen symboler i panelet.
 
-## Aktivering af extension
+[Trin for trin: Aktivér en udvidelse →](/vidi/extensions/oversigt#aktivér-en-udvidelse)
 
-symbols-extensionen aktiveres i GC2's kørselskonfiguration. Kontakt din systemadministrator for at få aktiveret denne extension.
+### Indstillinger
 
-:::note[Til administratorer]
-Læs mere om opsætning af symbols-extension i GC2-dokumentationen under [Kørselskonfiguration](/gc2/) (kommer snart).
-:::
+| Indstilling | Betydning |
+|---|---|
+| `files` | Symbolfilerne. `file` er filens navn, `title` er knappen i panelet, og `desc` er en tekst under symbolerne. `desc` kan udelades. |
+| `stateless` | `true` fjerner symbolerne, når kortet genindlæses. Ellers står de der stadig. |
+| `options` | Gælder alle symboler. `rotate`, `scale`, `delete` og `extra` (kopiér) er de fire håndtag ved symbolet, og `false` fjerner håndtaget. Med `"onlyOne": true` kan hvert symbol kun sættes ind én gang. |
+| `symbolOptions` | Det samme for et enkelt symbol. Nøglen er symbolets navn i symbolfilen. Går forud for `options`. |
+
+Her kan ingen symboler drejes, og flaget kan kun sættes ind én gang:
+
+```json
+{
+  "extensionConfig": {
+    "symbols": {
+      "files": [{ "file": "friluftsliv.json", "title": "Friluftsliv" }],
+      "options": { "rotate": false },
+      "symbolOptions": { "flag.svg": { "onlyOne": true } }
+    }
+  }
+}
+```
+
+### Lav en symbolfil
+
+En symbolfil er en JSON-fil med symbolerne som SVG. Teksten i `<desc>` vises under symbolet i panelet:
+
+```json
+{
+  "flag.svg": {
+    "svg": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'><desc>Flag</desc><path d='M12 45V6h26l-7 9 7 9H16v21z' fill='#d32f2f'/></svg>"
+  }
+}
+```
+
+Vidi har et script, der laver filen ud fra en mappe med SVG-filer. Kør det i Vidis mappe på serveren:
+
+```bash
+python3 extensions/symbols/script/parse.py /sti/til/svg-filer > friluftsliv.json
+```
+
+Læg filen i den mappe, `configUrl` peger på. Se [Filer fra configUrl](/gc2/serverkonfiguration#filer-fra-configurl).

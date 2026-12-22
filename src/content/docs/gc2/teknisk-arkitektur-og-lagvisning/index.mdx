@@ -1,0 +1,79 @@
+---
+title: Teknisk arkitektur
+description: De dele, en GC2- og Vidi-løsning består af, og vejen fra et lag i Vidi til data i PostGIS
+sidebar:
+  order: 1
+---
+
+import oversigtSvg from '../resources/gc2-arkitektur-1-oversigt.svg?url';
+
+{/* Afprøvet i GC2 2026.12.0 og Vidi 2026.12.1 i et midlertidigt testmiljø. Forespørgslerne i eksemplet er optaget i en browser. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Denne sektion er til serveradministratorer og andre, der vil vide, hvad der sker mellem et lag i GC2 og det kort, brugeren ser i Vidi. Du behøver ikke vide det for at administrere lag. Brug siderne, når du skal vælge lagtype, fejlsøge et lag eller planlægge driften.
+
+## Delene
+
+En GC2- og Vidi-løsning består af disse dele:
+
+| Del | Gør |
+|---|---|
+| **Vidi i browseren** | Kortet, som brugeren ser. Tegner lagene med Leaflet og MapLibre. |
+| **Vidi-serveren** | Et Node.js-program. Sender Vidi til browseren og sender browserens forespørgsler efter kort og data videre til GC2. |
+| **GC2** | Et PHP-program i Apache. Administrationsmodulet, Kontrolcentret og API'erne. Kontrollerer adgang og vælger, hvem der skal tegne et lag. |
+| **MapServer** | Tegner lagene som kortbilleder (PNG) eller vektortiles (MVT) ud fra GC2's mapfiler. |
+| **MapCache** | Tile cachen. Gemmer tegnede tiles, så de ikke skal tegnes igen. |
+| **QGIS Server** | Tegner de lag, der kommer fra et QGIS-projekt. |
+| **PostgreSQL/PostGIS** | Data og GC2's indstillinger. Hver GC2-database har et skema `settings` med lagenes indstillinger. |
+| **Redis** | GC2's sessioner og cache. Kan også holde Vidis sessioner. |
+
+MapServer, MapCache og QGIS Server kører i samme container som GC2 i GC2's Docker-image. MapCache er et modul i GC2's Apache.
+
+<figure class="centered-figure">
+  <img src={oversigtSvg} alt="Browseren med Vidi taler med Vidi-serveren, som sender videre til GC2. GC2 bruger MapServer, MapCache og QGIS Server og læser data og indstillinger i PostgreSQL/PostGIS og cache i Redis. QGIS og andre klienter taler direkte med GC2" style={{ width: '640px', maxWidth: '100%' }} />
+  <figcaption>Browseren taler med Vidi-serveren. QGIS og andre klienter taler direkte med GC2.</figcaption>
+</figure>
+
+## Browseren taler med Vidi
+
+Browseren henter alt fra GC2 gennem Vidi-serveren. Vidi-serveren sender forespørgslen videre til GC2 og sender svaret tilbage. Adresserne i browseren begynder derfor med Vidis egen adresse og `/api/`:
+
+| Adresse i browseren | Sendes til GC2 som |
+|---|---|
+| `/api/wms/<database>/<skema>` | `/wms/<database>/<skema>` |
+| `/api/mapcache/<database>/...` | `/mapcache/<database>/...` |
+| `/api/sql/<database>` | `/api/v2/sql/<database>` |
+| `/api/meta/<database>/<skema>` | Lagenes indstillinger fra GC2 |
+
+Er brugeren logget ind i Vidi, sender Vidi-serveren brugerens GC2-session med. Er brugeren en sub-bruger, skriver Vidi-serveren sub-brugerens navn ind i adressen, f.eks. `/wms/lilly@demo/natur`. GC2 kontrollerer så adgangen, som om sub-brugeren selv havde spurgt.
+
+Det betyder også, at Vidi-serveren skal kunne nå GC2. Adressen står i Vidis `config.js` under `gc2.host`, se [Serverkonfiguration](/gc2/serverkonfiguration#vidis-configjs).
+
+## Eksempel: Tænd Fredede områder
+
+Lilly åbner kortet *Natur i Silkeborg* og tænder laget Fredede områder. Laget vises som **Tile** uden tile cache. Sådan går forespørgslen:
+
+1. Vidi henter lagene i skemaet med `/api/meta/demo/natur`. GC2 læser lagenes indstillinger i skemaet `settings` eller i sin cache i Redis.
+2. Lilly tænder laget. Leaflet beder om et kortbillede:
+
+   ```text
+   /api/wms/demo/natur?service=WMS&request=GetMap&layers=natur.fredede_omraader&bbox=...
+   ```
+
+3. Vidi-serveren sender forespørgslen videre til GC2 som `/wms/demo/natur?...`.
+4. GC2 kontrollerer, at Lilly må se laget. Så sender GC2 forespørgslen videre til MapServer med mapfilen for skemaet, `demo_natur_wms.map`.
+5. MapServer henter objekterne i `natur.fredede_omraader` i PostGIS, tegner dem med lagets klasser og returnerer en PNG.
+6. Billedet går tilbage gennem GC2 og Vidi-serveren, og Leaflet lægger det på kortet.
+
+Med **Use tile cache** spørger Vidi MapCache i stedet. Har MapCache allerede tilen, sendes den uden at MapServer eller PostGIS bliver spurgt. Vises laget som **Vector**, kommer objekterne i stedet som GeoJSON fra SQL API'et, og browseren tegner dem selv. Se [Lagtyper i Vidi](/gc2/teknisk-arkitektur-og-lagvisning/lagtyper-i-vidi).
+
+## Artiklerne
+
+| Artikel | Indhold |
+|---|---|
+| [Lagtyper i Vidi](/gc2/teknisk-arkitektur-og-lagvisning/lagtyper-i-vidi) | Tile, Vector, MVT og WebGL: hvad Vidi beder om, hvad der kommer tilbage, og hvem der tegner |
+| [Tjenester](/gc2/teknisk-arkitektur-og-lagvisning/tjenester) | WMS, WFS, tiles, SQL API og OGC API Features, og hvem der svarer på dem |
+| [Konfiguration, filer og cache](/gc2/teknisk-arkitektur-og-lagvisning/konfiguration-filer-og-cache) | Skemaet `settings`, mapfilerne, tile cachen og Redis, og hvornår en ændring slår igennem |
+
+Installation står under [Installation og opstart](/gc2/installation-og-opstart), og fejlsøgning under [Admin-drift og fejlsøgning](/gc2/admin-drift-og-fejlsoegning).

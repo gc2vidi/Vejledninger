@@ -1,185 +1,129 @@
 ---
 title: Infoværktøj
-description: Hent information om features på kortet
+description: Klik på et objekt i kortet og se dets oplysninger
 sidebar:
   order: 3
 ---
-import infovaerktojGrundlaeggendeImg from '../resources/vidi-menu-infovaerktoj-grundlaeggende.gif';
-import infovaerktojAttributtabelImg from '../resources/vidi-menu-infovaerktoj-attributtabel.gif'; 
-import infovaerktojAvanceretImg from '../resources/vidi-menu-infovaerktoj-avanceret-soegning.gif';
-import infovaerktojRedigeringImg from '../resources/vidi-menu-vidi-infovaerktoejet-redigering.gif';
-import infovaerktojVirtuelLagImg from '../resources/vidi-menu-infovaerktoj-virtuellag.png';
+import infoKlikGif from '../resources/vidi-info-klik.gif?url';
+import infoAvanceretGif from '../resources/vidi-info-avanceret.gif?url';
+import infoAvanceretSvg from '../resources/vidi-info-avanceret.svg?url';
+import infoRedigerGif from '../resources/vidi-info-rediger.gif?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: Info er kun aktivt, mens fanen er åben; klik på ét lag (pop-up og tabel) og på to lag (faner, pop-up ved klik på rækken); klik på et vektorlag; et klik ved siden af rydder resultatet; avanceret forespørgsel med linje og markør, buffer, faner, knapperne over tabellen, Opret virtuelt lag, og at resultatet forsvinder, når forespørgslen slås fra; ret et objekt i et Raster tile-lag fra pop-up'en. Fra Vidis kildekode og ikke afprøvet: at bufferen lægges til cirklens radius, at rækker uden flueben ikke kommer med i det virtuelle lag, at et klik på et objekt i et WebGL-lag åbner dets pop-up, og at WebGL-lag ikke er med i en avanceret forespørgsel. Afprøvet i Vidi 2026.12.1 med Vidis egen testserver i stedet for GC2: Info henter også fra Vector tile-lag; flere objekter i samme lag åbner ikke en pop-up; Vektor-lag er ikke med i en avanceret forespørgsel; Selected style bestemmer markeringens farve. Ikke afprøvet: at tegne flade, rektangel og cirkel (beskrevet som Leaflet.draw virker), kortvisningen (Show card view) og selve filerne fra Hent resultat som MS Excel, GeoJson og Eksporter. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
 ## Hvad er infoværktøjet?
 
-Infoværktøjet gør det muligt at klikke på features (objekter) på kortet og få detaljeret information om dem. Du kan se attributter, redigere features (hvis konfigureret), og udføre avancerede søgninger med buffere.
+Med **Info** klikker du på et objekt i kortet og ser dets oplysninger. Med en [avanceret forespørgsel](#avanceret-forespørgsel) finder du alle objekter langs en linje, i en flade eller i en afstand fra et punkt.
 
-![Vidi-menuen - lagstyring](../resources/vidi-menu-vidi-infovaerktoejet.svg)
-*Vidi-menuen - lagstyring*
+Info henter oplysninger fra de lag, der er tændt og vises som **Raster tile** eller **Vector tile**. I et lag, der vises som **Vektor** eller **WebGL**, klikker du direkte på objektet og får dets pop-up, også uden Info. Se [Skift lagtype](/vidi/vidi-menuen/lagstyring#skift-lagtype).
 
-## Hent info på features
+Værktøjet virker kun, mens **Info** er åbent i menuen.
 
-Det er muligt at hente info på en eller flere features og få det vist i kortet via info-popup og en attributtabel.
+![Ikonerne i Vidi-menuen. Infoværktøj er markeret](../resources/vidi-menu-vidi-infovaerktoejet.svg)
+*Vidi-menuen - infoværktøj*
 
-## Info-popup
+## Se oplysninger om et objekt
 
-1. Klik på **info-ikonet** i Vidi-menuen
-2. **Klik på en feature** på kortet
-3. En **info-popup** vises med information om featuren
+1. Tænd laget i [lagstyringen](/vidi/vidi-menuen/lagstyring).
+2. Klik på <UiIcon set="bi" name="info-square" title="Info" /> **Info** i menuen. Musen bliver til et kryds over kortet.
+3. Klik på objektet i kortet.
 
-<figure class="centered-figure">
-  <img 
-    src={infovaerktojGrundlaeggendeImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Info-popup</figcaption>
-</figure>
+Objektet bliver markeret i kortet, og dets oplysninger vises i en tabel i menuen. Markeringen er rød, medmindre laget har en anden [Selected style](/gc2/skemaindstillinger/database/meta#tile-settings). Rammer klikket kun ét objekt, åbner objektets pop-up også i kortet.
 
+Et klik ved siden af objekterne rydder resultatet. Det gør <UiIcon set="bi" name="slash-circle" title="Ryd kortet" /> [Ryd kortet](/vidi/vaerktojslinjen/kortadministration#ryd-kortet) også.
 
-:::note[Bemærk]
-Hvordan info-popup'en ser ud, kan konfigureres i GC2. Standard-visningen af attributter vises i en tabel i vidi-menuen.
+### Flere objekter under klikket
 
-[Læs mere om styling af info-popup i GC2 →](/gc2/)
-:::
+Rammer klikket flere objekter, åbner der ingen pop-up. Hvert lag får sin egen fane over tabellen, og hvert objekt får en række.
 
-**Info-popup indhold**
-
-Info-popup'en kan vise:
-- **Attributfelter**
-- **Billeder** og **links**
-- **Formateret tekst** (HTML)
-
-Info fra popup'en vises også i attributtabellen.
-
-## Attributtabellen
-
-Hvis flere features rammes ved info-klik, vises resultatet i en **Attributtabel** i menuen til venstre. Det er derefter muligt i attributtabellen at vælge den feature, man ønsker at se info på.
+1. Klik på fanen med lagets navn.
+2. Klik på rækken i tabellen. Objektets pop-up åbner i kortet.
 
 <figure class="centered-figure">
-  <img 
-    src={infovaerktojAttributtabelImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Attributtabellen</figcaption>
+  <img src={infoKlikGif} alt="Animation: Der klikkes på Info i menuen og derefter på en mose i kortet. Menuen viser fanerne Beskyttede naturtyper (§3) og Natura 2000 - habitatområder med en tabel. Der klikkes på fanen Beskyttede naturtyper og på rækken Mose, og mosens pop-up åbner i kortet" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Klikket rammer to lag. Fanen vælger laget, og et klik på rækken åbner pop-up'en.</figcaption>
 </figure>
 
-**Funktioner i attributtabellen**
+Den grønne boks, der følger musen i animationen, er lagets mouse-over og ikke en del af Info. Se [Mouse over](/gc2/skemaindstillinger/database/meta#mouse-over).
 
-- **Se features** - overlappende lag vises via lagfaner
-- **Zoom til feature** - Klik på en række for at zoome til featuren og få **info-popup**
-- **Eksporter til Excel** - Tryk på <MenuPath items="Hent resultat som MS Excel" />
+### Tabellen og pop-up'en
 
+- Tabellen viser de felter, der har **Vis i klik-info** i GC2. Se [Visning i klik-info og mouse-over](/gc2/skemaindstillinger/database/tabelstruktur-data-og-felter#visning-i-klik-info-og-mouse-over).
+- Pop-up'en viser de samme felter, eller det laget er sat op til med en template. Se [Info pop-up](/gc2/skemaindstillinger/database/meta#info-pop-up).
+- **Hent resultat som MS Excel** henter resultatet som et regneark.
 
 ## Avanceret forespørgsel
 
-Avancerede forespørgsler gør det muligt at søge efter features inden for en bestemt geometri (buffer, polygon, linje osv.).
+Med en avanceret forespørgsel tegner du selv det område, Vidi skal søge i.
+
+1. Klik på <UiIcon set="bi" name="info-square" title="Info" /> **Info** i menuen.
+2. Klik på **Aktivér avanceret forespørgsel**. Feltet **Buffer** vises i menuen, og tegneværktøjerne vises øverst til højre i kortet.
+3. Skriv en afstand i meter i **Buffer**, eller træk i skyderen. Skyderen går fra 0 til 1000 meter og står på 40 fra start.
+4. Klik på et tegneværktøj, og tegn i kortet.
+
+Vidi finder de objekter i de tændte lag, der rører tegningen eller bufferen omkring den. Lag, der vises som **Vektor** eller **WebGL**, er ikke med i søgningen. [Skift lagtypen](/vidi/vidi-menuen/lagstyring#skift-lagtype) til Raster tile, hvis laget skal med.
+
+| Tegneværktøj | Sådan tegner du |
+|---|---|
+| Linje | Klik for hvert knækpunkt. Klik på det sidste punkt igen for at afslutte linjen. |
+| Flade | Klik for hvert hjørne. Klik på det første hjørne for at lukke fladen. |
+| Rektangel | Hold museknappen nede, og træk fra hjørne til hjørne. |
+| Cirkel | Hold museknappen nede, og træk fra midten og ud. Bufferen lægges til cirklens radius. |
+| Markør | Klik, hvor punktet skal ligge. |
+
+Mens du tegner en linje eller flade, står knapperne **Finish**, **Delete last point** og **Cancel** ved værktøjerne. De afslutter tegningen, fjerner det sidste punkt og afbryder.
 
 <figure class="centered-figure">
-  <img 
-    src={infovaerktojAvanceretImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på brugen af avanceret forespørgsel</figcaption>
+  <img src={infoAvanceretSvg} alt="Info med avanceret forespørgsel slået til. Feltet Buffer står på 100, og tegneværktøjerne øverst til højre i kortet er markeret. En linje med buffer er tegnet i kortet, og de fundne objekter er orange. Under fanen Beskyttede naturtyper (§3) er knapperne GeoJson og Opret virtuelt lag og de tre knapper over tabellen markeret" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Buffer, tegneværktøjer og resultatets knapper i en avanceret forespørgsel.</figcaption>
 </figure>
 
-### Aktiver avanceret søgning
+### Resultatet
 
-1. Klik på **info-ikonet** i Vidi-menuen
-2. Klik på <MenuPath items="Aktivér avanceret forespørgsel" />
-3. Tegneværktøjer vises til højre
+Hvert lag med fundne objekter får en fane med en tabel. På fanen kan du:
 
-### Tegneværktøjer
+| Knap | Det gør den |
+|---|---|
+| **GeoJson** | Henter fanens objekter som en GeoJSON-fil. |
+| **Opret virtuelt lag** | Laver et nyt lag af fanens objekter. Fjern først fluebenet ved de rækker, der ikke skal med. |
+| <UiIcon set="bi" name="toggle-off" title="Show card view" /> | Skifter mellem tabel og kort med én række pr. kort. |
+| <UiIcon set="bi" name="list-ul" title="Kolonner" /> **Kolonner** | Vælger, hvilke kolonner tabellen viser. |
+| <UiIcon set="bi" name="download" title="Eksporter" /> **Eksporter** | Henter tabellen som JSON, XML, CSV, TXT, SQL eller MS-Excel. |
 
-Når avanceret søgning er aktiveret, får du adgang til følgende tegneværktøjer:
-
-- **Linje** - Tegn en linje
-- **Polygon** - Tegn en polygon
-- **Rektangel** - Tegn et rektangel
-- **Cirkel** - Tegn en cirkel
-- **Markør** - Placer et punkt
-
-![Vidi-menuen - lagstyring](../resources/vidi-menu-infovaerktoj-tegnevaerktøjer.svg)
-*Tegneværktøjer ved avanceret forespørgsel*
-
-### Buffer
-
-Du kan tilføje en buffer omkring den tegnede geometri:
-
-1. **Indtast buffer-afstand** (f.eks. 10 meter)
-2. **Tegn en geometri** (f.eks. en linje)
-3. Features inden for bufferen fremhæves
-
-### Resultat ved avanceret forespørgsel
-Efter udvælgelsen af features har man nogle forskellige muligheder. Hvis der er flere forskellige lag i forespørgslen, vil der være lagfaner, som man kan vælge.
-
-1. Ved at trykke på <MenuPath items="GeoJSON" /> er det muligt at downloade features som GeoJSON (IETF GIS-filstandard)
-2. Ved at trykke på <MenuPath items="+ Opret virtuelt lag" /> kan der oprettes et nyt virtuelt lag. Det virtuelle lag bliver oprettet i laggruppen "Virtuelle lag", som er nederst i laggruppestrukturen, og eksisterer kun, hvis der er genereret virtuelle lag.
+Et virtuelt lag ligger i gruppen **Virtuelle lag** nederst i lagstyringen. Gruppen findes kun, når du har oprettet et virtuelt lag.
 
 <figure class="centered-figure">
-  <img 
-    src={infovaerktojVirtuelLagImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '450px', maxWidth: '100%' }} 
-  />
-  <figcaption>Virtuelt lag i laggruppen **Virtuelle lag**</figcaption>
+  <img src={infoAvanceretGif} alt="Animation: Aktivér avanceret forespørgsel slås til, og Buffer rettes til 100. Med linjeværktøjet tegnes en linje hen over en mose. De fundne objekter bliver markeret, og menuen viser en fane pr. lag. Der klikkes på Opret virtuelt lag, og i lagstyringen ligger nu gruppen Virtuelle lag med ét lag" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>En linje med 100 meters buffer finder objekter i to lag, og resultatet gemmes som et virtuelt lag.</figcaption>
 </figure>
 
-3. Anvend resultatmenuen
+Klik på **Aktivér avanceret forespørgsel** igen for at slå forespørgslen fra. Tegningen, resultatet og tegneværktøjerne forsvinder.
 
-![Vidi-menuen - lagstyring](../resources/vidi-menu-infovaerktoj-resultatmenu.svg)
-*Resultatmenuen*
+## Ret et objekt fra Info
 
- - **Show Card view** - Anden visningsmåde
- - **Kolonner** - Vælg hvilke kolonner der skal vises
- - **Eksporter** - Download resultatet som en af følgende formater:
-    - JSON
-    - XML
-    - CSV
-    - TXT
-    - SQL
-    - MS Excel
+I et lag, der kan redigeres, har pop-up'en knapperne <UiIcon set="bi" name="pencil" title="Ret" /> og <UiIcon set="bi" name="trash" title="Slet" />. Vises laget som **Raster tile**, er Info vejen til dem:
 
-
-
-:::tip[Nyttigt]
-Brug avanceret søgning til at:
-- Finde features inden for en specifik radius, f.eks. ved at anvende markør tegneværktøjet
-- Identificere features der krydser et område ved at bruge polygon/rektangel tegneværktøjet
-- Lave bufferanalyser uden professionelt GIS-software
-:::
-
-
-## Redigering af features
-
-Hvis **Editor-udvidelsen** er aktiveret og laget er gjort editerbart, kan du redigere features direkte fra info-popup'en.
-
-1. **Klik på featuren** med infoværktøjet
-2. Info-popup vises
-3. Klik på **Rediger**-knappen
-4. **Redigér attributter** eller **flyt geometrien**
-5. Klik **Gem** for at gemme ændringerne
+1. Klik på <UiIcon set="bi" name="info-square" title="Info" /> **Info** i menuen.
+2. Klik på objektet i kortet.
+3. Klik på <UiIcon set="bi" name="pencil" title="Ret" /> øverst i pop-up'en. Panelet **Edit** åbner med objektets værdier.
+4. Ret felterne eller geometrien, og klik på **Gem**.
 
 <figure class="centered-figure">
-  <img 
-    src={infovaerktojRedigeringImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på redigering via infoværktøjet</figcaption>
+  <img src={infoRedigerGif} alt="Animation: Med Info åbent klikkes der på en mose i kortet. Pop-up'en åbner med en blyant og en skraldespand øverst. Et klik på blyanten åbner panelet Edit, hvor datoen i feltet Besigtiget rettes, og der klikkes på Gem" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>En mose i et Raster tile-lag rettes fra pop-up'en.</figcaption>
 </figure>
 
-:::caution[Vigtigt: Kræver rettigheder]
-For at kunne redigere features skal følgende være opfyldt:
-- Editor-udvidelsen skal være aktiveret via konfigurationen.
-- Laget skal være gjort editerbart i GC2
-- Du skal have de korrekte rettigheder i GC2
+Hvad der skal til, for at et lag kan redigeres, og hvordan du opretter og sletter objekter, står i [Editering](/vidi/extensions/editor).
 
-[Læs mere om Editor-udvidelsen →](/vidi/extensions/editor)
+## Opsætning
 
-[Læs mere om redigeringsindstillinger i GC2 →](/gc2/)
-:::
+Hvad Info viser, bestemmes i GC2:
+
+| Indstilling | Det styrer den |
+|---|---|
+| [Vis i klik-info](/gc2/skemaindstillinger/database/tabelstruktur-data-og-felter#visning-i-klik-info-og-mouse-over) | Hvilke felter tabellen og pop-up'en viser. |
+| [Info pop-up](/gc2/skemaindstillinger/database/meta#info-pop-up) | Pop-up'ens udseende og hvad der sker ved et klik. |
+| [Not queryable](/gc2/skemaindstillinger/database/avancerede-lagindstillinger#felterne) | Slår Info fra for laget. |
+| [Klik-info](/gc2/konfigurationer/alle-indstillinger#klik-info) | Hvor resultatet vises i Vidi, f.eks. i en boks i kortet eller som én samlet liste. |

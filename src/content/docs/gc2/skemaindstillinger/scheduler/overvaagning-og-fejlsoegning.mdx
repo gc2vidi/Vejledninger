@@ -1,0 +1,149 @@
+---
+title: Overvågning og fejlsøgning
+description: Følg med i Scheduler-jobs med joblisten, loggen og rapportsiden, og ret de typiske fejl
+sidebar:
+  order: 5
+---
+
+import statusSvg from '../../resources/gc2-scheduler-5-status.svg?url';
+
+{/* Docker-cron forbinder med POSTGRES_*-miljøvariabler siden GC2 2026.12.0 (gc2-env). */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Et job kører om natten, mens ingen ser på. Joblisten viser, om den seneste kørsel gik godt, og loggen viser, hvad der skete.
+
+:::note[Krævet adgang]
+Du skal være logget ind som databaseejer for at se joblisten. Loggen og rapportsiden kan åbnes af alle, der kender adressen.
+:::
+
+## Joblisten
+
+Kolonnen **Success on latest** viser, om den seneste kørsel gik godt (`true`) eller fejlede (`false`). **Last success** er tidspunktet for den seneste kørsel, der gik godt. Fejler et job, bliver tidspunktet stående, så du kan se, hvor længe data har været gamle. Klik på <MenuPath items="Reload" /> for at hente listen igen.
+
+<figure class="centered-figure">
+  <img src={statusSvg} alt="Joblistens højre del med tre jobs. balpladser_2026 og fugletaarne har true i Success on latest og 2026-12-15 12:29 i Last success. shelters har false og intet tidspunkt. Kolonnerne Success on latest og Last success er markeret" style={{ width: '794px', maxWidth: '100%' }} />
+  <figcaption>Jobbet shelters er fejlet og har aldrig kørt med succes.</figcaption>
+</figure>
+
+**Last success** vises i databasens tidszone. Den kan være en anden end den, tidsplanen regnes i. På billedet er databasen sat til dansk tid, mens GC2-serveren kører UTC.
+
+## Loggen
+
+Hvert job har en logfil på serveren med jobbets id i navnet, f.eks. job 2:
+
+```text
+https://kort.example.dk/logs/2_scheduler.log
+```
+
+Id'et står i kolonnen **Id** i joblisten. Filen bliver overskrevet ved hver kørsel, så den viser kun den seneste. Sådan ser loggen ud, når fugletårnene i [Datakilder](/gc2/skemaindstillinger/scheduler/datakilder#geojson) er hentet:
+
+```text
+Info: Started at Tue, 15 Dec 26 11:29:24 +0000
+Info: Run f5f7d5a9-1a97-4376-92e8-c708039d2d58 registered
+
+headers
+ HTTP/1.1 200 OK
+ Content-Type: application/geo+json
+
+Info: Staring inserting in temp table using file download...
+Info: Inserting in temp table done, proceeding...
+Info: Overwrite is enabled.
+Info: Total number of fetched features: 2
+Info: Fields in source: gid, the_geom, navn, hoejde_m
+Info: Create/update final table...
+Info: Running post-SQL: ALTER TABLE natur.fugletaarne ALTER COLUMN the_geom TYPE geometry(Point, 25832) USING ST_Transform(the_geom, 25832)
+Info: Data imported into natur.fugletaarne
+Info: Temp table dropped.
+Info: Last modified value updated
+Info: Clear cache for layer natur.fugletaarne
+```
+
+Læg mærke til tre ting: serverens svar under `headers`, antallet af objekter i `Total number of fetched features` og den sidste linje. Ender loggen med `Clear cache for layer`, gik kørslen godt. Ender den med `Temp table dropped.` lige efter en fejl, blev kørslen rullet tilbage.
+
+Tidspunktet øverst er serverens tid. `+0000` betyder UTC.
+
+:::caution[Loggen kan læses uden login]
+Alle, der kender adressen, kan åbne loggen. Skriv ikke adgangskoder i **Url**. Brug en API-nøgle fra en sub-bruger, der kun kan læse, hvis kilden kræver en nøgle.
+:::
+
+## Rapportsiden
+
+Rapportsiden viser alle aktive jobs i databasen i én tabel med bl.a. seneste kørsel, tid siden seneste succes, antal objekter og et link til loggen:
+
+```text
+https://kort.example.dk/scheduler/report.php?db=demo
+```
+
+Skift `demo` ud med jeres database. Tilføj `&in=1` for at se de inaktive jobs i stedet. Ligesom loggen kan siden åbnes uden login.
+
+## Typiske fejl
+
+| Det ser du | Årsag | Gør det her |
+| --- | --- | --- |
+| `Non UTF-8 content found when writing feature` | Filen er gemt i et andet tegnsæt end UTF-8 | Vælg `LATIN1` i **Encoding** |
+| `HTTP/1.1 404 Not Found` under `headers` og bagefter `Unable to open datasource` | Adressen findes ikke | Ret **Url**. Åbn adressen i en browser for at kontrollere den |
+| `Could not resolve host: data.example.dk` | Serveren kender ikke værtsnavnet eller må ikke nå det | Kontrollér adressen. Virker den i din browser, så spørg serveradministratoren, om serveren har adgang |
+| `column "…" of relation "…" does not exist` med **Delete/append** | Kilden har fået et nyt felt | Se [Overskriv eller Delete/append](/gc2/skemaindstillinger/scheduler/saadan-opdateres-tabellen#overskriv-eller-deleteappend) |
+| `Error: Too many recursive tries to fetch page-1` | GC2 kunne ikke indlæse data fra en WFS. Ofte passer **Type** ikke til tjenestens data | Vælg lagets geometritype i **Type**, se [WFS](/gc2/skemaindstillinger/scheduler/datakilder#wfs). Hjælper det ikke, så prøv at slå **Download schema** fra |
+| `Error:` efter `Running pre-SQL` eller `Running post-SQL` | SQL'en fejler | Ret SQL'en. Tabellen er uændret |
+| `Job 2 is already running … Exiting.` | Jobbet blev startet, mens det stadig kørte | Ingenting. Den første kørsel fortsætter |
+| Objekterne ligger ud for Afrikas kyst eller langt fra Danmark | Forkert **Epsg** | Skriv kildens koordinatsystem, se [GeoJSON](/gc2/skemaindstillinger/scheduler/datakilder#geojson) |
+| `Invalid CRON field value 61 at position 0`, når du gemmer | Ugyldig tidsplan | Se [Tidsplanen](/gc2/skemaindstillinger/scheduler/opret-et-job#tidsplanen) |
+| **Success on latest** er `true`, men Vidi viser gamle data | Tile cache | Ryd lagets tile cache, se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache) |
+
+## Jobbet kører ikke til tiden
+
+Virker <MenuPath items="Run" />, men står **Last success** ikke til det forventede tidspunkt, så kontrollér:
+
+1. at der er flueben i **Active**
+2. tidszonen. Kører serveren UTC, kører et job med `3` i **Hour** kl. 4 om vinteren. Se [Tidsplanen](/gc2/skemaindstillinger/scheduler/opret-et-job#tidsplanen).
+3. at serverens proces, der starter jobbene, kører. Den kan kun serveradministratoren se og rette.
+
+Ser alt rigtigt ud, så send serveradministratoren jobbets id, tidsplanen og tidspunktet, hvor jobbet skulle have kørt.
+
+:::note[Ældre versioner af GC2 i Docker]
+I ældre versioner af GC2 kunne de tidsstyrede kørsler i GC2's Docker-image ikke forbinde til databasen, når forbindelsen kun var sat med miljøvariabler som `POSTGRES_HOST`. <MenuPath items="Run" /> virkede, men jobbet kørte aldrig til tiden. Kører jeres server en ældre version i Docker, så bed serveradministratoren om at opdatere eller skrive forbindelsen i `Connection.php`.
+:::
+
+## Klik kun på Run én gang
+
+{/* Kendt fejl: https://github.com/mapcentia/geocloud2/issues/180 */}
+
+Klikker du på <MenuPath items="Run" />, mens jobbet kører, starter GC2 ikke en ny kørsel. Det andet klik overskriver dog logfilen, så loggen fra den kørsel, der er i gang, bliver ulæselig. Vent, til **Success on latest** har skiftet, før du kører jobbet igen. Hele loggen fra hver kørsel kan hentes med API'et herunder.
+
+## Kørsler via API'et
+
+REST API'et (v4) gemmer hver kørsel med status og hele loggen, også når logfilen er overskrevet. Kaldene kræver et token, se [Log ind med OAuth](/gc2/api#log-ind-med-oauth).
+
+Hent de seneste kørsler af job 2:
+
+```bash
+curl "https://kort.example.dk/api/v4/scheduler/runs?job=2" \
+  -H "Authorization: Bearer $GC2_TOKEN"
+```
+
+Svaret har én række pr. kørsel med `status` (`running`, `succeeded`, `failed`, `skipped` eller `lost`) og årsagen i `exit_reason`:
+
+```json
+[
+  {
+    "uuid": "f5f7d5a9-1a97-4376-92e8-c708039d2d58",
+    "job": 2,
+    "name": "Started from web-ui",
+    "status": "succeeded",
+    "started_at": "2026-12-15 12:29:24.512036+01",
+    "finished_at": "2026-12-15 12:29:25.083721+01",
+    "exit_reason": null
+  }
+]
+```
+
+Hent én kørsel med hele loggen i `log`:
+
+```bash
+curl "https://kort.example.dk/api/v4/scheduler/runs/f5f7d5a9-1a97-4376-92e8-c708039d2d58" \
+  -H "Authorization: Bearer $GC2_TOKEN"
+```
+
+Et job startes med `POST` til `/api/v4/scheduler/runs` og `{"job": 2}`. Jobs kan oprettes og rettes med `/api/v4/scheduler/jobs`. Se den fulde reference i [GC2's API'er](/gc2/api#den-fulde-reference).

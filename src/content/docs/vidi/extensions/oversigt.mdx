@@ -1,108 +1,103 @@
 ---
 title: Udvidelser
-description: Oversigt over udvidelser (extensions) i Vidi
+description: Hvilke udvidelser Vidi har, hvor du ser dem, og hvordan du aktiverer dem
 sidebar:
   order: 1
 ---
+import konfigurationSvg from '../resources/vidi-udvidelser-konfiguration.svg?url';
 
-## Hvad er Vidi-udvidelser?
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: hver udvidelse slået til alene, og hvilken knap eller funktion den giver; hvilke udvidelser standardopsætningen har med; at directions, symbols, embed og languages kan bygges med; begge meddelelser i Console; navn med forkerte store og små bogstaver; en konfiguration uden enabledExtensions og med en tom liste. Konfigurationerne blev i testen hentet som filer (?config=fil.json), ikke gemt i Kontrolcentret. */}
 
-Udvidelser (på engelsk kaldet "extensions") er moduler der tilføjer ekstra funktionalitet ud over Vidi's standard-funktioner. De er ikke aktiveret som standard, men kan installeres og konfigureres efter behov af systemadministratoren.
+## Hvad er en udvidelse?
 
-:::note[Terminologi]
-I Vidi og GC2 bruges det engelske begreb "extensions". I denne dokumentation bruger vi det danske "udvidelser".
+En udvidelse (på engelsk "extension") giver Vidi en ekstra funktion, f.eks. konfliktsøgning eller login. Udvidelser slås til for hvert kort for sig. Et internt kort kan derfor have flere end et offentligt.
+
+Mangler du en funktion i jeres kort, så spørg den, der står for kortet. Er det dig, så se [Aktivér en udvidelse](#aktivér-en-udvidelse).
+
+## Vidis udvidelser
+
+Navnet er det, der skrives i Vidi-konfigurationen.
+
+| Udvidelse | Navn | Hvad den gør | Her ser du den |
+|---|---|---|---|
+| [Konfliktsøgning](/vidi/extensions/conflictsearch) | <code style="white-space: nowrap">conflictSearch</code> | Finder de lag, der overlapper en adresse, en tegning eller et objekt. | [Konfliktsøgning](/vidi/vidi-menuen/konfliksoegning) i Vidi-menuen |
+| [Koordinater](/vidi/extensions/coordinates) | <code style="white-space: nowrap">coordinates</code> | Viser koordinater og går til et sted ud fra dets koordinater. | [Koordinater](/vidi/vidi-menuen/koordinater) i Vidi-menuen |
+| [Skrå- og gadefoto](/vidi/extensions/streetview) | <code style="white-space: nowrap">streetView</code> | Åbner skråfoto eller gadefoto af et sted i et nyt vindue. | [Skrå- og gadefoto](/vidi/vidi-menuen/skraa-gadefoto) i Vidi-menuen |
+| [Symboler](/vidi/extensions/symbols) | <code style="white-space: nowrap">symbols</code> | Sætter symboler på kortet. | [Symboler](/vidi/vidi-menuen/symboler) i Vidi-menuen |
+| [Offline-kort](/vidi/extensions/offlinemap) | <code style="white-space: nowrap">offlineMap</code> | Gemmer et udsnit af baggrundskortet i browseren. | **Offline kort** i Vidi-menuen |
+| [Rutevejledning](/vidi/extensions/directions) | <code style="white-space: nowrap">directions</code> | Åbner Google Maps med ruten til et sted. | [Knappen Rutevejledning](/vidi/vaerktojslinjen/placering#rutevejledning) i værktøjslinjen |
+| [Login](/vidi/extensions/session) | <code style="white-space: nowrap">session</code> | Lader brugeren logge ind og se de lag, der kræver login. | **Log ind** øverst til højre |
+| [Editering](/vidi/extensions/editor) | <code style="white-space: nowrap">editor</code> | Opretter, retter og sletter objekter i et lag. | Knapper ved laget i [lagstyringen](/vidi/vidi-menuen/lagstyring) og i pop-up'en |
+| [Indlejring](/vidi/extensions/embed) | <code style="white-space: nowrap">embed</code> | Viser oplysninger om det, brugeren klikker på i et indlejret kort. | Kun i indlejrede kort |
+| [Sprog](/vidi/extensions/languages) | <code style="white-space: nowrap">languages</code> | Virker ikke i Vidi 2026.12.1. | – |
+
+## Aktivér en udvidelse
+
+Du skal have adgang til Vidi-konfigurationen i Kontrolcentret.
+
+1. **Tjek, at udvidelsen er bygget med i jeres Vidi.** Vidis standardopsætning har `conflictSearch`, `coordinates`, `streetView`, `offlineMap`, `session` og `editor` med. De andre skal serveradministratoren først [bygge med](#byg-udvidelsen-med).
+2. **Åbn konfigurationen.** Vælg fanen <MenuPath items="Konfigurationer" /> i Kontrolcentret, klik på konfigurationen, og klik på <MenuPath items="Ændre" />. Se [Ret en konfiguration](/gc2/konfigurationer#ret-en-konfiguration).
+3. **Skriv udvidelsens navn i `enabledExtensions`.** Brug navnet fra tabellen, også med de samme store og små bogstaver.
+4. **Tilføj indstillinger**, hvis udvidelsen har nogen. De skrives under `extensionConfig` med udvidelsens navn.
+5. **Klik på <MenuPath items="Gem" />**, og genindlæs kortet i Vidi.
+
+```json
+{
+  "title": "Natur i Silkeborg",
+  "schemata": ["natur"],
+  "enabledExtensions": ["coordinates", "conflictSearch", "session"],
+  "extensionConfig": {
+    "coordinates": { "default": "utm", "lockUtmZoneTo": 32 },
+    "conflictSearch": { "startBuffer": 40 }
+  }
+}
+```
+
+<figure class="centered-figure">
+  <img src={konfigurationSvg} alt="Formularen Tilføj konfiguration i Kontrolcentret med navnet Natur i Silkeborg og konfigurationen som JSON. Linjen med enabledExtensions er markeret. Under JSON-feltet står Konfiguration er uden fejl, og Udgivet har flueben" style={{ width: '560px', maxWidth: '100%' }} />
+  <figcaption>Udvidelserne skrives i enabledExtensions i JSON-feltet.</figcaption>
+</figure>
+
+:::note[Skriv alle de udvidelser, kortet skal have]
+Har konfigurationen ikke `enabledExtensions`, bruger kortet installationens egen liste fra `config.js`. Når du skriver `enabledExtensions`, gælder kun din liste. Med `[]` er der ingen udvidelser i kortet.
 :::
 
-Udvidelser giver mulighed for at:
-- Tilføje specialiserede værktøjer til specifikke brancher eller use cases
-- Integrere med eksterne systemer og databaser
-- Udvide Vidi's funktionalitet uden at ændre kernesystemet
+Alle indstillinger er beskrevet under [enabledExtensions](/gc2/konfigurationer/alle-indstillinger#enabledextensions) og [extensionConfig](/gc2/konfigurationer/alle-indstillinger#extensionconfig).
 
-## Tilgængelige udvidelser
+### Byg udvidelsen med
 
-### Med UI i Vidi-menuen
+Serveradministratoren skriver udvidelsen i `extensions` i Vidis `config.js` og bygger Vidi igen. `symbols` skal stå både under `browser` og `server`. `directions` og `embed` skal kun stå under `browser`:
 
-Disse udvidelser tilføjer knapper og funktionalitet direkte i Vidi-menuen:
+```js
+"extensions": {
+    "browser": [
+        // Behold de udvidelser, der står her i forvejen
+        {"symbols": ["index"]},
+        {"directions": ["index"]},
+        {"embed": ["index"]}
+    ],
+    "server": [
+        // Behold de udvidelser, der står her i forvejen
+        {"symbols": ["index"]}
+    ]
+}
+```
 
-#### [Konfliksøgning](/vidi/vidi-menuen/konfliksoegning) (conflictsearch)
-Find overlappende features og generer konflikt-rapporter. Nyttigt til at identificere spatiale konflikter mellem forskellige lag.
+[Læs mere om Vidis config.js →](/gc2/serverkonfiguration#vidis-configjs)
 
-**Bruges til:** Byggesagsbehandling, ledningsføring, planlægning  
-**Extension-dokumentation:** [conflictsearch →](/vidi/extensions/conflictsearch)
+### Udvidelsen vises ikke
 
-#### [Koordinater](/vidi/vidi-menuen/koordinater) (coordinates)
-Vis og arbejd med koordinater i forskellige koordinatsystemer. Konverter mellem WGS84 og ETRS89 UTM32N.
+Åbn browserens udviklerværktøjer med <Key items="F12" /> i Vidi, og se i fanen **Console**:
 
-**Bruges til:** Præcis positionsangivelse, feltarbejde, koordinat-deling  
-**Extension-dokumentation:** [coordinates →](/vidi/extensions/coordinates)
+- **`Following extensions need to be enabled, but they were not initially compiled: ["symbols"]`**<br />Udvidelsen er ikke bygget med, eller navnet er stavet forkert, f.eks. `streetview` i stedet for `streetView`.
+- **`Module symbols could not be initiated`**<br />Udvidelsen mangler en indstilling. `symbols` skal f.eks. have [`files`](/vidi/extensions/symbols#aktivér-udvidelsen).
+- **Ingen af de to**<br />Skriv `vidiConfig.enabledExtensions` i Console. Står udvidelsen ikke på listen, bruger kortet en anden konfiguration end den, du har rettet.
 
-#### [Skrå- og gadefoto](/vidi/vidi-menuen/skraa-gadefoto) (streetview)
-Integrer med Google Street View, Mapillary, Skråfoto og andre billedtjenester direkte fra kortet.
+[Læs mere om fejlsøgning →](/gc2/admin-drift-og-fejlsoegning#en-udvidelse-mangler)
 
-**Bruges til:** Inspektion, dokumentation, orientering  
-**Extension-dokumentation:** [streetview →](/vidi/extensions/streetview)
+## Lav din egen udvidelse
 
-#### [Symboler](/vidi/vidi-menuen/symboler) (symbols)
-Placer og administrer SVG-symboler på kortet med skalering og rotation.
+Vidi er open source, og en udvikler kan lave nye udvidelser til Vidi. Se, hvordan de nuværende er lavet:
 
-**Bruges til:** Markering af interessepunkter, tematiske kort, præsentationer  
-**Extension-dokumentation:** [symbols →](/vidi/extensions/symbols)
-
-#### [Rutevejledning](/vidi/vaerktojslinjen/placering#vejvisning) (directions)
-Integration med Google Maps for rutevejledning til punkter på kortet.
-
-**Bruges til:** Feltarbejde, navigationshj ælp  
-**Extension-dokumentation:** [directions →](/vidi/extensions/directions)
-
-### Uden UI i Vidi-menuen
-
-Disse udvidelser fungerer "bag kulisserne" eller integreres i eksisterende funktioner:
-
-#### [Editor](/vidi/extensions/editor)
-Gør det muligt at redigere features direkte i kortet. Kræver konfiguration i GC2 og korrekte rettigheder.
-
-**Bruges til:** Dataredigering, feltarbejde, vedligeholdelse
-
-#### [Embed](/vidi/extensions/embed)
-Indlejring af Vidi-kort i websites og andre løsninger.
-
-**Bruges til:** Integration, deling og publicering
-
-#### [Languages](/vidi/extensions/languages)
-Flersproget visning af Vidi til brugere med forskellige sproglige behov.
-
-**Bruges til:** Internationalisering og tilgængelighed
-
-#### [OfflineMap](/vidi/extensions/offlinemap)
-Offline adgang til kort i områder med ustabil eller manglende netværksforbindelse.
-
-**Bruges til:** Feltarbejde og beredskab
-
-## Aktivering af udvidelser
-
-Udvidelser aktiveres i GC2's kørselskonfiguration. Kontakt din systemadministrator for at få aktiveret specifikke udvidelser i jeres Vidi-installation.
-
-:::note[For administratorer]
-Læs mere om opsætning af udvidelser i GC2-dokumentationen (kommer snart).
-:::
-
-## Udvikling af egne udvidelser
-
-Vidi er open source, og det er muligt at udvikle egne udvidelser. For udviklere henvises til:
-
-- **GitHub repository**: [https://github.com/mapcentia/vidi](https://github.com/mapcentia/vidi)
-- **Extension documentation**: [https://github.com/mapcentia/vidi/tree/master/extensions](https://github.com/mapcentia/vidi/tree/master/extensions)
-
-## Oversigt over udvidelser
-
-| Udvidelse | UI i menu | Formål | Dokumentation |
-|-----------|-----------|--------|---------------|
-| **conflictSearch** | ✅ Ja | Konfliksøgning | [Læs mere →](/vidi/extensions/conflictSearch) |
-| **coordinates** | ✅ Ja | Koordinater | [Læs mere →](/vidi/extensions/coordinates) |
-| **streetView** | ✅ Ja | Skrå- og gadefoto | [Læs mere →](/vidi/extensions/streetView) |
-| **symbols** | ✅ Ja | Symboler | [Læs mere →](/vidi/extensions/symbols) |
-| **directions** | ⚠️ Værktøjslinje | Rutevejledning | [Læs mere →](/vidi/extensions/directions) |
-| **editor** | ❌ Nej | Redigering | [Læs mere →](/vidi/extensions/editor) |
-| **embed** | ❌ Nej | Indlejring | [Læs mere →](/vidi/extensions/embed) |
-| **languages** | ❌ Nej | Sprog | [Læs mere →](/vidi/extensions/languages) |
-| **offlineMap** | ❌ Nej | Offline kort | [Læs mere →](/vidi/extensions/offlinemap) |
+- [Vidi på GitHub](https://github.com/mapcentia/vidi)
+- [Mappen med Vidis udvidelser](https://github.com/mapcentia/vidi/tree/master/extensions)

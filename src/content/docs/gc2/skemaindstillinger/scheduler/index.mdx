@@ -1,0 +1,81 @@
+---
+title: Scheduler
+description: Hent data automatisk fra en webadresse efter en fast tidsplan og læg dem i en tabel
+sidebar:
+  order: 1
+---
+
+import joblisteSvg from '../../resources/gc2-scheduler-1-jobliste.svg?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Scheduler henter data fra en webadresse efter en fast tidsplan og lægger dem i en tabel i databasen. Et job kan f.eks. hente en CSV-fil med bålpladser hver nat kl. 3, så laget i Vidi altid viser den nyeste udgave af filen.
+
+:::note[Krævet adgang]
+Du skal være logget ind som databaseejer. Sub-brugere kan ikke oprette, ændre eller køre jobs. Fanen <MenuPath items="Scheduler" /> vises kun, når serveradministratoren har slået Scheduler til for databasen, se [Serverkonfiguration](/gc2/serverkonfiguration).
+:::
+
+## Fanen Scheduler
+
+Åbn skemaindstillingerne, og klik på fanen <MenuPath items="Scheduler" />. Listen viser alle databasens jobs, også dem, der lægger data i andre skemaer end det, du har åbnet. Hver række er ét job med tidsplanen i kolonnerne **Min**, **Hour**, **Day of month**, **Month** og **Day of week**, og med skemaet og tabellen, som data lægges i.
+
+Værktøjslinjen har fem knapper: <MenuPath items="Reload" /> henter listen igen, <MenuPath items="New" /> opretter et job, <MenuPath items="Delete" /> og <MenuPath items="Edit" /> sletter og retter det valgte job, og <MenuPath items="Run" /> kører det valgte job med det samme.
+
+<figure class="centered-figure">
+  <img src={joblisteSvg} alt="Fanen Scheduler med tre jobs: balpladser_2026 kl. 3:00, fugletaarne mandag kl. 5:30 og shelters kl. 3:15, alle i skemaet natur. Fanen Scheduler er markeret" style={{ width: '800px', maxWidth: '100%' }} />
+  <figcaption>Tre jobs, der henter data til skemaet natur. Scheduler er en separat side og er altid på engelsk.</figcaption>
+</figure>
+
+## Det sker ved en kørsel
+
+Når et job kører, sker der det her:
+
+1. GC2 henter filen eller svaret fra webadressen.
+2. Data lægges i en midlertidig tabel i skemaet `_gc2scheduler`.
+3. **Pre-run SQL** køres, hvis jobbet har noget.
+4. Tabellen erstattes med de nye data. Med **Delete/append** bliver tabellen i stedet tømt og fyldt igen.
+5. **Extra fields** tilføjes og udfyldes.
+6. **Post-run SQL** køres.
+7. GC2 rydder sin interne cache for laget. Det er ikke lagets tile cache, se herunder.
+
+Hele kørslen er én transaktion. Fejler et af trinnene, bliver alt rullet tilbage, og tabellen er, som den var før kørslen. Det gælder også, hvis fejlen først kommer i **Post-run SQL**.
+
+Første gang et job kører, opretter det tabellen, og laget står derefter under <MenuPath items="Database" />. Giv laget titel, gruppe og styling som alle andre lag. Indstillingerne bliver ved de næste kørsler.
+
+Lagets tile cache bliver ikke ryddet. Viser Vidi laget som tiles, ser brugerne de gamle tiles, indtil cachen er ryddet, se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache). Sæt evt. **Auto expire** på laget, så tiles bliver tegnet igen af sig selv.
+
+Hvordan tabellen erstattes, og hvad der sker med views og felter, står i [Sådan opdateres tabellen](/gc2/skemaindstillinger/scheduler/saadan-opdateres-tabellen).
+
+## Hvornår skal du bruge Scheduler?
+
+Brug Scheduler, når data ligger et andet sted, ændrer sig jævnligt og skal ligge som en tabel hos jer. Så kan laget styles, søges i og bruges i SQL som alle andre lag. Eksempler:
+
+- en kommunes CSV-fil med bålpladser, som opdateres et par gange om året
+- beskyttede sten- og jorddiger fra Danmarks Miljøportals WFS, hentet hver nat for jeres område
+- et udtræk fra et andet GC2 via SQL API'et
+
+Brug noget andet, når:
+
+- data kun skal importeres én gang. Brug [Opret og importer lag](/gc2/skemaindstillinger/database/opret-og-importer-lag).
+- laget bare skal vises som kortbilleder fra en anden WMS. Brug [WMS kilde](/gc2/skemaindstillinger/database/avancerede-lagindstillinger#vis-et-lag-fra-en-anden-wms).
+- laget skal redigeres i Vidi eller QGIS. Næste kørsel overskriver rettelserne.
+
+## Det skal serveradministratoren sørge for
+
+Scheduler afhænger af serveren. Serveradministratoren er den, der driver jeres GC2-server. Det kan være en kollega i jeres egen organisation eller en leverandør. Serveradministratoren skal:
+
+- slå Scheduler til for databasen i GC2's konfiguration (`gc2scheduler`)
+- køre den proces, der hvert minut starter de jobs, som skal køre
+- give serveren adgang til de webadresser, jobbene henter fra
+- fortælle, hvilken tidszone serveren bruger. Tidsplanen regnes i serverens tidszone, se [Tidsplanen](/gc2/skemaindstillinger/scheduler/opret-et-job#tidsplanen).
+
+:::caution[En synlig fane er ingen garanti]
+<MenuPath items="Run" /> virker, selv om processen, der starter jobbene til tiden, ikke kører. Lad derfor et nyt job køre til tiden én gang, og kontrollér **Last success** i listen bagefter.
+:::
+
+## Videre
+
+1. [Opret et job](/gc2/skemaindstillinger/scheduler/opret-et-job): formularen, tidsplanen og den første test.
+2. [Datakilder](/gc2/skemaindstillinger/scheduler/datakilder): eksempler med CSV, GeoJSON, Shapefile, WFS og GC2's SQL API.
+3. [Sådan opdateres tabellen](/gc2/skemaindstillinger/scheduler/saadan-opdateres-tabellen): overskriv eller **Delete/append**, ekstra felter og SQL før og efter.
+4. [Overvågning og fejlsøgning](/gc2/skemaindstillinger/scheduler/overvaagning-og-fejlsoegning): status, log og typiske fejl.

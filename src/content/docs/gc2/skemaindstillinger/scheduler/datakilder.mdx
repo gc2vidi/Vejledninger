@@ -1,0 +1,150 @@
+---
+title: Datakilder
+description: Eksempler på Scheduler-jobs med CSV, GeoJSON, Shapefile, WFS og GC2's SQL API
+sidebar:
+  order: 3
+---
+
+{/* Afprøvet i GC2 2026.11.10. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Scheduler kan hente data fra filer og tjenester på en webadresse. GC2 ser selv på svaret og adressen for at finde ud af, hvordan data skal læses, så du skal kun skrive adressen i **Url**.
+
+| Kilde | Sådan genkender GC2 den |
+| --- | --- |
+| CSV | Serveren svarer `text/csv`, eller filen ligner en CSV-fil |
+| GeoJSON, Shapefile, MapInfo TAB | Adressen ender på `.geojson`, `.shp` eller `.tab` |
+| Zip-fil | Serveren svarer med en zip-fil, eller adressen ender på `.zip` |
+| WFS 2.0.0 | Adressen er en `GetFeature` med `version=2.0.0`. GC2 henter data i bidder |
+| Alt andet | GC2 henter svaret og lader GDAL finde formatet, f.eks. GML fra WFS 1.1.0 |
+
+Se [Opret et job](/gc2/skemaindstillinger/scheduler/opret-et-job) for formularens øvrige felter.
+
+## CSV
+
+CSV-filen skal have koordinaterne i to kolonner eller geometrien som tekst i én kolonne. GC2 finder selv kolonnerne ud fra navnet:
+
+- x-koordinat: `x`, `X` eller et navn, der begynder med `lon` eller `Lon`
+- y-koordinat: `y`, `Y` eller et navn, der begynder med `lat` eller `Lat`
+- geometri som WKT, f.eks. `POINT(532310 6224180)`: `geometri`, `position` eller `wkt`
+
+Kolonnerne kan være adskilt med komma, semikolon eller tabulator. Tal genkendes som tal.
+
+Eksemplet herunder henter en CSV-fil med bålpladser, som har `x` og `y` i EPSG:25832:
+
+| Felt | Værdi |
+| --- | --- |
+| **Url** | `https://data.example.dk/friluftsliv/baalpladser_2026.csv` |
+| **Epsg** | `25832` |
+| **Type** | `AUTO` |
+| **Encoding** | `UTF8` |
+
+Tabellen får felterne `gid`, `navn`, `type`, `x`, `y` og punktgeometrien `the_geom`.
+
+### Æ, ø og å
+
+Er filen gemt i Windows' gamle tegnsæt, f.eks. fra Excel, fejler jobbet med `UTF8`. Loggen viser:
+
+```text
+ERROR 1: Non UTF-8 content found when writing feature -1 of layer _gc2scheduler._1797334168_table_…
+```
+
+Vælg `LATIN1` i **Encoding**, og kør jobbet igen.
+
+## GeoJSON
+
+GeoJSON har næsten altid koordinater i længde- og breddegrader (EPSG:4326). Skriv `4326` i **Epsg**. GC2 omregner ikke, så skriver du `25832`, kommer punkterne til at ligge ud for Afrikas kyst.
+
+Vil du have tabellen i EPSG:25832 som jeres øvrige lag, så omregn den i **Post-run SQL**. Eksemplet henter to fugletårne:
+
+| Felt | Værdi |
+| --- | --- |
+| **Url** | `https://data.example.dk/natur/fugletaarne.geojson` |
+| **Epsg** | `4326` |
+| **Post-run SQL** | `ALTER TABLE @TABLE@ ALTER COLUMN the_geom TYPE geometry(Point, 25832) USING ST_Transform(the_geom, 25832)` |
+
+`@TABLE@` bliver til `natur.fugletaarne`. Skriv geometritypen i SQL'en, som den er i kilden, f.eks. `MultiPolygon` for polygoner. Se [Pre-run SQL og Post-run SQL](/gc2/skemaindstillinger/scheduler/saadan-opdateres-tabellen#pre-run-sql-og-post-run-sql).
+
+## Zip-fil med Shapefile
+
+En zip-fil pakkes ud, og GC2 læser det datasæt, der ligger i den, f.eks. en Shapefile med `.shp`, `.shx`, `.dbf` og `.prj`. Skriv koordinatsystemet i **Epsg**. GC2 bruger ikke `.prj`-filen.
+
+| Felt | Værdi |
+| --- | --- |
+| **Url** | `https://data.example.dk/natur/fugletaarne.zip` |
+| **Epsg** | `4326` |
+
+Shapefilens feltnavne er højst 10 tegn, og de kommer med over i tabellen, som de er.
+
+## WFS
+
+En WFS-adresse skal være en `GetFeature`-forespørgsel med lagets navn i `typeNames`. Eksemplet henter beskyttede sten- og jorddiger fra Danmarks Miljøportal for et område omkring Silkeborg:
+
+```text
+https://arealeditering-dist-geo.miljoeportal.dk/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=dai:bes_sten_jorddiger_2022&srsName=EPSG:25832&bbox=526500,6217500,541500,6232500,EPSG:25832
+```
+
+| Del af adressen | Betydning |
+| --- | --- |
+| `typeNames=dai:bes_sten_jorddiger_2022` | Laget i tjenesten. Find navnene i tjenestens `GetCapabilities` |
+| `srsName=EPSG:25832` | Beder tjenesten om koordinater i EPSG:25832. Skriv det samme i **Epsg** |
+| `bbox=526500,6217500,541500,6232500,EPSG:25832` | Henter kun objekter inden for området. Udelad den for at hente hele landet |
+
+| Felt | Værdi |
+| --- | --- |
+| **Epsg** | `25832` |
+| **Type** | `MULTILINESTRING` |
+| **Download schema** | Slået til |
+
+Jobbet henter 339 diger, og loggen viser, hvordan GC2 har hentet dem:
+
+```text
+Info: WFS 2.0.0 GetFeature detected. Using startIndex/count paging (count=10000).
+Info: sortBy set to Objekt_id (from DescribeFeatureType)
+Processing page 1
+Info: Fetched 1 page(s) of 339 matched features.
+Info: Total number of fetched features: 339
+Info: Data imported into natur.sten_og_jorddiger
+```
+
+Vælg geometritypen i **Type**, når kilden er en WFS. Tjenesten beskriver digerne som kurver (`MultiCurve`), men sender almindelige linjer. Med `AUTO` laver GC2 en kolonne til kurver, linjerne passer ikke ind, og jobbet fejler med denne log:
+
+```text
+Processing page 1
+Error: Too many recursive tries to fetch page-1
+Info: Temp table dropped.
+```
+
+Loggen siger ikke, hvad der gik galt. Ser du den fejl, så vælg lagets geometritype i **Type** og kør jobbet igen.
+
+Med `version=2.0.0` henter GC2 data i bidder på 10.000 objekter ad gangen. GC2 sorterer efter et id-felt fra tjenestens beskrivelse af laget, her `Objekt_id`, så ingen objekter kommer med to gange eller mangler. Det klarer også tjenester, der højst sender et bestemt antal objekter pr. svar. Med `count=100` i adressen henter GC2 de samme 339 diger i fire bidder:
+
+```text
+Info: WFS 2.0.0 GetFeature detected. Using startIndex/count paging (count=100).
+Processing page 1 2 3 4
+Info: Fetched 4 page(s) of 339 matched features.
+```
+
+Med `version=1.1.0` (og `typeName` i stedet for `typeNames`) henter GC2 alt i ét svar. Det virker fint til de 339 diger. Hele landet er knap 120.000 diger, og til så store lag er `version=2.0.0` det sikre valg, fordi GC2 så henter i bidder.
+
+### Filtrér på kommune
+
+Mange tjenester kan filtrere på et felt i adressen, så jobbet kun henter jeres egen kommune. Datafordeleren bruger `cql_filter`, f.eks. `cql_filter=kommunekode='0740'`. Andre tjenester kan bruge en anden form, så se tjenestens dokumentation. GC2 beholder filteret, når data hentes i bidder. Se et helt eksempel med Datafordeleren i [Opret et job](/gc2/skemaindstillinger/scheduler/opret-et-job#eksemplet).
+
+## Et andet GC2 via SQL API'et
+
+Et job kan hente data fra et andet GC2 med [SQL API'et](/gc2/api#sql-api). Svaret er GeoJSON, og `srs=25832` giver koordinater i EPSG:25832. Eksemplet henter kun bålhytterne:
+
+```text
+https://kort.example.dk/api/v2/sql/demo?q=SELECT%20navn,%20type,%20the_geom%20FROM%20natur.balpladser_2026%20WHERE%20type%20=%20%27B%C3%A5lhytte%27&srs=25832
+```
+
+Mellemrum skrives `%20`, apostrof `%27` og å `%C3%A5`. Skriv SQL'en i browserens adresselinje først, og kopiér adressen derfra, så er tegnene kodet rigtigt.
+
+| Felt | Værdi |
+| --- | --- |
+| **Epsg** | `25832` |
+| **Type** | `AUTO` |
+
+Er laget ikke offentligt, skal adressen have `&key=` med en API-nøgle. Brug en nøgle fra en sub-bruger, der kun kan læse, se [API-nøglen](/gc2/api#api-nøglen).

@@ -1,0 +1,131 @@
+---
+title: Brugere og adgang
+description: Opret sub-brugere og planlæg adgangsprofiler før du beskytter lag
+sidebar:
+  order: 1
+---
+
+import subuserOverviewSvg from './resources/gc2-subuser-overview.svg?url';
+import subuserCreateGif from './resources/gc2-subuser-create.gif?url';
+import inheritMultipleImg from './resources/gc2-subuser-inherit-multiple.png';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+## Databasebruger og sub-brugere
+
+:::note[Krævet adgang]
+Oprettelse og ændring af sub-brugere kræver databaseejer eller tilsvarende brugeradministrativ adgang.
+:::
+
+I GC2 er databasebrugeren normalt den overordnede ejer af databasen og administrationen. Under denne kan du oprette sub-brugere med mere afgrænsede rettigheder.
+
+Det er nyttigt hvis:
+
+- forskellige teams skal have forskellig adgang
+- eksterne samarbejdspartnere kun skal se enkelte lag
+- nogle brugere skal læse, mens andre må redigere
+
+Sub-brugerne vises i området **Sub-brugere** til højre i kontrolcenteret.
+
+<figure class="centered-figure">
+  <img
+    src={subuserOverviewSvg}
+    alt="Kontrolcenteret med skemaer til venstre og listen over sub-brugere til højre"
+    style={{ width: '100%' }}
+  />
+  <figcaption>Sub-brugerne vises til højre. Hver sub-bruger har også sit eget skema i listen til venstre.</figcaption>
+</figure>
+
+## Administrer sub-brugere
+
+### Opret en sub-bruger
+
+1. Klik på <MenuPath items="Tilføj" /> ved **Sub-brugere** i kontrolcenteret.
+2. Skriv et **Navn**. Navnet er sub-brugerens brugernavn og kan ikke ændres bagefter.
+3. Skriv eventuelt en **E-mail**. Feltet er ikke påkrævet.
+4. Skriv en **Adgangskode**, og gentag den i **Gentag adgangskode**. Adgangskoden skal være mindst 8 tegn og indeholde mindst ét stort bogstav og ét ciffer.
+5. Vælg eventuelt, hvilke sub-brugere den nye bruger skal nedarve privilegier fra. Se [Nedarvning](#nedarvning).
+6. Klik på <MenuPath items="Gem" />. Knappen bliver først aktiv, når felterne er udfyldt korrekt.
+7. Når GC2 viser **Bruger oprettet**, klikker du på <MenuPath items="Dashboard" /> for at komme tilbage til kontrolcenteret.
+
+<figure class="centered-figure">
+  <img
+    src={subuserCreateGif}
+    alt="Opret sub-brugeren carl_ekstern, der nedarver fra ekstern_read"
+    style={{ width: '100%' }}
+  />
+  <figcaption>Sub-brugeren carl_ekstern oprettes og nedarver privilegierne fra ekstern_read.</figcaption>
+</figure>
+
+GC2 opretter samtidig et skema med samme navn som sub-brugeren. Sub-brugeren har alle rettigheder i sit eget skema og kan oprette lag der. Adgang til andre skemaer og lag styres via privilegier.
+
+### Ret eller slet en sub-bruger
+
+- Klik på blyanten <UiIcon set="mui" name="edit" title="Ret" /> ved en sub-bruger for at ændre adgangskode eller nedarvning. Lad adgangskodefelterne være tomme, hvis adgangskoden skal være uændret. Navn og e-mail kan ikke ændres.
+- Klik på skraldespanden <UiIcon set="mui" name="delete" title="Slet" /> for at slette en sub-bruger.
+
+## Adgangsprofiler og nedarvning
+
+### Nedarvning
+
+En sub-bruger kan nedarve privilegierne fra én eller flere andre sub-brugere. Vælg dem i listen **Nedarv ikke** nederst i formularen ved at sætte flueben.
+
+Den sub-bruger, der nedarves fra, fungerer i praksis som en rolle eller brugergruppe. Det gør administrationen enklere, men betyder også, at adgangen skal vedligeholdes ét centralt sted.
+
+<figure class="centered-figure">
+  <img
+    src={inheritMultipleImg.src}
+    alt="Ny sub-bruger bo_konsulent_extern, der nedarver fra både ekstern_konsulent_edit og intern_read"
+    style={{ width: '100%' }}
+  />
+  <figcaption>En ekstern konsulent skal kunne se det samme som de interne læsere (intern_read) og desuden redigere de lag, der er åbnet for eksterne konsulenter (ekstern_konsulent_edit). Derfor nedarver konsulenten fra begge.</figcaption>
+</figure>
+
+En sub-bruger, der nedarver, kan også få sine egne privilegier på et lag. Det højeste niveau gælder, så egne privilegier kan give mere adgang end gruppen, men aldrig mindre. Se reglerne og et eksempel under [Nedarvning og effektive privilegier](/gc2/skemaindstillinger/database/privilegier-og-authentication#nedarvning-og-effektive-privilegier). Skal hele adgangsmønsteret ændres, gør du det på den sub-bruger, der nedarves fra.
+
+
+### Brug grupper som adgangsprofiler
+
+En god praksis er at oprette få, tydelige adgangsprofiler som andre sub-brugere kan nedarve fra. Eksempler kan være:
+
+- `intern_read`
+- `intern_edit`
+- `ekstern_read`
+- `admin`
+
+Det gør det langt lettere at vedligeholde rettigheder over tid.
+
+## Adgang til data
+
+### Giv adgang til lag
+
+Når sub-brugerne er oprettet, giver du dem adgang til lagene med privilegier. Laget skal samtidig have den rigtige authentication, ellers kan det stadig læses anonymt, selv om kun udvalgte brugere har fået adgang. Begge dele beskrives i [Privilegier og authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication).
+
+### WMS/WFS-password og API-nøgle
+
+Sub-brugere kan også have behov for selvstændige adgangsoplysninger til tjenester og integrationer, f.eks.:
+
+- WMS/WFS password
+- API-nøgle
+
+Det er relevant når data skal bruges uden for Vidi, f.eks. i eksterne klienter eller systemintegrationer.
+
+Hvis et lag er låst med `Read/write`, skal du altså ikke kun tænke på Vidi-login. Du skal også tænke på hvordan brugeren eller integrationen autentificerer sig mod WMS eller WFS.
+
+Læs videre i [Tjenester og API](/gc2/skemaindstillinger/database/tjenester-og-api).
+
+### Hvad bruger Vidi adgangen til?
+
+Flere funktioner i Vidi afhænger direkte af denne opsætning, blandt andet:
+
+- login og session
+- editor-funktioner
+- adgang til låste lag
+- læsning og skrivning via services
+
+## Anbefalet drift
+
+1. Giv brugere mindst mulig nødvendig adgang
+2. Brug nedarvning eller grupper hvor det giver mening
+3. Test altid et lag med en reel slutbrugerrolle
+4. Dokumenter hvilke lag der er offentlige, låsbare eller redigerbare

@@ -1,0 +1,60 @@
+---
+title: QGIS og eksterne datakilder
+description: Vælg den rigtige forbindelse, når du skal se eller rette GC2's lag i QGIS, og find vej til eksterne data i GC2
+sidebar:
+  order: 1
+---
+
+{/* Afprøvet i GC2 2026.12.0 og QGIS 4.4.1 i en midlertidig GC2. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+QGIS kan hente GC2's lag på flere måder. Hvilken du skal vælge, afhænger af, om du vil se laget eller rette i det, og om GC2's regler for adgang og redigering skal gælde.
+
+:::note[Krævet adgang]
+Du skal have et login til GC2, hvis laget kræver login, eller hvis du vil rette i det. Direkte adgang til databasen kræver et login til PostgreSQL fra serveradministratoren.
+:::
+
+## Hvilken forbindelse skal jeg bruge?
+
+| Forbindelse i QGIS | Det får du | Kan rette data |
+|---|---|---|
+| **WFS** | Objekterne med alle felter | Ja, gennem GC2 |
+| **WMS** | Kortbilleder, tegnet som i GC2's kort | Nej |
+| **WMTS** | Kortbilleder fra lagets tile cache | Nej |
+| **OGC API - Objekter** | Objekterne med alle felter | Nej |
+| **PostgreSQL** | Tabellerne direkte i databasen | Ja, uden om GC2 |
+
+Retter du gennem WFS, tjekker GC2 lagets privilegier og authentication, **Skrivebar** og workflow, og GC2 gemmer versioner og rydder lagets tile cache. Retter du direkte i databasen, sker intet af det.
+
+Det anbefales at bruge WFS, når du skal rette data, og WMS, når du bare skal se laget, som det ser ud i Vidi.
+
+## Artiklerne
+
+1. [Ret data i QGIS med WFS](/gc2/qgis-og-eksterne-datakilder/ret-data-med-wfs): opret forbindelsen, hent laget, ret og gem, og se hvad GC2 tjekker.
+2. [Vis lag i QGIS](/gc2/qgis-og-eksterne-datakilder/vis-lag-i-qgis): WMS, WMTS og OGC API - Objekter.
+3. [Direkte adgang til databasen](/gc2/qgis-og-eksterne-datakilder/direkte-adgang-til-databasen): hvad der sker, når QGIS taler direkte med PostgreSQL, og hvordan en ny tabel bliver til et lag.
+
+## Hvilket login?
+
+GC2's tjenester bruger HTTP Basic. QGIS kalder det **Basis** i forbindelsens **Godkendelse**:
+
+- Som sub-bruger skriver du dit sub-brugernavn, f.eks. `lilly`.
+- Som databaseejer skriver du databasens navn, f.eks. `kommune`.
+- Som password kan du bruge dit almindelige GC2-password eller det særskilte password fra dialogen **Tjenester**.
+
+Adresserne og det særskilte password står i dialogen **Tjenester**, se [Tjenester og API](/gc2/skemaindstillinger/database/tjenester-og-api).
+
+Et lag med authentication **Write** kan læses uden login. Et lag med **Read/write** kræver login, også for at se det. Se [Authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication#authentication).
+
+## Eksterne data i GC2
+
+Den anden vej, hvor data udefra skal vises i GC2 og Vidi, er beskrevet andre steder:
+
+| Opgave | Se |
+|---|---|
+| Vis kortbilleder fra en anden WMS, f.eks. Datafordeleren, som et lag i GC2 | [Vis et lag fra en anden WMS](/gc2/skemaindstillinger/database/avancerede-lagindstillinger#vis-et-lag-fra-en-anden-wms) |
+| Hent data fra en webadresse efter en fast tidsplan | [Scheduler](/gc2/skemaindstillinger/scheduler) |
+| Importér en fil én gang | [Opret og importer lag](/gc2/skemaindstillinger/database/opret-og-importer-lag) |
+| Vis et udsnit af en tabel eller saml flere tabeller | [Database view](/gc2/skemaindstillinger/database/opret-og-importer-lag#database-view) |
+| Style et lag i QGIS og brug stilen i GC2 | [QML-styling fra QGIS](/gc2/skemaindstillinger/kort/qml-og-qgis-styling) |

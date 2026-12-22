@@ -1,0 +1,90 @@
+---
+title: SVG- og billedsymboler
+description: Brug dine egne ikoner som SVG- eller PNG-filer, og hvor filerne kan ligge
+---
+
+import symbolSvg from '../../resources/gc2-kort-svg-1-symbol.svg?url';
+import resultatSvg from '../../resources/gc2-kort-svg-2-resultat.svg?url';
+import vidiImg from '../../resources/vidi-kort-svg-resultat.png';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Ud over de indbyggede symboler kan et punkt tegnes med dit eget ikon. Ikonet er en SVG- eller PNG-fil, som ligger på en webadresse. Du skriver adressen i feltet **Symbol** på fanen <MenuPath items="Symbols" />, og GC2 henter filen, når laget tegnes.
+
+## Krav til filen og adressen
+
+- Filen skal være en SVG eller en PNG. SVG anbefales, fordi den er skarp i alle størrelser.
+- Adressen skal starte med `http://` eller `https://`.
+- GC2-serveren skal kunne hente filen uden login. Det er GC2-serveren, ikke brugerens browser, der henter filen.
+- Ikonets egne farver bruges. **Color** og **Outline color** har ingen virkning på et SVG- eller billedsymbol.
+
+:::caution[En forkert adresse gør laget tomt]
+Kan GC2 ikke hente filen, f.eks. fordi adressen er stavet forkert, fejler hele laget. WMS'en svarer med en fejl i stedet for et kortbillede, og laget er tomt i kortet og i Vidi. Kontrollér adressen i en browser, før du gemmer.
+:::
+
+## Hvor kan ikonerne ligge?
+
+Det er op til den enkelte organisation, hvor ikonerne ligger. Nogle enkle muligheder:
+
+| Sted | Adresse, f.eks. | Godt at vide |
+| --- | --- | --- |
+| En bucket med offentlig læseadgang, f.eks. en S3-bucket til statiske filer | `https://static.example.dk/ikoner/baal.svg` | Velegnet, hvis organisationen i forvejen har en bucket til statiske filer. Kun mappen med ikoner skal være offentlig. |
+| Et offentligt GitHub-repository | `https://raw.githubusercontent.com/organisation/kortikoner/main/baal.svg` | Gratis og med historik over ændringerne. Repositoryet skal være offentligt. |
+| GitHub Pages | `https://organisation.github.io/kortikoner/baal.svg` | Som ovenfor, men med en pænere adresse |
+| Organisationens egen webserver | `https://www.example.dk/kortikoner/baal.svg` | En mappe, som webserveren viser uden login |
+
+Det anbefales at samle ikonerne i én mappe og give filerne korte navne uden mellemrum og uden æ, ø og å.
+
+### Når du retter et ikon
+
+GC2 gemmer en kopi af hver fil, første gang den hentes, og bruger kopien bagefter. Retter du en fil og beholder navnet, kan kortet derfor blive ved med at vise det gamle ikon. Giv i stedet den rettede fil et nyt navn, f.eks. `baal-v2.svg`, ret adressen i **Symbol**, og tryk på <MenuPath items="Opdater" />.
+
+## Eksempel: Ikoner for bålhytter og bålpladser
+
+Laget `balpladser_2026` har to klasser fra [Klasser og udtryk](/gc2/skemaindstillinger/kort/klasser-og-udtryk#eksempel-vis-bålhytter-i-en-anden-farve): `Bålhytter` og `Bålpladser`. I eksemplet får de hvert sit ikon:
+
+- `https://static.example.dk/ikoner/hytte.svg` til bålhytterne
+- `https://static.example.dk/ikoner/baal.svg` til de andre bålpladser
+
+### Sæt ikonet på klassen
+
+1. Vælg laget under <MenuPath items="Kort" />, og klik på den klasse, der skal have et ikon. I eksemplet er det `Bålhytter`.
+2. Klik på fanen <MenuPath items="Symbols" />, og klik på symbolet.
+3. Skriv adressen på ikonet i **Symbol** og ikonets højde i pixel i **Size**, f.eks. `24`. Er **Size** tomt, bruges filens egen størrelse.
+4. Tøm **Color**, **Outline color** og **Line width**. De bruges ikke til ikoner.
+5. Tryk på <MenuPath items="Opdater" />.
+
+<figure class="centered-figure">
+  <img src={symbolSvg} alt="Klassen Bålhytter er valgt, og fanen Symbols er åben. Symbol er https://static.example.dk/ikoner/hytte.svg, og Size er 24. Klassen, symbolet og de to felter er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>Adressen til ikonet skrives i feltet Symbol.</figcaption>
+</figure>
+
+Gør det samme for de andre klasser, der skal have et ikon. I eksemplet får `Bålpladser` ikonet `baal.svg`.
+
+### Kontrollér resultatet
+
+Kortet i GC2 tegner nu bålpladserne med de nye ikoner:
+
+<figure class="centered-figure">
+  <img src={resultatSvg} alt="Kortet i GC2 med bålpladserne tegnet som runde ikoner: to brune med et hus og fire orange med et bål" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Bålhytterne har et hus, de andre bålpladser et bål.</figcaption>
+</figure>
+
+Laget vises som tiles i Vidi, så Vidi viser de samme ikoner:
+
+<figure class="centered-figure">
+  <img src={vidiImg.src} alt="Vidi over Silkeborg med bålpladserne som runde ikoner og deres navne over" style={{ width: '100%' }} />
+  <figcaption>Ikonerne i Vidi. Baggrundskort © OpenStreetMap-bidragydere.</figcaption>
+</figure>
+
+Labels står over ikonet ligesom før. Er ikonet større end symbolet var, kan du gøre **Offset Y** på labelen mere negativ, f.eks. `-14`, så teksten ikke rører ikonet. Se [Labels](/gc2/skemaindstillinger/kort/labels).
+
+## Ikonet fra et felt
+
+I stedet for én klasse pr. ikon kan adressen ligge i et felt i laget. Skriv feltets navn i firkantede parenteser i **Symbol**, f.eks. `[ikon]`. Så tegner én klasse hvert objekt med det ikon, der står i feltet.
+
+Det er praktisk, når der er mange forskellige ikoner, eller når redaktørerne selv skal kunne vælge ikonet. Til gengæld vises ikonerne ikke hver for sig i signaturforklaringen. Er en adresse i feltet forkert, gælder advarslen ovenfor.
+
+## Ikoner i QGIS-styling
+
+Bruger laget QML-styling fra QGIS, er det QGIS Server, der tegner laget. Se [QML-styling fra QGIS](/gc2/skemaindstillinger/kort/qml-og-qgis-styling#svg-ikoner) for, hvordan ikonerne skal angives der.

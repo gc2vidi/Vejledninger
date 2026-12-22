@@ -5,6 +5,7 @@ sidebar:
   order: 2
 ---
 import lagstyringLaggrupperImg from '../resources/vidi-menu-lagstyring-laggrupper.gif';
+import lagstyringTaendSlukImg from '../resources/vidi-menu-lagstyring-taend-sluk.gif';
 import lagstyringSoegImg from '../resources/vidi-menu-lagstyring-soeg.png';
 import lagstyringGennemsigtighedImg from '../resources/vidi-menu-lagstyring-gennemsigtighed.png';
 import lagstyringLabelsImg from '../resources/vidi-menu-lagstyring-labels.png';
@@ -16,8 +17,11 @@ import lagstyringOmrokeringImg from '../resources/vidi-menu-lagstyring-omrokerin
 import lagstyringInfoImg from '../resources/vidi-menu-lagstyring-info.gif';
 import lagstyringLagFilterImg from '../resources/vidi-menu-lagstyring-lagfilter.gif';
 import lagstyringDownloadImg from '../resources/vidi-menu-lagstyring-download.png';
+import lagstyringMenuSvg from '../resources/vidi-menu-lagstyring-menu.svg?url';
+import lagstyringTabelSvg from '../resources/vidi-menu-lagstyring-tabel.svg?url';
+import lagstyringLagtypeSvg from '../resources/vidi-menu-lagstyring-lagtype.svg?url';
 
-
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: lagfilteret, ikonerne ved laget, Skift lagtype, værktøjerne for hver lagtype, Tabel view med en række uden geometri, Load strategi og Vis kortudsnit af valgte. Gennemsigtighed virker ikke på Vector tile-lag. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
@@ -38,9 +42,9 @@ Lag er organiseret i laggrupper.
 2. Klik på **afkrydsningsfeltet** ved gruppenavnet for at tænde/slukke alle lag i gruppen på én gang
 
 :::note[Konfiguration]
-Afkrydsningsfeltet ved laggruppen er en kørselskonfiguration, kontakt din administrator hvis denne skal tilføjes til jeres opsætning.
+Afkrydsningsfeltet ved laggruppen styres i Vidi-konfigurationen. Kontakt din administrator, hvis det skal tilføjes til jeres opsætning.
 
-[Læs mere om kørselskonfigurationer i GC2 →](/gc2/)
+[Læs mere om showLayerGroupCheckbox i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#showlayergroupcheckbox)
 :::
 
 :::tip[Godt at vide]
@@ -48,12 +52,8 @@ Laggrupper kan have undergrupper. Fold grupperne ud for at se hele strukturen.
 :::
 
 <figure class="centered-figure">
-  <img 
-    src={lagstyringLaggrupperImg.src} 
-    alt="Laggrupper med undergrupper" 
-    style={{ width: '500px', maxWidth: '100%' }} 
-  />
-  <figcaption>Laggrupper med undergrupper</figcaption>
+  <img src={lagstyringLaggrupperImg.src} alt="Animation: Et klik på gruppen Beskyttelseslinjer folder den ud, og et klik på pilen folder undergruppen Vand ud. Et klik i afkrydsningsfeltet ved Vand tænder undergruppens tre lag, og tallet ved Beskyttelseslinjer bliver 3 / 4" style={{ width: '420px', maxWidth: '100%' }} />
+  <figcaption>Undergruppen Vand foldes ud, og dens afkrydsningsfelt tænder alle tre lag.</figcaption>
 </figure>
 
 
@@ -61,28 +61,40 @@ Laggrupper kan have undergrupper. Fold grupperne ud for at se hele strukturen.
 
 1. Klik på laggruppen hvor laget er placeret – laggruppen udvides og alle lag kan tændes/slukkes
 2. Find laget i laggruppen
-3. Klik på **afkrydsningsfeltet** ved siden af lagnavnet
+3. Klik på **kontakten** ved siden af lagnavnet
 4. Laget tændes eller slukkes i kortet
 
-![Laglisten med afkrydsningsfelter](../resources/vidi-menu-lagstyring-taend-sluk.gif)
-*Laglisten med afkrydsningsfelter*
+<figure class="centered-figure">
+  <img src={lagstyringTaendSlukImg.src} alt="Animation: Gruppen Beskyttet natur foldes ud. Et klik på kontakten ved Fredede områder tænder laget, og de fredede områder vises i kortet. Et klik til slukker laget igen" style={{ width: '800px', maxWidth: '100%' }} />
+  <figcaption>Fredede områder tændes og slukkes igen.</figcaption>
+</figure>
 
 
 ## Lagfilter
 
-Øverst i lagstyringen, er der et filter som kan bruges til hurtigt at finde et specifikt lag, hvis du ikke kan huske, hvilken laggruppe det er placeret i. Indtast hele eller dele af lagnavnet.
+Øverst i lagstyringen er der et felt, som finder lag på navnet. Brug det, hvis du ikke kan huske, hvilken laggruppe et lag ligger i.
+
+1. Skriv hele eller en del af lagnavnet i feltet.
+2. Kort efter du holder op med at skrive, viser listen kun de lag, der passer. Grupper og undergrupper med lag, der passer, åbner af sig selv.
+3. Klik på <UiIcon set="bi" name="x-lg" title="Ryd" /> for at se alle lag igen. Grupperne er foldet sammen bagefter.
 
 <figure class="centered-figure">
-  <img 
-    src={lagstyringLagFilterImg.src} 
-    alt="Filtrering af lag" 
-    style={{ width: '450px', maxWidth: '100%' }} 
-  />
-  <figcaption>Filtrering af lag</figcaption>
+  <img src={lagstyringLagFilterImg.src} alt="Animation: I feltet øverst i lagstyringen skrives linjer. Listen viser nu kun gruppen Beskyttelseslinjer med Skovbyggelinjer, Søbeskyttelseslinjer og Åbeskyttelseslinjer, og tallet ved gruppen er 0 / 3. Et klik i gruppens afkrydsningsfelt tænder de tre lag i kortet. Et klik på krydset rydder feltet, og gruppen viser 3 / 5" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Filteret finder tre lag, gruppens afkrydsningsfelt tænder dem, og krydset rydder filteret.</figcaption>
 </figure>
 
-:::note[Bemærk]
-Visningen begrænses til de laggrupper, der matcher din søgning. For at få vist alle lag igen skal du rydde søgefeltet.
+Mens listen er filtreret:
+
+- Tallet ved en gruppe tæller kun de lag, der vises.
+- Afkrydsningsfeltet ved en gruppe tænder og slukker kun de lag, der vises. De andre lag i gruppen bliver, som de er.
+- Passer mere end 100 lag, åbner grupperne ikke af sig selv. Skriv mere af navnet, eller fold grupperne ud.
+
+Teksten i feltet huskes, når du genindlæser siden, og den gemmes i [projekter](/vidi/vidi-menuen/projekter).
+
+:::note[Konfiguration]
+Teksten i det tomme felt er "Filter". Den kan ændres i Vidi-konfigurationen.
+
+[Læs mere om layerTreeFilterPlaceholder i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#layertreefilterplaceholder)
 :::
 
 
@@ -90,18 +102,14 @@ Visningen begrænses til de laggrupper, der matcher din søgning. For at få vis
 
 Der er muligt at opsætte information til hvert lag:
 
-1. Klik på **info-ikonet** ved laget
-2. En tooltip for laget vises
-3. Hvis der er opsat udvidet information om laget, kan du klikke på **info-knappen** for at få yderligere detaljer
+1. Hold musen over **info-knappen** <UiIcon set="bi" name="info-square" title="Info" /> ved laget. En tooltip viser en kort beskrivelse.
+2. Klik på knappen for at åbne et panel med den udvidede beskrivelse.
+3. Klik på krydset øverst i panelet for at komme tilbage til laglisten.
 
 
 <figure class="centered-figure">
-  <img 
-    src={lagstyringInfoImg.src} 
-    alt="Eksempel på laginformation" 
-    style={{ width: '450px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på laginformation med tooltip og udvidet beskrivelse</figcaption>
+  <img src={lagstyringInfoImg.src} alt="Animation: Musen holdes over info-knappen ved Beskyttede naturtyper (§3), og en tooltip viser en kort beskrivelse. Et klik på knappen åbner et panel med lagets kilde, myndighed og dato for opdatering" style={{ width: '420px', maxWidth: '100%' }} />
+  <figcaption>Tooltippen viser den korte beskrivelse, og et klik åbner den udvidede.</figcaption>
 </figure>
 
 
@@ -110,16 +118,71 @@ Laginformation konfigureres i GC2
 
 gennem:
 - **Beskrivelse:** Basis beskrivelse af laget
-- **Meta CKAN:** Udvidet metadata (description) (slet dette når vi har opsat GC2 dokumentation)
+- **Udvidet metadata:** Beskrivelse og ekstra information til brugeren
 
-[Læs mere om opsætning af laginformation i GC2 →](/gc2/)
+[Læs mere om Meta og laginformation i GC2 →](/gc2/skemaindstillinger/database/meta#ckan)
+:::
+
+## Ikoner ved laget
+
+Ved siden af lagnavnet kan der stå et ikon, som fortæller noget om laget. Hold musen over ikonet for at se teksten.
+
+| Ikon | Tekst | Betyder |
+|---|---|---|
+| <UiIcon set="bi" name="eye" title="Laget er synligt" /> | Laget er synligt | Lagets kortbilleder har indhold i kortudsnittet. |
+| <UiIcon set="bi" name="x" title="Laget har fejl" /> | Laget har fejl | Vidi kunne ikke hente lagets kortbillede. |
+| <UiIcon set="bi" name="key-fill" title="Kræver login" /> | | Laget kræver login. Det vises kun, når du er [logget ind](/vidi/extensions/session). |
+| <UiIcon set="bi" name="lock" title="Locked" /> | Locked | Du kan ikke selv tænde laget. Det kan først tændes, når du har filtreret det lag, der henviser til det. |
+| <UiIcon set="bi" name="arrow-up" title="Forældre" /> | Forældre: … | Laget filtreres sammen med de lag, der står i teksten. |
+| <UiIcon set="bi" name="arrow-down" title="Børn" /> | Børn: … | Når du filtrerer laget, filtreres de lag, der står i teksten, også. |
+| <UiIcon set="bi" name="exclamation-triangle-fill" title="Filter skal anvendes før data vises" /> | Filter skal anvendes før data vises | Laget viser først noget, når du har sat et filter på det. |
+
+Til højre for lagnavnet kan der være disse knapper:
+
+- <UiIcon set="bi" name="plus-square" title="Tilføj nyt objekt" /> tilføjer et nyt objekt til laget. Knappen er der kun på lag, der kan redigeres. Se [Editering](/vidi/extensions/editor).
+- <UiIcon set="bi" name="info-square" title="Info" /> viser info om laget. Se [Info om lag](#info-om-lag).
+- En knap med lagtypen skifter lagtype. Se [Skift lagtype](#skift-lagtype).
+- <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> åbner flere værktøjer. Se [Flere værktøjer](#flere-værktøjer).
+
+:::note[Konfiguration]
+Ikonerne kommer af lagets indstillinger i GC2: login af [Authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication), låsen af [Disable check box](/gc2/skemaindstillinger/database/meta#disable-check-box), pilene af [References](/gc2/skemaindstillinger/database/meta#references) og trekanten af **Required** under [Filters](/gc2/skemaindstillinger/database/meta#øvrige-felter).
+:::
+
+## Skift lagtype
+
+Kan et lag vises på flere måder, har det en knap med lagtypen ved siden af <UiIcon set="bi" name="three-dots" title="Flere værktøjer" />. Ikonet på knappen viser den type, laget vises som nu.
+
+1. Klik på knappen med lagtypen.
+2. Vælg en anden type.
+3. Vidi tegner laget igen med den nye type.
+
+<figure class="centered-figure">
+  <img src={lagstyringLagtypeSvg} alt="Knappen med lagtypen ved laget Natura 2000 - habitatområder er åben og viser typerne Vektor, Raster tile, Vector tile og WebGL" style={{ width: '517px', maxWidth: '100%' }} />
+  <figcaption>Natura 2000 - habitatområder kan vises som alle fire typer.</figcaption>
+</figure>
+
+| Type | Ikon | Laget |
+|---|---|---|
+| **Vektor** | <UiIcon set="bi" name="bounding-box" title="Vektor" /> | hentes som objekter og tegnes i browseren. Har bl.a. tabel og Load strategi. |
+| **Raster tile** | <UiIcon set="bi" name="border-all" title="Raster tile" /> | hentes som færdige kortbilleder fra serveren. |
+| **Vector tile** | <UiIcon set="bi" name="paint-bucket" title="Vector tile" /> | hentes som vektortiles og tegnes i browseren. |
+| **WebGL** | <UiIcon set="bi" name="gpu-card" title="WebGL" /> | hentes som objekter og tegnes med grafikkortet. Godt til mange objekter. |
+
+Typen står foran lagnavnet i Vidis adresse, f.eks. `v:natur.fredede_omraader` for Vektor.
+
+Hvilke værktøjer laget har under <UiIcon set="bi" name="three-dots" title="Flere værktøjer" />, afhænger af typen. Se [Flere værktøjer](#flere-værktøjer).
+
+:::note[Konfiguration]
+Hvilke typer et lag kan vises som, og hvilken type det starter som, vælges i GC2.
+
+[Læs mere om lagtyperne i GC2 →](/gc2/teknisk-arkitektur-og-lagvisning/lagtyper-i-vidi)
 :::
 
 ## Omrokering af lag
 
 Du kan ændre rækkefølgen af lag og laggrupper:
 
-1. **Klik og hold** grebsikonet <MenuPath items="⋮⋮" /> på laggruppen eller det enkelte laget
+1. **Klik og hold** grebsikonet <UiIcon set="bi" name="grip-vertical" title="Greb" /> på laggruppen eller det enkelte laget
 2. **Træk** det til den ønskede position
 3. **Slip** for at placere
 
@@ -129,32 +192,51 @@ Lagenes rækkefølge i listen bestemmer også deres visning på kortet:
 - Lag nederst i listen vises **nederst** på kortet
 
 <figure class="centered-figure">
-  <img 
-    src={lagstyringOmrokeringImg.src} 
-    alt="Eksempel på omrokering af lag" 
-    style={{ width: '420px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på omrokering af lag</figcaption>
+  <img src={lagstyringOmrokeringImg.src} alt="Animation: Gruppen Beskyttelseslinjer trækkes i grebet op over Beskyttet natur. Derefter foldes Beskyttet natur ud, og laget Natura 2000 - habitatområder trækkes op over Beskyttede naturtyper (§3)" style={{ width: '420px', maxWidth: '100%' }} />
+  <figcaption>Først flyttes en laggruppe, derefter et lag i gruppen.</figcaption>
 </figure>
 
 :::note[Konfiguration]
 Hvis din webbrowser cache bliver ryddet vil dine valg af lag position blive glemt. Standard rækkefølgen af lag konfigureres i GC2.
 
-[Læs mere om lag konfiguration i GC2 →](/gc2/)
+[Læs mere om lagets grundindstillinger i GC2 →](/gc2/skemaindstillinger/database/lagets-grundindstillinger)
 :::
 
-## Lagmenu
+## Flere værktøjer
 
-Hvert lag har en menu med avancerede funktioner. Aktiver først laget og klik derefter på <MenuPath items="⋯" /> ved siden af lagnavnet for at åbne menuen.
+Hvert lag har flere værktøjer. Tænd først laget, og klik så på <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> ved siden af lagnavnet. Værktøjerne vises under laget.
 
-![Laglisten med afkrydsningsfelter](../resources/vidi-menu-lagstyring-menu.svg)
-*Lag-menuen med alle muligheder*
+<figure class="centered-figure">
+  <img src={lagstyringMenuSvg} alt="Gruppen Beskyttet natur, hvor Flere værktøjer er åbne for Beskyttede naturtyper med fem værktøjer og for Fredede områder med seks værktøjer og tre grå knapper" style={{ width: '486px', maxWidth: '100%' }} />
+  <figcaption>Flere værktøjer for et Raster tile-lag (Beskyttede naturtyper) og et Vektor-lag (Fredede områder).</figcaption>
+</figure>
+
+Hvilke værktøjer laget har, afhænger af [lagtypen](#skift-lagtype):
+
+| Værktøj | Raster tile | Vektor |
+|---|:---:|:---:|
+| <UiIcon set="bi" name="search" title="Søg" /> [Søg](#søgning-i-lag) | ✓ | ✓ |
+| <UiIcon set="bi" name="droplet" title="Gennemsigtighed" /> [Gennemsigtighed](#gennemsigtighed) | ✓ | |
+| <UiIcon set="bi" name="tag" title="Labels" /> [Labels](#labels-etiketter) | ✓ | |
+| <UiIcon set="bi" name="table" title="Tabel view" /> [Tabel view](#tabel-view) | | ✓ |
+| <UiIcon set="bi" name="palette" title="Style function" /> [Style function](#style-function) | | ✓ |
+| <UiIcon set="bi" name="cloud" title="Load strategi" /> [Load strategi](#load-strategi) | | ✓ |
+| <UiIcon set="bi" name="filter" title="Filtre" /> [Filtre](#filtre) | ✓ | ✓ |
+| <UiIcon set="bi" name="download" title="Download" /> [Download](#download) | ✓ | ✓ |
+
+Et WebGL-lag har kun Style function og Filtre. Et Vector tile-lag har bl.a. Style function. Det viser også Gennemsigtighed, men skyderen virker ikke på det.
+
+:::note[Konfiguration]
+Et værktøj kan være åbent fra start, når laget tændes. Det vælges i GC2.
+
+[Læs mere om Open tools i GC2 →](/gc2/skemaindstillinger/database/meta#open-tools)
+:::
 
 ### Søgning i lag
 
 Du kan søge i lagets felter for hurtigt at finde specifikke objekter. Når du aktiverer søgeværktøjet, vises hvilke felter der kan søges i.
 
-1. Klik på <MenuPath items="⋯" /> ved laget
+1. Klik på <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> ved laget
 2. Klik på **forstørrelsesglasiskonet**
 3. Indtast søgeord i søgefeltet og klik <MenuPath items="Søg" />
 4. Kortet zoomer til de fundne objekter, og info-værktøjet aktiveres automatisk så du kan se detaljer
@@ -163,67 +245,135 @@ Du kan søge i lagets felter for hurtigt at finde specifikke objekter. Når du a
 <figure class="centered-figure">
   <img 
     src={lagstyringSoegImg.src} 
-    alt="Søge værktøj i Lag-menuen" 
-    style={{ width: '430px', maxWidth: '100%' }} 
+    alt="Laget Natura 2000 - habitatområder med søgeværktøjet åbent. Gudenå står i søgefeltet, og under det står det søgbare felt Navn" 
+    style={{ width: '484px', maxWidth: '100%' }} 
   />
-  <figcaption>Søge værktøj i Lag-menuen</figcaption>
+  <figcaption>Søgeværktøjet viser, hvilke felter der søges i.</figcaption>
 </figure>
 
 :::note[Konfiguration]
 Hvilke felter der kan søges i, konfigureres i GC2 af administratoren.
 
-[Læs mere om felt konfiguration  i GC2 →](/gc2/).
+[Læs mere om tabelstruktur og felter i GC2 →](/gc2/skemaindstillinger/database/tabelstruktur-data-og-felter).
 :::
 
 ### Gennemsigtighed
 
 Juster lagets gennemsigtighed:
 
-1. Klik på <MenuPath items="⋯" /> ved laget
-2. Klik på **dråbeikonet**
+1. Klik på <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> ved laget
+2. Klik på **dråbeikonet** <UiIcon set="bi" name="droplet" title="Gennemsigtighed" />
 3. Træk i **gennemsigtighedsskyderen**
 4. Laget bliver mere eller mindre gennemsigtigt
 
 <figure class="centered-figure">
   <img 
     src={lagstyringGennemsigtighedImg.src} 
-    alt="Tilføj gennemsigtighed" 
-    style={{ width: '445px', maxWidth: '100%' }} 
+    alt="Laget Natura 2000 - habitatområder med værktøjet Gennemsigtighed åbent og skyderen omtrent midt på" 
+    style={{ width: '484px', maxWidth: '100%' }} 
   />
-  <figcaption>Tilføj gennemsigtighed</figcaption>
+  <figcaption>Skyderen styrer lagets gennemsigtighed.</figcaption>
 </figure>
 
 ### Labels (etiketter)
 
 Vis tekstlabels på features i laget:
 
-1. Klik på <MenuPath items="⋯" /> ved laget
-2. Klik på **etiketikonet**
+1. Klik på <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> ved laget
+2. Klik på **etiketikonet** <UiIcon set="bi" name="tag" title="Labels" />
 3. Marker eller fjern markeringen i afkrydsningsfeltet "Vis labels" for at tænde eller slukke for labels
 
 <figure class="centered-figure">
   <img 
     src={lagstyringLabelsImg.src} 
-    alt="Tænd/sluk for labels" 
-    style={{ width: '445px', maxWidth: '100%' }} 
+    alt="Laget Natura 2000 - habitatområder med værktøjet Labels åbent og flueben ved Vis labels" 
+    style={{ width: '484px', maxWidth: '100%' }} 
   />
-  <figcaption>Tænd/sluk for labels</figcaption>
+  <figcaption>Vis labels tænder og slukker lagets labels.</figcaption>
 </figure>
 
 :::note[Konfiguration]
 Hvilke labels der vises og hvordan de styles, konfigureres i GC2.
 
-[Læs mere om lag styling og labels  i GC2 →](/gc2/)
+[Læs mere om styling i GC2 →](/gc2/skemaindstillinger/kort/styling)
+:::
+
+### Tabel view
+
+Vis lagets objekter i en tabel under laget. Værktøjet findes kun for Vektor-lag.
+
+1. Klik på <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> ved laget
+2. Klik på **tabelikonet** <UiIcon set="bi" name="table" title="Tabel view" />
+3. Klik på en række for at flytte kortet hen til objektet
+
+Over tabellen kan du vælge, hvilke kolonner der vises, og skifte til en visning med ét kort pr. række.
+
+<figure class="centered-figure">
+  <img src={lagstyringTabelSvg} alt="Tabel view for Fredede områder. Den nederste række, Ny fredning (under behandling), har en overstreget nål foran navnet" style={{ width: '484px', maxWidth: '100%' }} />
+  <figcaption>Rækken Ny fredning har ingen geometri og er mærket med en overstreget nål.</figcaption>
+</figure>
+
+#### Rækker uden geometri
+
+Et lag kan have rækker uden geometri, f.eks. en sag, der endnu ikke er tegnet ind. De kan ikke vises i kortet, men de står i tabellen med en overstreget nål foran og teksten **Ingen geometri**, når du holder musen over rækken.
+
+Når du tænder et lag med sådanne rækker, viser Vidi beskeden "Laget har rækker uden geometri, som ikke vises i kortet. Tænd lagets tabel for at se dem."
+
+:::note[Konfiguration]
+Om kortet også zoomer ind på objektet, når du klikker på en række, vælges i GC2.
+
+[Læs mere om Tables i GC2 →](/gc2/skemaindstillinger/database/meta#tables)
+:::
+
+### Style function
+
+Skift lagets farver og symboler i din egen browser. Ændringen gælder kun for dig, og den gemmes i [projekter](/vidi/vidi-menuen/projekter). Værktøjet kræver kendskab til JavaScript.
+
+1. Klik på <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> ved laget
+2. Klik på **paletikonet** <UiIcon set="bi" name="palette" title="Style function" />
+3. Ret felterne, og klik på **Set**
+
+For et Vektor-lag er felterne **Style function**, **Point-to-layer function**, **Tooltip template**, **Clustering**, **Min zoom** og **Max zoom**. De er udfyldt med lagets indstillinger fra GC2.
+
+For et Vector tile- eller WebGL-lag er der ét felt med en MapLibre-style i JSON, f.eks. `{"fill": {"fill-color": "#2E7D32"}, "line": {"line-color": "#1B5E20"}}`.
+
+:::note[Konfiguration]
+Lagets egen stil sættes i GC2.
+
+[Læs mere om Style function i GC2 →](/gc2/skemaindstillinger/database/meta#style-function)
+
+[Læs mere om MapLibre-styles i Lagtyper i Vidi →](/gc2/teknisk-arkitektur-og-lagvisning/lagtyper-i-vidi#mvt)
+:::
+
+### Load strategi
+
+Vælg, hvordan Vidi henter et Vektor-lag:
+
+1. Klik på <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> ved laget
+2. Klik på **skyikonet** <UiIcon set="bi" name="cloud" title="Load strategi" />
+3. Slå **Dynamisk load** til eller fra
+
+| Dynamisk load | Vidi henter |
+|---|---|
+| Fra | Lagets objekter én gang, når laget tændes. |
+| Til | Kun objekterne i kortudsnittet. Vidi henter igen, når du flytter kortet. Godt til store lag. |
+
+De tre grå knapper til højre for værktøjerne, **Hent data fra server**, **Hent data fra cache** og **Genindlæs eksisterende cache for lag**, hører til offline-brug af Vidi.
+
+:::note[Konfiguration]
+Standarden for laget vælges i GC2 under **Load strategy**.
+
+[Læs mere om Vector settings i GC2 →](/gc2/skemaindstillinger/database/meta#vector-settings)
 :::
 
 ### Filtre
 
 Filtrering gør det muligt at vise kun de objekter i laget, der opfylder bestemte kriterier.
 
-**Simpelt filter**
+#### Simpelt filter
 
-1. Klik på <MenuPath items="⋯" /> ved laget
-2. Klik på **tragtikonet**
+1. Klik på <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> ved laget
+2. Klik på **tragtikonet** <UiIcon set="bi" name="filter" title="Filtre" />
 3. **Vælg felt** du vil filtrere på
 4. **Vælg operator** (afhænger af feltets datatype):
    - **Tekst:** <Key items="=" /> (lig med), <Key items="<>" /> (ikke lig med), <Key items="like" /> (indeholder)
@@ -234,26 +384,30 @@ Filtrering gør det muligt at vise kun de objekter i laget, der opfylder bestemt
 <figure class="centered-figure">
   <img 
     src={lagstyringFiltreEksImg.src} 
-    alt="Eksempel på tilføjelse af filter" 
+    alt="Laget Beskyttede naturtyper tændes, og filteret Naturtype = Mose tilføjes og anvendes. Filter editor viser SQL'en" 
     style={{ width: '450px', maxWidth: '100%' }} 
   />
-  <figcaption>Eksempel på tilføjelse af filter</figcaption>
+  <figcaption>Filteret Naturtype = Mose. Til sidst viser Filter editor det samme filter som SQL.</figcaption>
 </figure>
 
-**Avanceret filter**
+Klik på <MenuPath items="Vis kortudsnit af valgte" /> for at zoome kortet ind på de objekter, filteret viser. Knappen er grå, så længe laget ikke er filtreret.
+
+Et filtreret lag har et rødt mærke på **tragtikonet** <UiIcon set="bi" name="filter" title="Filtre" />.
+
+#### Avanceret filter
 
 Man kan opbygge avanceret filtre ved at kombinere flere betingelser for at lave mere præcise filtre:
 
 Tilføj flere betingelser:
-1. Klik på <MenuPath items="+" /> for at tilføje en ny betingelse
+1. Klik på <UiIcon set="bi" name="plus" title="Tilføj betingelse" /> for at tilføje en ny betingelse
 2. Vælg felt, operator og værdi
 3. Gentag for at tilføje flere betingelser
 
 Vælg hvordan betingelser skal kombineres:
 - **AND** – Alle betingelser skal være opfyldt (strengere filter)
-  - *Eksempel: Type = "Kontraventil" AND Diameter > 100 viser kun store kontraventiler*
+  - *Eksempel: Naturtype = "Mose" AND Besigtiget >= 01-01-2020 viser kun moser, der er besigtiget siden 2020*
 - **OR** – Mindst én betingelse skal være opfyldt (bredere filter)
-  - *Eksempel: Status = "Defekt" OR Status = "Til udskiftning" viser begge statusser*
+  - *Eksempel: Naturtype = "Sø" OR Naturtype = "Mose" viser både søer og moser*
 
 Opret blokke (grupper af betingelser):
 1. Klik på pil ned ikonet (efter <MenuPath items="+" />)
@@ -261,7 +415,7 @@ Opret blokke (grupper af betingelser):
 3. Blokken får sin egen AND/OR-indstilling
 4. Kombiner blokke med andre betingelser for komplekse filtre
 
-**Filter editor**
+#### Filter editor
 
 Filter editoren er til administratorer og erfarne brugere med SQL-kendskab:
 
@@ -272,10 +426,10 @@ Filter editoren er til administratorer og erfarne brugere med SQL-kendskab:
 <figure class="centered-figure">
   <img 
     src={lagstyringFilterAvanceretImg.src} 
-    alt="Filter opbygger med blokke og Filter editor" 
+    alt="Filteret Naturtype = Mose kombineres med AND og en blok med OR: Besigtiget fra 01-01-2020 eller Status = Forslag. Filter editor viser SQL'en" 
     style={{ width: '450px', maxWidth: '100%' }} 
   />
-  <figcaption>Eksempel på avanceret filter med AND/OR og blokke samt filter editor</figcaption>
+  <figcaption>Moser, der enten er besigtiget siden 2020 eller har status Forslag. Blokken har sin egen OR.</figcaption>
 </figure>
 
 :::note[Bemærk]
@@ -283,40 +437,40 @@ Filter editoren bruger feltnavnet fra databasen – ikke de visningsnavne (alias
 :::
 
 
-**Standard filtre**
+#### Standardfiltre
 :::note[Konfiguration]
-Standard filtre konfigureres i GC2.
+Standardfiltre konfigureres i GC2.
 
-[Læs mere om filter konfiguration  i GC2 →](/gc2/)
+[Læs mere om filterkonfiguration i GC2 →](/gc2/skemaindstillinger/database/meta#filter-config)
 :::
 
-Det er muligt at definere standard filtre, der vil være parate til brug når filter menuen anvendes. Derved skal der blot skrives værdier i filtrene og klikkes <MenuPath items="Anvend" />.
+Et lag kan have filterrækker, der er gjort klar på fanen <MenuPath items="Vilkårlig" />. Du skal kun udfylde værdien og klikke på <MenuPath items="Anvend" />.
 
 <figure class="centered-figure">
   <img 
     src={lagstyringFilterConfigImg.src} 
-    alt="Eksempel på standard filtre" 
+    alt="Fanen Vilkårlig med de forudindstillede rækker Naturtype lig med og Besigtiget større end eller lig med" 
     style={{ width: '450px', maxWidth: '100%' }} 
   />
-  <figcaption>Eksempel på standard filtre</figcaption>
+  <figcaption>Rækkerne Naturtype og Besigtiget er gjort klar. Naturtype har en rulleliste med værdierne.</figcaption>
 </figure>
 
-**Foruddefineret filtre**
+#### Foruddefinerede filtre
 :::note[Konfiguration]
-Foruddefineret filtre konfigureres i GC2.
+Foruddefinerede filtre konfigureres i GC2.
 
-[Læs mere om filter konfiguration  i GC2 →](/gc2/)
+[Læs mere om filterkonfiguration i GC2 →](/gc2/skemaindstillinger/database/meta#predefined-filters)
 :::
 
-Det er muligt at foruddefinere filtre. Dette giver en eller flere tjekbokse med de foruddefinerede filtre. Hvis der er opsat foruddefinerede filtre, vil der være to faner: en for <MenuPath items="Foruddefineret" /> og en for <MenuPath items="Vilkårlig" />.
+Foruddefinerede filtre er navngivne filtre, som du slår til og fra med et flueben på fanen <MenuPath items="Foruddefineret" />. Når laget tændes, er alle filtrene slået til, og laget viser de objekter, der passer på mindst ét af dem. Slår du alle filtrene fra, vises hele laget.
 
 <figure class="centered-figure">
   <img 
     src={lagstyringFilterPredefinedImg.src} 
-    alt="Eksempel på foruddefinerede filtre" 
+    alt="Fanen Foruddefineret med fluebenene Sø og Mose" 
     style={{ width: '450px', maxWidth: '100%' }} 
   />
-  <figcaption>Eksempel på foruddefinerede filtre</figcaption>
+  <figcaption>Filtrene Sø og Mose er slået til, så laget kun viser søer og moser.</figcaption>
 </figure>
 
 
@@ -325,23 +479,23 @@ Det er muligt at foruddefinere filtre. Dette giver en eller flere tjekbokse med 
 
 Download lagdata i forskellige formater:
 
-1. Klik på <MenuPath items="⋯" /> ved laget
-2. Klik på **download** ikonet
+1. Klik på <UiIcon set="bi" name="three-dots" title="Flere værktøjer" /> ved laget
+2. Klik på **download**-ikonet <UiIcon set="bi" name="download" title="Download" />
 3. Klik på <MenuPath items="Download" />
-3. Vælg format:
+4. Vælg format:
    - **GeoJSON** - Standard webformat
    - **CSV** - Tabelformat
    - **GeoPackage** - OGC-standard
    - **ESRI Shapefile** - GIS-standard
-4. Filen downloades automatisk når du vælger formatet 
+5. Filen downloades automatisk når du vælger formatet 
 
 <figure class="centered-figure">
   <img 
     src={lagstyringDownloadImg.src} 
-    alt="Download af data" 
-    style={{ width: '450px', maxWidth: '100%' }} 
+    alt="Laget Natura 2000 - habitatområder med menuen Download åben: GeoJSON, CSV, GeoPackage og ESRI Shapefile" 
+    style={{ width: '484px', maxWidth: '100%' }} 
   />
-  <figcaption>Download af data</figcaption>
+  <figcaption>Menuen Download med de fire formater.</figcaption>
 </figure>
 
 :::note[Bemærk]

@@ -1,0 +1,67 @@
+---
+title: Workflow
+description: Lad ændringer i et lag gå gennem forfatter, kontrollant og udgiver, og se hvem der har godkendt hvad
+sidebar:
+  order: 1
+---
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Med workflow skal ændringer i et lag godkendes i op til tre trin, før de er færdige. Hver sub-bruger får en rolle på laget, og GC2 gemmer på hvert objekt, hvem der har oprettet, kontrolleret og udgivet det.
+
+Et eksempel: Lilly registrerer en ny bålplads i laget Bålpladser 2026. Carl kontrollerer den, og Julie udgiver den. Bagefter kan du se på bålpladsen, at Lilly er forfatter, Carl har kontrolleret den, og Julie har udgivet den.
+
+:::note[Krævet adgang]
+Du skal være logget ind som databaseejer for at slå workflow til og tildele roller. Fanen <MenuPath items="Workflow" /> vises kun, når serveradministratoren har slået workflow til for databasen, se [Serverkonfiguration](/gc2/serverkonfiguration).
+:::
+
+## Roller og status
+
+Der er tre roller. Hvert objekt har en status, som viser, hvor langt det er nået:
+
+| Rolle | Gør | Status bagefter |
+|---|---|---|
+| **Author** | Opretter objekter og retter kladder | 1, Drafted (kladde) |
+| **Reviewer** | Kontrollerer kladder | 2, Reviewed (kontrolleret) |
+| **Publisher** | Udgiver objekter | 3, Published (udgivet) |
+
+```mermaid
+flowchart LR
+    A[Author opretter<br/>status 1] --> R[Reviewer kontrollerer<br/>status 2]
+    R --> P[Publisher udgiver<br/>status 3]
+    A -.->|Reviewer springes over| P
+```
+
+En Reviewer eller Publisher godkender ved at rette objektet eller ved at klikke på <MenuPath items="Check feature" /> på fanen <MenuPath items="Workflow" />. Trin kan springes over, så en Publisher kan udgive en kladde direkte.
+
+En sub-bruger uden rolle kan ikke rette i laget, heller ikke med privilegiet **Læse og skrive**. Databaseejeren er uden for workflow. Ejerens ændringer bliver udgivet med det samme.
+
+## Det gør workflow ikke
+
+Workflow styrer, hvem der må rette hvad, og hvem der har godkendt det. Det holder ikke kladderne ude af kortet.
+
+:::caution[Kladder kan ses i Vidi]
+Ser brugerne laget i Vidi som tiles eller som vektorlag, ser de også kladder og kontrollerede objekter, der ikke er udgivet. Det samme gælder GC2's kort og WMS. Kun WFS skjuler kladderne, og kun for sub-brugere, der er logget ind. Se [Hvem kan se kladder?](/gc2/skemaindstillinger/workflow/hvem-kan-se-kladder), som også viser, hvordan kladderne holdes ude af kortet.
+:::
+
+Workflow er heller ikke en fortrydelse. Sletninger skal ikke godkendes. Når en Author sletter sin kladde, eller en Publisher sletter et objekt, er det væk fra kortet med det samme. Det ligger dog stadig i historikken, se [Versionering](/gc2/skemaindstillinger/workflow/versionering).
+
+## Hvornår er workflow en god idé?
+
+Brug workflow, når ændringer skal kontrolleres af en anden, før de er færdige, og I vil kunne se, hvem der har godkendt hvad. F.eks. når frivillige registrerer bålpladser, og kommunen skal kontrollere dem.
+
+Workflow passer dårligt, når:
+
+- de samme brugere både skal rette i eksisterende objekter og oprette nye. En Author kan kun rette kladder, ikke objekter, der er udgivet. Se [Roller og rettigheder](/gc2/skemaindstillinger/workflow/roller-og-rettigheder).
+- I kun har brug for historik. Brug [Versionering](/gc2/skemaindstillinger/workflow/versionering) alene.
+- laget opdateres automatisk, f.eks. med [Scheduler](/gc2/skemaindstillinger/scheduler).
+
+## Artiklerne
+
+| Artikel | Indhold |
+| --- | --- |
+| [Versionering](/gc2/skemaindstillinger/workflow/versionering) | Historik over alle ændringer. Workflow kræver versionering |
+| [Slå workflow til](/gc2/skemaindstillinger/workflow/slaa-workflow-til) | Slå workflow til på et lag, og giv sub-brugerne roller |
+| [Roller og rettigheder](/gc2/skemaindstillinger/workflow/roller-og-rettigheder) | Hvad hver rolle må, og hvilke fejl brugerne får |
+| [Godkend ændringer](/gc2/skemaindstillinger/workflow/godkend-aendringer) | Fanen Workflow, fra kladde til udgivet |
+| [Hvem kan se kladder?](/gc2/skemaindstillinger/workflow/hvem-kan-se-kladder) | Hvad brugerne ser i Vidi, GC2, WMS, WFS og QGIS |

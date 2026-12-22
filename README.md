@@ -107,6 +107,28 @@ Eksempel: **Ctrl** + **Shift** + **G**.
 <Key items="Enter" />
 ```
 
+## UiIcon-komponenten
+
+Viser et rigtigt ikon fra GC2's eller Vidis brugerflade i samme blå boks som `MenuPath`. Ikonerne hentes fra de samme biblioteker, som programmerne selv bruger:
+
+| `set` | Bibliotek | Bruges i |
+|---|---|---|
+| `mui` | Material Icons (`@material-design-icons/svg`) | GC2-kontrolcenteret |
+| `bi` | Bootstrap Icons (`bootstrap-icons`) | Vidi og GC2's loginside |
+| `draw` | Leaflet.draw-sprite (`public/icons/leaflet-draw-spritesheet.svg`) | Vidis tegne- og måleværktøj |
+
+`name` er filnavnet uden `.svg` i bibliotekets mappe (`node_modules/@material-design-icons/svg/filled` eller `node_modules/bootstrap-icons/icons`). For `draw` er `name` en af: `polyline`, `polygon`, `rectangle`, `circle`, `marker`, `edit`, `remove`.
+
+### Brug (MDX)
+
+```mdx
+Klik på blyanten <UiIcon set="mui" name="edit" title="Ret" />
+Klik på <UiIcon set="mui" name="launch" label="Vidi" /> for at åbne kortet
+<UiIcon set="bi" name="trash" title="Slet" />
+```
+
+`label` tilføjer tekst efter ikonet. `title` vises som tooltip og læses af skærmlæsere.
+
 ## Licens
 
 Dette projekt er licenseret under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).

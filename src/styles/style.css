@@ -8,13 +8,34 @@
     --sl-color-accent: rgb(41, 128, 185);
 }
 
-/* Reduce size of all h2 and h3 in docs content */
+/* Give SVG and PNG diagrams a light canvas in dark mode. */
+:root[data-theme='dark'] .sl-markdown-content img:is(
+  [src*='.svg' i],
+  [src*='.png' i]
+) {
+  background: #f2f2f2;
+  border: 1px solid #d8d8d8;
+  border-radius: 6px;
+  padding: 0.75em;
+  box-sizing: content-box;
+  max-width: calc(100% - 1.5em - 2px);
+}
+
+/* Keep content heading levels in a clear descending hierarchy. */
 .sl-markdown-content h2 {
   font-size: 1.75rem;   /* default is ~2rem */
 }
 
 .sl-markdown-content h3 {
   font-size: 1.25rem;  /* default is ~1.5rem */
+}
+
+.sl-markdown-content h4 {
+  font-size: 1.1rem;
+}
+
+.sl-markdown-content h5 {
+  font-size: 1rem;
 }
 
 /* --- IMAGE CENTERING --- */
@@ -31,6 +52,119 @@
   display: block;
   margin-left: auto;
   margin-right: auto;
+}
+
+/* --- IMAGE ZOOM --- */
+
+.sl-markdown-content img.image-zoomable {
+  cursor: zoom-in;
+}
+
+.sl-markdown-content img.image-zoomable:focus-visible {
+  outline: 3px solid var(--sl-color-accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+.image-zoom-dialog {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  max-width: 96vw;
+  max-height: 96vh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  overflow: visible;
+}
+
+.image-zoom-dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+.image-zoom-dialog__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 96vw;
+  max-height: 96vh;
+}
+
+.image-zoom-dialog__image {
+  width: auto;
+  height: auto;
+  max-width: 96vw;
+  max-height: calc(96vh - 4.75rem);
+  object-fit: contain;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 40%);
+}
+
+.image-zoom-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem 1rem;
+  width: 100%;
+  font-size: var(--sl-font-size-sm);
+  text-align: center;
+}
+
+.image-zoom-dialog__caption {
+  max-width: min(70ch, 90vw);
+  margin: 0;
+}
+
+.image-zoom-dialog__link {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.image-zoom-dialog__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 70%);
+  color: #fff;
+  cursor: pointer;
+}
+
+.image-zoom-dialog__close::before,
+.image-zoom-dialog__close::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1rem;
+  height: 2px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.image-zoom-dialog__close::before {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.image-zoom-dialog__close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.image-zoom-dialog__close:focus-visible,
+.image-zoom-dialog__link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
 
 
@@ -95,6 +229,16 @@ p:has(> img:only-child) + p:has(> em:only-child) {
   background: color-mix(in srgb, var(--sl-color-accent), transparent 90%);
 }
 
+/* Dark mode: light pill with dark text (like Key), so the dark Leaflet.draw sprite icons stay visible */
+:root[data-theme='dark'] .sl-markdown-content .menupath{
+  border-color: var(--sl-color-accent);
+  background: color-mix(in srgb, var(--sl-color-accent), white 75%);
+  color: var(--sl-color-accent-low);
+}
+:root[data-theme='dark'] .sl-markdown-content .menupath kbd.menu{
+  color: var(--sl-color-accent-low);
+}
+
 /* Menu items */
 .sl-markdown-content .menupath kbd.menu{
   font: inherit;
@@ -152,4 +296,83 @@ kbd.key {
 .key-combo .sep {
     /* Styling for the '+' separator */
     color: var(--sl-color-text);
+}
+
+/* Visible production specification for documentation media not created yet. */
+.media-placeholder {
+  margin-block: 1.5rem;
+  padding: 1rem 1.15rem;
+  border: 2px dashed color-mix(in srgb, var(--sl-color-accent), transparent 35%);
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--sl-color-accent), transparent 93%);
+}
+
+.media-placeholder__heading {
+  margin-bottom: .65rem;
+  color: var(--sl-color-accent-high);
+  font-weight: 700;
+}
+
+.media-placeholder dl {
+  display: grid;
+  gap: .35rem;
+  margin: 0 0 .75rem;
+}
+
+.media-placeholder dl > div {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  gap: .5rem;
+}
+
+.media-placeholder dt {
+  font-weight: 600;
+}
+
+.media-placeholder dd {
+  margin: 0;
+}
+
+.media-placeholder__instructions > :last-child {
+  margin-bottom: 0;
+}
+
+/* Let Mermaid diagrams blend into the documentation canvas. */
+html[data-theme="light"] .sl-markdown-content pre.mermaid,
+html[data-theme="light"] .sl-markdown-content pre.mermaid[data-processed] {
+  background: #fff !important;
+  border-radius: 0;
+}
+
+html[data-theme="dark"] .sl-markdown-content pre.mermaid,
+html[data-theme="dark"] .sl-markdown-content pre.mermaid[data-processed] {
+  background: var(--sl-color-bg) !important;
+  border-radius: 0;
+}
+
+/* Tables: keep code values and MenuPath pills in the first column (e.g. `Read/write`, Ryd tile cache) on one line */
+.sl-markdown-content td:first-child code,
+.sl-markdown-content td:first-child .menupath {
+  white-space: nowrap;
+}
+
+/* --------------- UiIcon (real GC2/Vidi icons in a MenuPath pill) ------------------- */
+.sl-markdown-content .ui-icon kbd.menu{
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+}
+.sl-markdown-content .ui-icon svg{
+  flex: none;
+}
+/* Leaflet.draw sprite icons: the sprite is 300x30 for a 30px button, so scale everything by --s/30 */
+.sl-markdown-content .ui-icon-draw{
+  --s: 1.5em;
+  display: inline-block;
+  width: calc(var(--s) * 26 / 30);   /* Leaflet.draw buttons are 26px wide in a 30px sprite cell */
+  height: calc(var(--s) * 26 / 30);
+  margin: -0.15em 0;
+  background-repeat: no-repeat;
+  background-size: calc(var(--s) * 10) var(--s);
+  background-position: calc(var(--s) * var(--x) / -30) calc(var(--s) * 2 / -30);
 }

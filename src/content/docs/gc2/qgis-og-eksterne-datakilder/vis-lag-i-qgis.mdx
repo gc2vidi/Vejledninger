@@ -1,0 +1,64 @@
+---
+title: Vis lag i QGIS
+description: Vis GC2's lag i QGIS som kortbilleder med WMS og WMTS, eller som objekter med OGC API - Objekter
+sidebar:
+  order: 3
+---
+
+{/* Afprøvet i GC2 2026.12.0 og QGIS 4.4.1 i en midlertidig GC2. Kendt fejl: WMS i EPSG:25832 uden gemt startudsnit, Mapfile::transformBbox. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Skal du bare se et lag fra GC2 i QGIS, f.eks. som baggrund for dine egne data, er der tre muligheder. Ingen af dem kan rette data. Skal du rette, så se [Ret data i QGIS med WFS](/gc2/qgis-og-eksterne-datakilder/ret-data-med-wfs).
+
+| Forbindelse | Det får du | Vælg den, når |
+|---|---|---|
+| **WMS** | Kortbilleder tegnet med lagets styling i GC2 | Laget skal se ud som i Vidi og vise de nyeste data |
+| **WMTS** | Kortbilleder fra lagets tile cache | Laget er tungt at tegne, og kortet må gerne være i EPSG:3857 |
+| **OGC API - Objekter** | Objekterne med alle felter | Du vil style, filtrere eller analysere objekterne i QGIS |
+
+Alle tre bruger samme login som WFS, se [Hvilket login?](/gc2/qgis-og-eksterne-datakilder#hvilket-login). Et lag med authentication **Read/write** kræver login, og som sub-bruger skal du have privilegier på laget.
+
+## WMS
+
+WMS-adressen er OWS-adressen fra dialogen **Tjenester**, f.eks. `https://kort.example.dk/ows/kommune/natur/`. Én forbindelse giver adgang til alle lag i skemaet.
+
+1. Åbn <MenuPath items="Lag > Datakilde-håndtering" />, og vælg <MenuPath items="WMS/WMTS" />.
+2. Klik på <MenuPath items="Ny" />, giv forbindelsen et **Navn**, og indsæt adressen i **URL**. Udfyld **Basis** under **Godkendelse**, hvis laget kræver login.
+3. Klik på <MenuPath items="OK" /> og derefter på <MenuPath items="Forbind" />.
+4. Vælg laget på fanen **Lag**. Vælg evt. projektion under **Koordinatsystem**.
+5. Klik på <MenuPath items="Tilføj" />.
+
+GC2 tegner kortbillederne ud fra de data, der ligger i tabellen, når QGIS spørger. Ændringer vises derfor med det samme, også ændringer, der er lavet direkte i databasen.
+
+:::caution[Kendt fejl: Laget bliver ikke tilføjet i EPSG:25832]
+Har skemaet ikke et gemt startudsnit, kan QGIS ikke tilføje et WMS-lag fra skemaet i EPSG:25832. QGIS viser ingen fejl, laget kommer bare ikke i lagpanelet.
+
+Der er to løsninger:
+
+- Gem et startudsnit for skemaet med <MenuPath items="Gem extent" /> under <MenuPath items="Kort" />, se [Gem et startudsnit til Vidi](/gc2/skemaindstillinger/kort/lagtrae-og-kortvisning#gem-et-startudsnit-til-vidi). Derefter kan laget tilføjes i EPSG:25832.
+- Vælg EPSG:3857 eller EPSG:4326 under **Koordinatsystem**. QGIS omprojicerer kortbillederne til projektets projektion.
+:::
+
+## WMTS
+
+WMTS henter færdige kortbilleder fra lagets tile cache. Det er hurtigt, men kortbillederne findes kun i EPSG:3857.
+
+1. Opret en ny forbindelse under <MenuPath items="WMS/WMTS" /> som ovenfor, med adressen `https://kort.example.dk/mapcache/kommune/wmts?SERVICE=WMTS&REQUEST=GetCapabilities`. Brug jeres eget domæne og databasens navn.
+2. Klik på <MenuPath items="Forbind" />, og vælg fanen **Tile-sæt**.
+3. Vælg laget uden endelse, f.eks. `natur.balpladser_2026`. Linjerne, der ender på `.mvt` og `.json`, er andre formater end kortbilleder.
+4. Klik på <MenuPath items="Tilføj" />.
+
+Kortbillederne kan være gamle. GC2 rydder lagets tile cache, når data rettes gennem GC2, men ikke når de rettes direkte i databasen. Se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache).
+
+## OGC API - Objekter
+
+OGC API - Objekter giver objekterne med alle felter, ligesom WFS, men laget kan ikke redigeres i QGIS. Adressen dækker hele databasen, ikke kun ét skema: `https://kort.example.dk/api/v4/ogc/database/kommune`.
+
+1. Åbn <MenuPath items="Lag > Datakilde-håndtering" />, og vælg <MenuPath items="WFS / OGC API - Objekter" />.
+2. Klik på <MenuPath items="Ny" />, giv forbindelsen et **Navn**, og indsæt adressen i **URL**. Udfyld **Basis** under **Godkendelse**, hvis du skal se lag, der kræver login.
+3. Klik på <MenuPath items="Undersøg" /> ud for **Version**. QGIS vælger **OGC API - Objekter**.
+4. Klik på <MenuPath items="OK" /> og derefter på <MenuPath items="Forbind" />. Listen viser alle de lag i databasen, du har adgang til, med skemaet foran navnet, f.eks. `natur.balpladser_2026`.
+5. Vælg laget, og klik på <MenuPath items="Tilføj" />.
+
+Er laget versioneret, viser OGC API - Objekter kun de gældende udgaver. Mere om OGC API - Objekter, som GC2 kalder OGC API Features, står under [GC2's API'er](/gc2/api#ogc-api-features).

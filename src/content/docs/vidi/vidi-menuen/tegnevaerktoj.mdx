@@ -1,377 +1,179 @@
 ---
 title: Tegneværktøj
-description: Tegn linjer, arealer, punkter og annotationer på kortet
+description: Tegn linjer, flader, markører og kommentarer på kortet, og ret, mål og gem tegningerne
 sidebar:
   order: 7
 ---
-import tegnevaerktojImg from '../resources/vidi-menu-tegnevaerktoej.gif';
-import tegnevaerktojVaerktoejerImg from '../resources/vidi-menu-tegnevaerktoej-vaerktoejer.svg';
-import tegnevaerktojLinjeImg from '../resources/vidi-menu-tegnevaerktoej-linje.gif';
-import tegnevaerktojFladeImg from '../resources/vidi-menu-tegnevaerktoej-flade.gif';
-import tegnevaerktojRektangelImg from '../resources/vidi-menu-tegnevaerktoej-rektangel.gif';
-import tegnevaerktojCirkelImg from '../resources/vidi-menu-tegnevaerktoej-cirkel.gif';
-import tegnevaerktojMarkoerImg from '../resources/vidi-menu-tegnevaerktoej-markoer.gif';
-import tegnevaerktojKommentarImg from '../resources/vidi-menu-tegnevaerktoej-kommentar.gif';
-import tegnevaerktojRedigerImg from '../resources/vidi-menu-tegnevaerktoej-rediger.gif';
-import tegnevaerktojSletImg from '../resources/vidi-menu-tegnevaerktoej-slet.gif';
-import tegnevaerktojStilarterImg from '../resources/vidi-menu-tegnevaerktoej-stilarter.gif';
-import tegnevaerktojAEndreStilarterImg from '../resources/vidi-menu-tegnevaerktoej-aendre-stilarter.gif';
-import tegnevaerktojStilarterMaalImg from '../resources/vidi-menu-tegnevaerktoej-stilarter-maal.gif';
+import vaerktoejerSvg from '../resources/vidi-menu-tegnevaerktoej-vaerktoejer.svg?url';
+import tegnGif from '../resources/vidi-menu-tegnevaerktoej-tegn.gif?url';
+import typerImg from '../resources/vidi-menu-tegnevaerktoej-typer.png?url';
+import retGif from '../resources/vidi-menu-tegnevaerktoej-ret.gif?url';
+import sletGif from '../resources/vidi-menu-tegnevaerktoej-slet.gif?url';
+import stilarterImg from '../resources/vidi-menu-tegnevaerktoej-stilarter.png?url';
+import skiftStilGif from '../resources/vidi-menu-tegnevaerktoej-skift-stil.gif?url';
+import maalImg from '../resources/vidi-menu-tegnevaerktoej-maal.png?url';
+import tabelImg from '../resources/vidi-menu-tegnevaerktoej-tabel.png?url';
 
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: alle seks værktøjer, knapperne ved værktøjerne, Annuller i dialogen for kommentarer, ret og slet, stilarter på nye og eksisterende tegninger, Mål og Totalmål i m, m2 og ha, tabellen og filen fra GeoJson. Ikke afprøvet: Mål i km og km2, print og projekter med tegninger og at åbne GeoJSON-filen i et andet program. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
 ## Hvad er tegneværktøjet?
 
-Tegneværktøjet gør det muligt at tegne forskellige objekter direkte på kortet. Du kan tegne linjer, arealer, rektangler, cirkler, punkter og tekstkommentarer.
+Med tegneværktøjet tegner du linjer, flader, markører og kommentarer direkte på kortet. Tegningerne kommer med, når du laver et [print](/vidi/vidi-menuen/print).
 
-![Vidi-menuen - tegneværktøjer](../resources/vidi-menu-tegnevaerktoejer.svg)
-*Vidi-menuen - tegneværktøjer*
+![Vidi-menuen med Tegneværktøj markeret](../resources/vidi-menu-tegnevaerktoejer.svg)
+*Tegneværktøj i Vidi-menuen*
 
-:::tip[Godt at vide]
-Tegninger vil også fremgå på PDF-print, så du kan dokumentere dine markeringer og noter.
+:::caution[Tegneværktøjet er ikke måleværktøjet]
+Skal du kun måle en afstand eller et areal, så brug [Måleværktøj](/vidi/vaerktojslinjen/maalevaerktoj) i værktøjslinjen til højre. Du kan kun rette og slette en tegning i det værktøj, du lavede den med.
 :::
 
-:::caution[Vigtigt: Tegneværktøj ≠ Måleværktøj]
-Vidi har **to forskellige** tegneværktøjer:
+## Åbn tegneværktøjet
 
-- **Tegneværktøjet** (i Vidi-menuen til venstre) – til generel tegning på kortet
-- **Måleværktøjet** (i værktøjslinjen til højre) – til målinger med automatisk beregning
+Klik på <UiIcon set="bi" name="pencil" title="Tegn" /> **Tegn** i Vidi-menuen. Værktøjerne vises oven på kortet, lige til venstre for værktøjslinjen:
 
-Disse værktøjer er **ikke kompatible**. Du kan kun ændre eller slette objekter i det værktøj, hvor de blev oprettet.
+<figure class="centered-figure">
+  <img src={vaerktoejerSvg} alt="Værktøjerne fra oven: Linje, Flade, Rektangel, Cirkel, Markør, Kommentar, Ændre tegninger og Slet tegninger" style={{ width: '220px', maxWidth: '100%' }} />
+  <figcaption>Værktøjerne i Tegn.</figcaption>
+</figure>
 
-[Læs mere om måleværktøjet →](/vidi/vaerktojslinjen/maalevaerktoj)
+Skifter du til en anden fane i Vidi-menuen, forsvinder værktøjerne. Tegningerne bliver i kortet.
+
+## Tegn på kortet
+
+Klik på et værktøj, og tegn i kortet:
+
+| Værktøj | Sådan gør du |
+|---|---|
+| <UiIcon set="draw" name="polyline" title="Linje" />&nbsp;Linje | Klik for hvert punkt. Klik på det sidste punkt igen for at afslutte. |
+| <UiIcon set="draw" name="polygon" title="Flade" />&nbsp;Flade | Klik for hvert punkt. Klik på det første punkt igen for at lukke fladen. |
+| <UiIcon set="draw" name="rectangle" title="Rektangel" />&nbsp;Rektangel | Hold museknappen nede i det ene hjørne, træk til det modsatte, og slip. |
+| <UiIcon set="draw" name="circle" title="Cirkel" />&nbsp;Cirkel | Hold museknappen nede i midten, træk udad, og slip. |
+| <UiIcon set="draw" name="marker" title="Markør" />&nbsp;Markør | Klik på stedet. |
+| <UiIcon set="bi" name="chat-left-text" title="Kommentar" />&nbsp;Kommentar | Klik på stedet, skriv teksten, og klik på **OK**. |
+
+Mens du tegner en linje eller en flade, er der tre knapper ved værktøjet. **Afslut** gør tegningen færdig, **Slet sidste punkt** fjerner det punkt, du satte sidst, og **Afbryd** smider tegningen væk.
+
+<figure class="centered-figure">
+  <img src={tegnGif} alt="Animation: En linje tegnes med tre klik og afsluttes med et klik på det sidste punkt. Derefter tegnes en flade med fire punkter, som lukkes med et klik på det første. Begge kommer frem i tabellen i panelet" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Først en linje, så en flade.</figcaption>
+</figure>
+
+Værktøjet er stadig slået til bagefter, så du kan tegne flere af samme slags. Klik på **Afbryd**, når du er færdig. Det, du allerede har afsluttet, bliver i kortet. Kommentar slår sig selv fra efter én kommentar.
+
+<figure class="centered-figure">
+  <img src={typerImg} alt="Kort med en linje, en flade, et rektangel, en cirkel, en markør og kommentaren Her skal stien gå" style={{ width: '580px', maxWidth: '100%' }} />
+  <figcaption>En tegning af hver slags.</figcaption>
+</figure>
+
+## Ret tegninger
+
+1. Klik på <UiIcon set="draw" name="edit" title="Ændre tegning" /> **Ændre tegning**. Alle tegninger får hvide håndtag.
+2. Ret tegningerne:
+   - Træk i et håndtag for at flytte et punkt eller ændre størrelsen.
+   - Træk i et svagt håndtag midt på en streg for at tilføje et punkt.
+   - Træk i håndtaget i midten af et rektangel eller en cirkel for at flytte hele tegningen.
+   - Skriv i tekstfeltet for at rette en kommentar.
+3. Klik på **Gem**. Klik på **Afbryd**, hvis du ikke vil beholde rettelserne.
+
+<figure class="centered-figure">
+  <img src={retGif} alt="Animation: Der klikkes på Ændre tegning, og en linje og et rektangel får hvide håndtag. Linjens midterste punkt trækkes et nyt sted hen, og der klikkes på Gem" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Et punkt på linjen flyttes, og rettelsen gemmes.</figcaption>
+</figure>
+
+## Slet tegninger
+
+1. Klik på <UiIcon set="draw" name="remove" title="Slet tegning" /> **Slet tegning**.
+2. Klik på de tegninger, du vil slette.
+3. Klik på **Gem**. Klik på **Afbryd**, hvis du vil have tegningerne tilbage.
+
+<figure class="centered-figure">
+  <img src={sletGif} alt="Animation: Der klikkes på Slet tegning, derefter på et rektangel, som forsvinder fra kortet, og til sidst på Gem. Linjen bliver i kortet" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Rektanglet slettes, og linjen bliver.</figcaption>
+</figure>
+
+:::caution[Slet alle spørger ikke først]
+**Slet alle** sletter alle tegninger med det samme. Du kan ikke fortryde det.
 :::
 
-## Aktiver tegneværktøjet
+## Vælg farve og stregtype
 
-1. Klik på **tegneværktøj-ikonet** i Vidi-menuen
-2. Værktøjet aktiveres og tegneværktøjer vises
+Åbn **Sæt indstillinger for stilarter** i panelet:
 
 <figure class="centered-figure">
-  <img 
-    src={tegnevaerktojImg.src} 
-    alt="Tegneværktøjet" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Tegneværktøjet</figcaption>
+  <img src={stilarterImg} alt="Panelet Tegn med felterne Farve, Type, Tykkelse, Afslutning, Mål, Ender, Endestørrelse, Ender hvor og Totalmål" style={{ width: '484px', maxWidth: '100%' }} />
+  <figcaption>Indstillingerne for stilarter.</figcaption>
 </figure>
 
-3. Vælg herefter det tegneværktøj, du ønsker at bruge.
+| Indstilling | Betydning |
+|---|---|
+| **Farve**, **Type** og **Tykkelse** | Stregens farve og tykkelse, og om den er solid eller stiplet. |
+| **Afslutning** | Om stregen er flad eller rund for enden. |
+| **Ender** | Sætter et pilehoved, et stop, en firkant eller et punkt på linjens ende. Bagefter kan du også vælge **Endestørrelse** og **Ender hvor**: slutning, start eller begge. |
+| **Mål** og **Totalmål** | Skriver længder og arealer på tegningen, se [Vis mål](#vis-mål). |
+
+Det, du vælger, gælder for de tegninger, du laver bagefter. Markører og kommentarer har ingen stil.
+
+### Skift stil på en tegning
+
+En tegning, du allerede har lavet, kan også få den nye stil:
+
+1. Vælg stilen i panelet.
+2. Er et tegneværktøj slået til, så klik på **Afbryd** ved værktøjet.
+3. Klik på tegningen i kortet.
+4. Klik på **Ok** i boksen.
 
 <figure class="centered-figure">
-  <img 
-    src={tegnevaerktojVaerktoejerImg.src} 
-    alt="De forskellige tegneværktøjer" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>De forskellige tegneværktøjer</figcaption>
-</figure>
-
-## Tegn elementer
-
-### Linjer
-
-Tegn linjer med flere mellempunkter:
-
-1. Klik på **linje-ikonet**
-2. **Klik** et sted i kortet for at starte linjen
-3. **Tilføj knudepunkt** ved at klikke på den afdæmpede hvide kasse mellem allerede eksisterende knudepunkter
-4. Brug <MenuPath items="Slet sidste punkt" /> hvis du laver en fejl
-5. **Klik på "Afslut"** eller **klik på det sidst tilføjede punkt** for at afslutte
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojLinjeImg.src} 
-    alt="Tegn linje" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Tegn linje</figcaption>
-</figure>
-
-### Arealer/Flader (polygoner)
-
-Tegn lukkede polygoner:
-
-1. Klik på **polygon-ikonet**
-2. **Klik** et sted i kortet for at starte fladen
-3. **Tilføj knudepunkt** ved at klikke på den afdæmpede hvide kasse mellem allerede eksisterende knudepunkter
-4. Brug <MenuPath items="Slet sidste punkt" /> hvis du laver en fejl
-5. **Klik på det første punkt** for at afslutte og lukke polygonen
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojFladeImg.src} 
-    alt="Tegn flade" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Tegn flade</figcaption>
-</figure>
-
-### Rektangel
-
-Tegn et rektangel:
-
-1. Klik på **rektangel-ikonet**
-2. **Klik og træk** et sted i kortet for at tegne rektanglet
-3. **Slip** for at afslutte
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojRektangelImg.src} 
-    alt="Tegn flade" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Tegn rektangel</figcaption>
-</figure>
-
-### Cirkel
-
-Tegn en cirkel:
-
-1. Klik på **cirkel-ikonet**
-2. **Klik og træk** et sted i kortet for at tegne cirklen
-3. **Slip** for at afslutte
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojCirkelImg.src} 
-    alt="Tegn cirkel" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Tegn cirkel</figcaption>
-</figure>
-
-### Punkt/Markør
-
-Placer en markør på kortet:
-
-1. Klik på **punkt-ikonet**
-2. **Klik** et sted i kortet for at placere punktet
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojMarkoerImg.src} 
-    alt="Tegn markør" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Tegn markør</figcaption>
-</figure>
-
-### Kommentar
-
-Tilføj kommentarer direkte på kortet:
-
-1. Klik på **talebobel-ikonet**
-2. **Klik** et sted i kortet hvor teksten skal placeres
-3. **Indtast tekst** i dialogboksen
-4. **Klik OK**
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojKommentarImg.src} 
-    alt="Indsæt kommentar" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Indsæt kommentar</figcaption>
-</figure>
-
-:::tip[Nyttigt]
-Brug annotationer til at:
-- Markere vigtige områder
-- Tilføje noter til kolleger
-- Dokumentere observationer i felten
-:::
-
-## Ændre objekter
-
-Du kan redigere eksisterende tegninger:
-
-1. Klik på **rediger tegning-ikonet**
-2. **Knudepunkter fremhæves** (hvide kasser)
-3. **Klik og træk** på knudepunkter for at flytte dem
-4. **Klik på "Gem"** for at gemme ændringer
-5. **Klik på "Fortryd"** for at annullere alle ændringer
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojRedigerImg.src} 
-    alt="Rediger objekt" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Rediger objekt</figcaption>
-</figure>
-
-:::note[Bemærk]
-Det kan i nogle tilfælde være lidt vanskeligt at ramme linjer helt præcist, når der skal ændres stilart. Det kan derfor kræve, at du flytter musen et par gange, før du rammer rigtigt.
-:::
-
-## Slet objekt(er)
-
-Du kan slette tegninger individuelt eller alle på én gang:
-
-1. Klik på **skraldespands-ikonet**
-2. **Vælg et element** der skal fjernes
-3. **Klik på "Gem"** for at bekræfte sletningen
-4. For at fjerne alle objekter trykkes der på <MenuPath items="Slet alle" />
-5. **Klik på "Fortryd"** for at annullere
-
-:::warning[Vigtigt]
-Hvis du klikker **"Slet alle"**, slettes alle tegninger øjeblikkeligt uden bekræftelse. Denne handling kan **ikke** fortrydes.
-:::
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojSletImg.src} 
-    alt="Rediger objekt" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Rediger objekt</figcaption>
-</figure>
-
-## Stilarter
-
-Du kan tilpasse hvordan dine tegninger ser ud. Det er muligt at tilpasse følgende:
-
-For linjer kan du definere:
-- **Farve**
-- **Type**
-- **Tykkelse**
-  - X-tynd
-  - Tynd
-  - Medium 
-  - Tyk
-  - X-tyk
-- **Afslutning**
-  - Flad
-  - Rund
-- **Endepunkt:**
-  - Ingen
-  - Pilehoved
-  - Stop
-  - Firkant
-  - Punkt
-
-Hvis **Endepunkt** er valgt som andet end **Ingen**, har du også mulighed for at vælge:
-
-- **Endestørrelse**
-  - X-lille
-  - Lille
-  - Medium 
-  - Stor
-  - X-Stor
-- **Ender hvor**
-  - Slutning
-  - Start
-  - Begge
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojStilarterImg.src} 
-    alt="Eksempler på forskellige stilarter" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempler på forskellige stilarter</figcaption>
-</figure>
-
-### Ændringer af stilarter
-
-Det er muligt at ændre stilen på allerede tegnede elementer. Det gøres ved at afbryde tegningen.
-Klik derefter på elementet, hvorefter der vises en dialog med følgende valg: <MenuPath items="Anvend standard stilindstillinger til denne tegning" />. Klik **OK** for at ændre stilen på elementet.
-
-
-<figure class="centered-figure">
-  <img 
-    src={tegnevaerktojAEndreStilarterImg.src} 
-    alt="Eksempler på ændring af stilarter" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempler på ændring af stilarter</figcaption>
+  <img src={skiftStilGif} alt="Animation: Mål og Totalmål slås til i panelet. Der klikkes på en linje i kortet og på Ok i boksen med teksten Anvend standard stilindstillinger til denne tegning? Linjen får sine mål" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>En linje, der allerede er tegnet, får mål.</figcaption>
 </figure>
 
 ### Vis mål
 
-Du kan få vist afstande og arealer ved at sætte flueben i **Mål**.
-
-Afstanden vises automatisk både:
-- **Ved hvert segment** (afstand mellem to punkter)
-- **Som samlet længde** ved slutpunktet (kun hvis der er sat flueben i afkrydsningsfeltet **Totalmål**)
-- Enheder vises i: **Meter (m)** eller **kilometer (km)** for korte/lange afstande
-
-Arealet vises automatisk i passende enheder:
-- **Kvadratmeter (m²)** for små arealer
-- **Kvadratkilometer (km²)** og **Hektar (ha)** for store arealer
+Sæt flueben i **Mål**, før du tegner. Så står længden ved hver del af en linje og hver side af en flade, og arealet står i midten. Sæt også flueben i **Totalmål** for at få hele linjens længde ved det sidste punkt:
 
 <figure class="centered-figure">
-  <img 
-    src={tegnevaerktojStilarterMaalImg.src} 
-    alt="Eksempler på tilføjelse af mål og totalmål" 
-    style={{ width: '560', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempler på tilføjelse af mål og totalmål</figcaption>
+  <img src={maalImg} alt="En linje med målene 52.0 m og 43.3 m og totalen 95.3 m, og en flade med mål på alle fire sider og arealet 2150 m2" style={{ width: '580px', maxWidth: '100%' }} />
+  <figcaption>En linje og en flade med Mål og Totalmål.</figcaption>
 </figure>
 
-:::tip[Tip]
-Hvis du primært skal måle afstande, brug [Måleværktøjet →](/vidi/vaerktojslinjen/maalevaerktoj) i stedet.
-:::
+Små arealer står i m², større i ha. En tegning uden mål kan få dem bagefter, se [Skift stil på en tegning](#skift-stil-på-en-tegning).
 
-## Oversigt over tegninger
+## Tabellen med tegninger
 
-I Vidi-menuen vises en **tabel over alle tegnede geometrier**.
+Panelet viser alle dine tegninger med areal og længde eller radius:
 
-### Funktioner i oversigten
+<figure class="centered-figure">
+  <img src={tabelImg} alt="Panelet Tegn med knappen GeoJson og en tabel med kolonnerne Type, Areal og Afstand/Radius. Rækkerne er polyline, rectangle og circle" style={{ width: '484px', maxWidth: '100%' }} />
+  <figcaption>Tre tegninger i tabellen.</figcaption>
+</figure>
 
-- **Se liste** over alle tegninger
-- **Klik på en række** for at zoome til geometrien
-- **Identificer** hvilken type (linje, polygon, osv.)
-- **Se Afstand/Radius**
+Klik på en række for at flytte kortet hen til tegningen. Kortet zoomer ikke.
 
-![Redigering af måling](../resources/vidi-menu-tegnevaerktoej-aendre-stilarter-tabel.svg)
-*Oversigt over tegninger*
+Typerne står på engelsk:
 
-:::note[Bemærk]
-Hvis konfliktsøgningsudvidelsen er aktiveret, kan de tegnede objekter anvendes som input til konfliktsøgninger. [Læs mere om konfliktsøgning →](/vidi/vidi-menuen/konfliksoegning)
+| I tabellen | Tegning |
+|---|---|
+| polyline | Linje |
+| polygon | Flade |
+| rectangle | Rektangel |
+| circle | Cirkel |
+| marker | Markør |
+| circlemarker | Kommentar |
 
-Dette gøres ved at anvende knapperne <MenuPath items="Konflikt med valgte" /> eller <MenuPath items="Konflikt med alle" />.
-:::
+Har dit kort Konfliktsøgning, er der også knapperne **Konflikt med valgte** og **Konflikt med alle**. [Læs, hvordan du søger med dine tegninger →](/vidi/vidi-menuen/konfliksoegning#med-tegninger-fra-tegn)
 
-## Gem tegninger i projekter
+## Gem tegninger
 
-Tegninger er midlertidige og forsvinder, når du genindlæser siden, medmindre du gemmer dem i et projekt.
+{/* Afprøvet i Vidi 2026.12.1 med Vidis egen testserver i stedet for GC2: en tegnet linje kommer tilbage ved genindlæsning og nyt besøg, og er væk efter Ryd kortet. */}
 
-### Gem tegninger
+Tegninger gemmes i din browser og kommer tilbage, når du genindlæser siden eller åbner kortet igen. De er ikke i en anden browser eller på en anden computer, og [Ryd kortet](/vidi/vaerktojslinjen/kortadministration#ryd-kortet) fjerner dem.
 
-1. Tegn dine elementer
-2. Gå til **Projekter** i Vidi-menuen
-3. **Gem projekt** med et navn
-4. Tegningerne gemmes sammen med projektet
+Gem dem i et [projekt](/vidi/vidi-menuen/projekter), hvis du vil gemme dem fast eller dele dem.
 
-[Læs mere om projekter →](/vidi/vidi-menuen/projekter)
+## Hent tegninger som GeoJSON
 
-## Print tegninger
+Klik på **GeoJson** i panelet. Du får filen `drawings.geojson`, som du kan bruge i de fleste GIS-programmer, f.eks. QGIS.
 
-Tegninger inkluderes automatisk, når du printer kortet:
-
-1. Tegn dine tegninger
-2. Gå til **Print** i menuen
-3. Lav din udskrift
-4. Tegningerne fremgår på PDF'en
-
-[Læs mere om print →](/vidi/vidi-menuen/print)
-
-## Snap
-
-:::note[Konfiguration]
-
-Det er muligt at tilføje en mulighed for at slå snap til mod andre lag, f.eks. lag med jordstykker eller ledninger.
-
-[Læs mere om konfiguration af snap i GC2 (kommer snart) →](/gc2/)
-:::
-
-## Eksportér tegninger
-Det er muligt at eksportere tegninger ved at trykke på <MenuPath items="GeoJSON" />. Herefter downloades en GeoJSON-fil, som kan anvendes i de fleste desktop-GIS-programmer.
-
-
-
-
-
+Filen indeholder type, areal og længde. Cirkler, markører og kommentarer bliver til punkter. Farver og kommentarernes tekst er ikke med.

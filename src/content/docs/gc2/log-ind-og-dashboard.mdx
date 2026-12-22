@@ -1,0 +1,126 @@
+---
+title: Log ind og kontrolcenter
+description: Log ind i GC2 og få overblik over kontrolcenterets vigtigste indgange
+sidebar:
+  order: 1
+---
+
+import loginGif from './resources/gc2-login.gif?url';
+import dashboardImg from './resources/gc2-dashboard.png';
+import konfigurationerImg from './resources/gc2-kontrolcenter-konfigurationer-overview.png';
+import adminOpenGif from './resources/gc2-open-settings.gif?url';
+import subuserOverviewImg from './resources/gc2-subuser-overview.png';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+## Hvad møder du i GC2?
+
+Når du logger ind i GC2, lander du i kontrolcenteret. Det er startsiden for tre centrale arbejdsområder:
+
+- skemaadministration med data, lag og indstillinger
+- konfigurationer, der bestemmer hvordan Vidi starter
+- brugere, som skal have adgang til data og funktioner
+
+:::note[Krævet adgang]
+Du skal have en konto på installationen. Databaseejere og sub-brugere kan se forskellige skemaer, faner og handlinger.
+:::
+
+## Log ind
+
+Du logger ind på den GC2-installation jeres organisation bruger. Afhængigt af opsætningen kan du typisk logge ind med:
+
+- en databasebruger, som ejer databasen og administrationen
+- en sub-bruger, som har en mere afgrænset adgang under databaseejeren
+
+Som administrator arbejder du som regel med databasebrugeren eller en sub-bruger med udvidede rettigheder. Forskellen forklares nærmere under [Brugere og adgang](/gc2/brugere-og-adgang).
+
+### Sådan logger du ind
+
+1. Åbn kontrolcenteret, f.eks. `https://<jeres-gc2>/dashboard/`.
+2. Klik på <MenuPath items="Login" />. Du sendes videre til GC2's loginside.
+3. Skriv dit brugernavn eller din e-mail, og tryk <Key items="Enter" /> eller klik på pilen <UiIcon set="bi" name="arrow-right-circle" title="Videre" /> ved siden af feltet.
+4. Har du adgang til flere databaser, vælger du den database, du vil arbejde i.
+5. Skriv din adgangskode, og klik på <MenuPath items="Sign in" />.
+
+Når du er logget ind, sendes du tilbage til kontrolcenteret.
+
+<figure class="centered-figure">
+  <img
+    src={loginGif}
+    alt="Login til GC2: Login i kontrolcenteret, brugernavn, adgangskode og Sign in"
+    style={{ width: '100%' }}
+  />
+  <figcaption>Login går via GC2's egen loginside og ender i kontrolcenteret.</figcaption>
+</figure>
+
+:::note[Engelske tekster]
+Nogle tekster på loginsiderne er endnu ikke oversat til dansk, f.eks. <MenuPath items="Login" />, **Please sign in** og <MenuPath items="Sign in" />.
+:::
+
+### Log ind på en anden database
+
+Kontrolcenteret husker i browseren, hvilken database du sidst loggede ind på. Vil du skifte, så klik på <MenuPath items="Reset selected database" /> på kontrolcenterets loginside, før du klikker på <MenuPath items="Login" />.
+
+:::tip[God praksis]
+Brug helst en navngivet administrationsbruger til daglig drift og undgå at dele login mellem flere personer.
+:::
+
+## Kontrolcenter
+
+Kontrolcenteret samler de vigtigste indgange til administrationen. Det præcise indhold afhænger af din bruger og installationens opsætning.
+
+<figure class="centered-figure">
+  <img
+    src={dashboardImg.src}
+    alt="GC2-kontrolcenter med skemaer, konfigurationer og sub-brugere"
+    style={{ width: '820px', maxWidth: '100%' }}
+  />
+  <figcaption>Kontrolcenteret giver adgang til skemaadministration, konfigurationer og sub-brugere.</figcaption>
+</figure>
+
+### Skemaadministration
+
+Skemaadministrationen er arbejdsområdet for data og lag i et valgt skema. Udvid et skema i kontrolcenteret, og åbn derefter skemaindstillingerne via tandhjulet <UiIcon set="mui" name="settings" title="Skemaindstillinger" />.
+
+<figure class="centered-figure">
+  <img
+    src={adminOpenGif}
+    alt="Animation: Et klik på pilen ved skemaet natur folder det ud, så antallet af lag, knappen Vidi og tandhjulet vises. Derefter klikkes der på tandhjulet"
+    style={{ width: '820px', maxWidth: '100%' }}
+  />
+  <figcaption>Sådan åbner du skemaadministrationen fra kontrolcenteret.</figcaption>
+</figure>
+
+Her kan du blandt andet arbejde med felter, adgang, metadata og styling. Læs [Skemaindstillinger](/gc2/skemaindstillinger) for at få overblik over fanerne og den anbefalede arbejdsgang.
+
+### Konfigurationer
+
+En Vidi-konfiguration samler de færdige lag og bestemmer blandt andet, hvilke data, baggrundskort og funktioner der er tilgængelige, når Vidi åbner. Vælg fanen <MenuPath items="Konfigurationer" /> i kontrolcenteret for at se, oprette eller ændre dem.
+
+<figure class="centered-figure">
+  <img
+    src={konfigurationerImg.src}
+    alt="Fanen Konfigurationer i kontrolcenteret med en udfoldet konfiguration"
+    style={{ width: '100%' }}
+  />
+  <figcaption>Fanen Konfigurationer med en udfoldet konfiguration.</figcaption>
+</figure>
+
+Klik på <MenuPath items="Tilføj" /> for at oprette en ny konfiguration. Fold en konfiguration ud for at se dens link og knapperne <UiIcon set="mui" name="launch" label="Vidi" /> (åbn i Vidi), <MenuPath items="Kopier link" />, <MenuPath items="Ændre" /> og <MenuPath items="Slet" />.
+
+Læs [Konfigurationer](/gc2/konfigurationer) for at oprette, udgive og teste en konfiguration.
+
+### Tilføj bruger
+
+Databaseejeren kan tilføje sub-brugere fra området til højre i kontrolcenteret. En sub-bruger er en bruger med afgrænset adgang under databaseejeren.
+
+<figure class="centered-figure">
+  <img
+    src={subuserOverviewImg.src}
+    alt="Oversigt over sub-brugere i GC2"
+    style={{ width: '760px', maxWidth: '100%' }}
+  />
+  <figcaption>Oversigten over sub-brugere med knappen til at tilføje en bruger.</figcaption>
+</figure>
+
+Fortsæt med [Brugere og adgang](/gc2/brugere-og-adgang) for at oprette brugere og tildele de nødvendige rettigheder.

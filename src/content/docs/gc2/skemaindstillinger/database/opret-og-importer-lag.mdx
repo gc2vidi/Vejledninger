@@ -1,0 +1,96 @@
+---
+title: Opret og importer lag
+description: Importér vektordata, raster og billeder, opret views og tomme lag med Nyt lag
+---
+
+import importGif from '../../resources/gc2-database-import-vektor.gif?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Du opretter og importerer lag med <MenuPath items="Nyt lag" /> i værktøjslinjen under <MenuPath items="Database" />. Laget oprettes i det skema, du står i. Vinduet har en fane for hver type:
+
+| Fane | Brug |
+|---|---|
+| <MenuPath items="Tilføj vektor" /> | Importér en fil med punkter, linjer eller flader, f.eks. Shapefil, GeoPackage, GeoJSON eller CSV. |
+| <MenuPath items="Tilføj raster" /> | Importér et raster med værdier, f.eks. en højdemodel. |
+| <MenuPath items="Tilføj billeder" /> | Brug et billede som lag, f.eks. et ortofoto. |
+| <MenuPath items="Database view" /> | Opret et lag ud fra en SQL-forespørgsel. |
+| <MenuPath items="Tomt lag" /> | Opret en tom tabel, som udfyldes i Vidi eller GC2. |
+| <MenuPath items="QGIS" /> | Brug et QGIS-projekt til at tegne lag, der findes i GC2, se [QML-styling fra QGIS](/gc2/skemaindstillinger/kort/qml-og-qgis-styling). |
+
+Fanen <MenuPath items="OSM" /> er kun aktiv, hvis installationen er sat op til at importere OpenStreetMap-data.
+
+## Tilføj vektor
+
+GC2 kan importere `.shp`, `.geojson`, `.gml`, `.kml`, `.tab`, `.mif`, `.csv`, `.gpkg` og File Geodatabase. Upload alle filerne til en Shapefil, eller pak dem i en zip- eller rar-fil. En File Geodatabase skal altid pakkes. Et arkiv må kun indeholde ét datasæt. Indeholder det flere, importeres kun det første.
+
+Tabellen får navn efter filen, med små bogstaver og uden mellemrum og danske bogstaver. `Bålpladser 2026.csv` bliver f.eks. til `balpladser_2026`. Starter navnet med et tal, sættes `_` foran.
+
+### Indstillinger
+
+Indstillingerne står i vinduets værktøjslinje. Sæt dem, før du vælger filen.
+
+| Indstilling | Virkning |
+|---|---|
+| **Epsg** | Filens koordinatsystem, f.eks. `25832`. GC2 omregner ikke data, så tallet skal passe til filen. Ellers havner laget forkert i kortet. Standardværdien sættes i [serverkonfigurationen](/gc2/serverkonfiguration). |
+| **Type** | Geometritypen. Med **Auto** bliver punkter til multipunkter og flader til multiflader. |
+| **Koding** | Filens tegnsæt. Kontrollér æ, ø og å efter importen. Er de forkerte, så importér igen med et andet tegnsæt, f.eks. `LATIN1`. |
+| **Tillad fejl** | Springer objekter over, som ikke kan importeres. Uden fluebenet stopper importen ved første fejl, og en ny tabel slettes igen. |
+| **Overskriv** | Sletter den eksisterende tabel og opretter den igen ud fra filen. |
+| **Tilføj** | Tilføjer filens objekter til den eksisterende tabel. |
+| **Tøm/tilføj** | Tømmer den eksisterende tabel og tilføjer filens objekter. Tabellen og dens felter bevares. |
+
+Findes tabellen i forvejen, og har du ikke valgt **Overskriv**, **Tilføj** eller **Tøm/tilføj**, afviser GC2 importen.
+
+<figure class="centered-figure">
+  <img src={importGif} alt="Under Database klikkes på Nyt lag. På fanen Tilføj vektor ændres Epsg fra 4326 til 25832, filen Bålpladser 2026.csv vælges, og der klikkes på Start upload. Bagefter står laget balpladser_2026 øverst i listen" style={{ width: '100%' }} />
+  <figcaption>Import af Bålpladser 2026.csv med koordinater i UTM 32. Epsg sættes til 25832, før filen vælges, og laget hedder bagefter balpladser_2026.</figcaption>
+</figure>
+
+:::tip[Opdatér et lag med Tøm/tilføj]
+Skal et lag opdateres med en ny version af den samme fil, så brug **Tøm/tilføj**. Tabellen beholder sine felter og indstillinger, og views, der bygger på tabellen, virker fortsat. Filen skal have de samme felter som tabellen.
+:::
+
+### CSV-filer
+
+En CSV-fil skal have koordinaterne i to kolonner. GC2 finder dem, når de hedder `x` og `y`, eller begynder med `lon` og `lat`. Geometrien kan også stå som WKT i en kolonne, der hedder `geometri`. Koordinatkolonnerne bliver i tabellen som almindelige felter ved siden af geometrien.
+
+### Det gør GC2 ved importen
+
+- Tabellen får primærnøglen `gid` og geometrifeltet `the_geom`.
+- Laget får én klasse med en tilfældig farve. Ret den under [Kort](/gc2/skemaindstillinger/kort/styling).
+- **Skrivebar** er slået til. Se [Editerbare lag](/gc2/skemaindstillinger/database/editerbare-lag).
+
+Giv derefter laget titel, gruppe og Sort id, se [Lagets grundindstillinger](/gc2/skemaindstillinger/database/lagets-grundindstillinger). Fejl fra importen står under fanen <MenuPath items="Log" />.
+
+## Tilføj raster og billede
+
+<MenuPath items="Tilføj raster" /> importerer `.tif`, `.asc` og `.gen` til en tabel i databasen. Rasterets værdier kan så slås op, f.eks. højden i en højdemodel. Importerer du en fil med samme navn igen, erstatter den det gamle raster.
+
+<MenuPath items="Tilføj billeder" /> bruger en `.tif`- eller `.ecw`-fil direkte som lag uden at lægge den i databasen. Det passer til ortofotos og andre billeder, hvor kun visningen er vigtig.
+
+Sæt **Epsg** til filens koordinatsystem i begge faner.
+
+## Database view
+
+Et view er en gemt SQL-forespørgsel, der kan bruges som et lag, f.eks. et filtreret udsnit af et andet lag uden en kopi af data. Giv viewet et navn, og skriv forespørgslen:
+
+```sql
+SELECT gid, natyp_navn, areal_ha, the_geom
+FROM natur.beskyttede_naturtyper
+WHERE natyp_navn = 'Mose'
+```
+
+Viewet opdateres automatisk, når den bagvedliggende tabel ændres. Sætter du flueben i **Materialize**, gemmes resultatet i stedet som et materialized view. Det er hurtigere at vise, men opdateres ikke af sig selv.
+
+:::caution[Et view skal have kolonnen gid]
+Et view har ingen primærnøgle, så GC2 bruger altid kolonnen `gid` som nøgle. Mangler den, tegnes laget ikke, og GC2 viser ingen fejl. Hedder nøglen noget andet i den bagvedliggende tabel, så omdøb den i viewet, f.eks. `SELECT id AS gid, ...`.
+
+**Feature id** under [Avancerede lagindstillinger](/gc2/skemaindstillinger/database/avancerede-lagindstillinger) ændrer ikke på det. Den eneste vej uden om er `defaultPrimaryKey` i [serverkonfigurationen](/gc2/serverkonfiguration), som gælder alle lag. Tabeller bruger ellers deres egen primærnøgle, uanset hvad den hedder.
+:::
+
+Det anbefales, at geometrifeltet hedder `the_geom`, ligesom i de tabeller, GC2 selv opretter og importerer. Så ligner views og tabeller hinanden. Geometrifeltets navn indgår desuden i lagets nøgle, f.eks. `natur.moser.the_geom`, og lagets indstillinger gemmes under nøglen. Omdøber du geometrifeltet senere, får laget derfor en ny nøgle uden de gamle indstillinger.
+
+## Tomt lag
+
+<MenuPath items="Tomt lag" /> opretter en tom tabel. Angiv navn, EPSG-kode og geometritype, f.eks. `MULTIPOINT`. Tabellen får felterne `gid`, `id` og `the_geom`, og **Skrivebar** er slået til. Tilføj de øvrige felter under [Struktur](/gc2/skemaindstillinger/database/tabelstruktur-data-og-felter#tilføj-en-kolonne).

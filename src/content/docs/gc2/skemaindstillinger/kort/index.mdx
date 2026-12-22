@@ -1,0 +1,51 @@
+---
+title: Kort
+description: Oversigt over fanen Kort i GC2, hvor lagene styles, kontrolleres og redigeres
+sidebar:
+  order: 1
+---
+
+import oversigtSvg from '../../resources/gc2-kort-lagtrae-1-oversigt.svg?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Under <MenuPath items="Kort" /> bestemmer du, hvordan skemaets lag ser ud på kortet: farver, symboler, ikoner, labels og signaturforklaring. Du kan også se lagene på et kort og rette data direkte i kortet.
+
+<figure class="centered-figure">
+  <img src={oversigtSvg} alt="Fanen Kort med lagtræet til venstre, stylingpanelet i midten og kortet til højre" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Fanen Kort med lagtræet, stylingpanelet og kortet.</figcaption>
+</figure>
+
+Et lag skal oprettes eller importeres under <MenuPath items="Database" />, før du kan style det her. Se [Opret og importer lag](/gc2/skemaindstillinger/database/opret-og-importer-lag).
+
+## Hvor bruges stylingen?
+
+Stylingen under <MenuPath items="Kort" /> bruges, når GC2 tegner laget som et kortbillede. Det gælder:
+
+- kortet i GC2
+- lag, som Vidi viser som tiles
+- signaturforklaringen i GC2 og Vidi
+- lagets WMS, f.eks. i QGIS
+
+Viser Vidi laget som vektor, tegner Vidi selv laget med stylingen fra lagets meta. Se [Style function](/gc2/skemaindstillinger/database/meta#style-function).
+
+## Artiklerne
+
+Start med [Sådan virker styling](/gc2/skemaindstillinger/kort/styling), hvis du ikke har stylet et lag i GC2 før. Den forklarer klasser, symboler og labels med et lille eksempel og viser vej til de andre artikler.
+
+| Artikel | Indhold |
+| --- | --- |
+| [Lagtræ og kortvisning](/gc2/skemaindstillinger/kort/lagtrae-og-kortvisning) | Fanens dele, lagtræet, værktøjerne over kortet og startudsnittet til Vidi |
+| [Sådan virker styling](/gc2/skemaindstillinger/kort/styling) | Klasser, udtryk, symboler og labels, og hvordan de hænger sammen |
+| [Class wizard](/gc2/skemaindstillinger/kort/class-wizard) | Lav mange klasser på én gang, f.eks. en farve for hver værdi eller intervaller |
+| [Klasser og udtryk](/gc2/skemaindstillinger/kort/klasser-og-udtryk) | Opret og ret klasser i hånden, og skriv udtryk |
+| [Symboler](/gc2/skemaindstillinger/kort/symboler) | Farver, linjer, stiplinger, skraveringer og indbyggede symboler, med opskrifter |
+| [SVG- og billedsymboler](/gc2/skemaindstillinger/kort/svg-og-billedsymboler) | Egne ikoner fra en webadresse, og hvor ikonerne kan ligge |
+| [Labels](/gc2/skemaindstillinger/kort/labels) | Tekst fra lagets felter i kortet |
+| [QML-styling fra QGIS](/gc2/skemaindstillinger/kort/qml-og-qgis-styling) | Style laget i QGIS, og brug stilen i GC2 |
+| [Lagindstillinger](/gc2/skemaindstillinger/kort/lagindstillinger) | Gennemsigtighed, målestok og SQL for hele laget |
+| [Tile cache](/gc2/skemaindstillinger/kort/tile-cache) | Hvorfor Vidi kan vise en gammel udgave af laget, og hvordan cachen ryddes |
+| [Signaturforklaring](/gc2/skemaindstillinger/kort/signaturforklaring) | Hvordan signaturforklaringen dannes, og hvordan du bruger dit eget billede |
+| [Redigering i kortet](/gc2/skemaindstillinger/kort/redigering-i-kortet) | Ret, tegn og slet objekter direkte i GC2 |
+
+Klasser kan også oprettes og rettes med GC2's API. Se [Klasser](/gc2/api#klasser) under GC2's API'er.

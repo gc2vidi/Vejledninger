@@ -1,128 +1,70 @@
 ---
 title: Navigation i kortet
-description: Sådan bruger du navigationsværktøjerne til at bevæge dig rundt i kortet
+description: Flyt og zoom kortet, og find tilbage til et tidligere udsnit
 sidebar:
   order: 2
 ---
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 med mus og tastatur: alle knapper undtagen Fuld skærm, dobbeltklik, musehjul, Shift + træk, piletaster og + og -, Hjem med og uden et fast startudsnit i konfigurationen (initZoomCenter) og efter et link med et udsnit, og at Forrige udsnit husker ti flytninger. Ikke afprøvet: Fuld skærm (kun læst i Vidis kildekode), touchskærm og Hjem med et udsnit gemt med Gem extent. */}
+
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk)
 
-Vidi har en række værktøjer, der gør det nemt at navigere rundt i kortet, zoome ind og ud, og finde tilbage til tidligere visninger.
+Du kan flytte og zoome kortet med knapperne i højre side, med musen og med tastaturet.
 
-![Navigationsværktøjer i værktøjslinjen](../resources/vaerktojslinjen-vidi-navigation.svg)
+![Knapperne til navigation i værktøjslinjen: Hjem, Zoom ind, Zoom ud, Fuld skærm, Forrige udsnit, Næste udsnit og Zoom til område](../resources/vaerktojslinjen-vidi-navigation.svg)
 *Navigationsværktøjerne i højre side af kortet*
-
-## Hjem – Tilbage til startudsnit
-
-**Hjem**-ikonet genbringer kortets oprindelige startudsnit – det vil sige den visning, som kortet åbnede med.
-
-### Sådan bruger du Hjem
-
-1. Klik på **Hjem-ikonet** i værktøjslinjen
-2. Kortet zoomer automatisk tilbage til startpositionen
-
-:::tip[Hvornår er det nyttigt?]
-Hvis du har navigeret langt væk fra dit interesseområde, er Hjem den hurtigste måde at komme tilbage til udgangspunktet.
-:::
-
-## Zoom ind og ud
-
-### Zoom ind (+)
-
-Klik på **+** ikonet for at zoome tættere på kortet. Hvert klik zoomer ét trin tættere på.
-
-**Andre måder at zoome ind:**
-- Dobbeltklik på kortet
-- Brug scroll-hjulet på musen (rul op)
-- Brug to fingre på touchpad/touchskærm (pinch-to-zoom)
-
-### Zoom ud (−)
-
-Klik på **−** ikonet for at zoome længere væk fra kortet. Hvert klik zoomer ét trin længere væk.
-
-**Andre måder at zoome ud:**
-- Hold <Key items="Shift" /> nede og dobbeltklik på kortet
-- Brug scroll-hjulet på musen (rul ned)
-- Brug to fingre på touchpad/touchskærm (pinch-to-zoom)
-
-## Fuld skærm
-
-**Fuld skærm**-ikonet udvider kortvinduet til at fylde hele skærmen.
-
-### Sådan bruger du fuld skærm
-
-1. Klik på **fuld skærm-ikonet**
-2. Kortet fylder nu hele skærmen
-3. Klik på ikonet igen (eller tryk <Key items="Esc" /> eller <Key items="F11" />) for at forlade fuld skærm
-
-:::tip[Fordel ved fuld skærm]
-Fuld skærm giver mere plads til at arbejde med kortet og er særligt nyttigt ved præsentationer eller når du skal se mange detaljer.
-:::
-
-:::note[Tastatur-genvej]
-Du kan også aktivere/deaktivere fuld skærm ved at trykke <Key items="F11" /> på dit tastatur.
-:::
-
-## Forrige og næste udsnit
-
-Disse værktøjer fungerer som "tilbage" og "frem"-knapper i en webbrowser – de husker dine tidligere kortpositioner.
-
-### Forrige udsnit (&lt;)
-
-Klik på **pil venstre (&lt;)** for at gå tilbage til den forrige kortvisning.
-
-### Næste udsnit (&gt;)
-
-Klik på **pil højre (&gt;)** for at gå frem til næste kortvisning (kun aktivt hvis du har brugt "forrige udsnit").
-
-:::note[Sådan virker det]
-Hver gang du zoomer eller flytter kortet, gemmes positionen i historikken. Du kan klikke dig tilbage gennem alle tidligere positioner og derefter frem igen.
-:::
-
-## Zoom til område
-
-**Zoom til område**-værktøjet lader dig præcist vælge det område, du vil zoome til. Der er to måder at bruge denne funktion på:
-
-### Metode 1: Via værktøjslinjen
-
-1. Klik på **zoom-ikonet** i værktøjslinjen
-2. Markøren skifter til et kryds (+)
-3. **Klik og træk** en firkant omkring det område, du vil se
-4. Slip museknappen – kortet zoomer automatisk til det valgte område
-
-### Metode 2: Tastatur-genvej (anbefalet)
-
-1. Hold <Key items="Shift" /> nede
-2. **Klik og træk** en firkant direkte på kortet
-3. Slip museknappen – kortet zoomer automatisk til det valgte område
-
-:::tip[Hurtigere workflow]
-Brug Shift-metoden for hurtigere arbejde – du behøver ikke først at aktivere værktøjet i værktøjslinjen.
-:::
 
 ## Flyt kortet
 
-Du kan flytte kortet ved at klikke og trække direkte på kortet:
+Hold venstre museknap nede på kortet, og træk. På en touchskærm trækker du med én finger.
 
-1. Placer musen på kortet
-2. Hold venstre museknap nede
-3. Træk kortet i den ønskede retning
-4. Slip museknappen
+## Zoom ind og ud
 
-**På touchskærm:** Brug én finger til at trække kortet rundt.
+| Zoom ind | Zoom ud |
+|---|---|
+| Klik på <UiIcon set="bi" name="plus" title="Zoom ind" /> | Klik på <UiIcon set="bi" name="dash" title="Zoom ud" /> |
+| Rul op med musehjulet | Rul ned med musehjulet |
+| Dobbeltklik på kortet | Hold <Key items="Shift" /> nede, og dobbeltklik på kortet |
+| Spred to fingre på en touchskærm | Knib to fingre sammen på en touchskærm |
 
-## Tastatur-genveje
+## Zoom til område
 
-For hurtigere navigation kan du bruge følgende genveje:
+1. Klik på <UiIcon set="bi" name="bounding-box" title="Zoom til område" /> **Zoom til område**. Markøren bliver til et kryds.
+2. Træk en firkant om det område, du vil se.
+
+Kortet zoomer til firkanten, og værktøjet slår sig selv fra.
+
+:::tip[Hurtigere uden knappen]
+Hold <Key items="Shift" /> nede, og træk firkanten direkte på kortet.
+:::
+
+## Hjem
+
+Klik på <UiIcon set="bi" name="house" title="Hjem" /> **Hjem** for at gå til kortets startudsnit. Administratoren kan have valgt det på forhånd. Ellers viser Hjem hele det område, lagene dækker.
+
+Åbnede du kortet med et link til et bestemt sted, går Hjem ikke tilbage til det sted. Brug **Forrige udsnit** i stedet.
+
+## Forrige og næste udsnit
+
+Knapperne virker som frem og tilbage i en browser:
+
+- <UiIcon set="bi" name="caret-left" title="Forrige udsnit" /> **Forrige udsnit** går tilbage til det udsnit, du så før. Vidi husker de seneste ti.
+- <UiIcon set="bi" name="caret-right" title="Næste udsnit" /> **Næste udsnit** går frem igen. Knappen virker først, når du har brugt Forrige udsnit.
+
+Vidi glemmer udsnittene, når du genindlæser siden.
+
+## Fuld skærm
+
+Klik på <UiIcon set="bi" name="fullscreen" title="Fuld skærm" /> **Fuld skærm** for at lade Vidi fylde hele skærmen. Klik på knappen igen, eller tryk på <Key items="Esc" />, for at komme tilbage.
+
+## Genveje på tastaturet
+
+Klik først ét sted på kortet. Ellers virker <Key items="+" />, <Key items="-" /> og piletasterne ikke.
 
 | Genvej | Funktion |
-|--------|----------|
+|---|---|
 | <Key items="+" /> | Zoom ind |
 | <Key items="-" /> | Zoom ud |
-| Piletaster | Flyt kortet i den valgte retning |
-| <Key items="F11" /> | Aktiver/deaktivér fuld skærm |
-| <Key items="Esc" /> | Luk fuld skærm / deaktivér værktøj |
+| Piletaster | Flyt kortet |
 | <Key items="Shift" /> + træk | Zoom til område |
-
-:::tip[Hurtig navigation]
-Kombiner tastatur-genveje med musen for den mest effektive navigation i kortet.
-:::
+| <Key items="Shift" /> + dobbeltklik | Zoom ud |

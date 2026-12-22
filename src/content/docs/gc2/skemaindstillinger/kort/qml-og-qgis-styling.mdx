@@ -1,0 +1,162 @@
+---
+title: QML-styling fra QGIS
+description: Style et lag i QGIS, og brug stilen i GC2 som QML
+---
+
+import indsaetSvg from '../../resources/gc2-kort-qml-1-indsaet.svg?url';
+import resultatSvg from '../../resources/gc2-kort-qml-2-resultat.svg?url';
+import projektGif from '../../resources/gc2-kort-qgis-projekt.gif?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Et lag kan styles i QGIS i stedet for med GC2's klasser. Du gemmer stilen i QGIS som en QML-fil og sætter indholdet ind på fanen <MenuPath items="QML" /> i GC2. Så tegnes laget af QGIS Server, som er en del af GC2, og kortet ser ud som i QGIS.
+
+Det er nyttigt, når stilen bruger noget, som GC2's klasser ikke kan, f.eks. regelbaserede symboler, skraveringer med flere lag eller labels med QGIS' placeringsregler. Det er også nyttigt, når stilen i forvejen er lavet i QGIS.
+
+## Sådan virker det
+
+Når du gemmer en QML, laver GC2 et lille QGIS-projekt med laget og stilen. GC2 sætter lagets **WMS kilde** til QGIS Server med det projekt. Fra da af henter GC2 lagets kortbilleder fra QGIS Server.
+
+Det betyder:
+
+- Lagets klasser bruges ikke længere. De bliver liggende, men tegnes ikke.
+- Class wizard, symboler og labels i GC2 har ingen virkning på laget.
+- Signaturforklaringen kommer fra QGIS Server.
+- Vidi viser laget som alle andre lag.
+
+:::caution[Kendt fejl med QGIS-styling]
+Mouse-over virker ikke på tile-lag, der er stylet med QML. Vis laget som **Vector** i Vidi, hvis det skal have mouse-over. Se [Mouse over](/gc2/skemaindstillinger/database/meta#mouse-over).
+:::
+
+## Lav QML-filen i QGIS
+
+1. Opret i QGIS en forbindelse til GC2's PostGIS-database, og tilføj laget. Så har laget de samme felter i QGIS som i GC2.
+2. Style laget i <MenuPath items={["Egenskaber", "Symbologi"]} /> og <MenuPath items={["Egenskaber", "Labels"]} />.
+3. Vælg <MenuPath items={["Stil", "Gem stil..."]} /> nederst i vinduet. Vælg **Som QGIS QML-stilfil**, og vælg kategorierne **Symbologi** og **Labels**.
+4. Gem filen, og åbn den i en teksteditor.
+
+Feltnavne i QML'en skal findes i GC2-laget. Har du stylet en kopi af data med andre feltnavne, tegnes symbolerne eller labels ikke.
+
+## Eksempel: Natura 2000 med skravering
+
+Laget `natura2000_habitat` skal vises med en grøn skravering, en mørkegrøn kant og navnet med fed skrift og en hvid kant. QML'en herunder er lavet på den måde og forkortet lidt. Den har ét symbol med en skravering (`LinePatternFill`) og en kant (`SimpleLine`) og labels med feltet `objektnavn`:
+
+```xml
+<!DOCTYPE qgis PUBLIC 'http://mrcc.com/qgis.dtd' 'SYSTEM'>
+<qgis version="3.44.0" styleCategories="Symbology|Labeling" labelsEnabled="1">
+  <renderer-v2 type="singleSymbol">
+    <symbols>
+      <symbol type="fill" name="0" alpha="1">
+        <layer class="LinePatternFill" enabled="1">
+          <Option type="Map">
+            <Option name="angle" type="QString" value="45"/>
+            <Option name="distance" type="QString" value="2.5"/>
+            <Option name="distance_unit" type="QString" value="MM"/>
+          </Option>
+          <symbol type="line" name="@0@0" alpha="1">
+            <layer class="SimpleLine" enabled="1">
+              <Option type="Map">
+                <Option name="line_color" type="QString" value="46,125,50,255"/>
+                <Option name="line_width" type="QString" value="0.3"/>
+              </Option>
+            </layer>
+          </symbol>
+        </layer>
+        <layer class="SimpleLine" enabled="1">
+          <Option type="Map">
+            <Option name="line_color" type="QString" value="27,94,32,255"/>
+            <Option name="line_width" type="QString" value="0.8"/>
+          </Option>
+        </layer>
+      </symbol>
+    </symbols>
+  </renderer-v2>
+  <labeling type="simple">
+    <settings>
+      <text-style fieldName="objektnavn" fontFamily="DejaVu Sans" fontSize="10"
+                  fontWeight="75" textColor="27,94,32,255">
+        <text-buffer bufferDraw="1" bufferSize="1" bufferColor="255,255,255,255"/>
+      </text-style>
+      <placement placement="0"/>
+    </settings>
+  </labeling>
+</qgis>
+```
+
+### Sæt QML'en ind
+
+1. Vælg laget under <MenuPath items="Kort" />.
+2. Klik på fanen <MenuPath items="QML" />.
+3. Sæt hele indholdet af QML-filen ind i tekstfeltet.
+4. Klik på <MenuPath items="Update QML" />.
+
+<figure class="centered-figure">
+  <img src={indsaetSvg} alt="Fanen QML med QML-teksten indsat i tekstfeltet. Fanen, tekstfeltet og knappen Update QML er markeret" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>QML'en sættes ind i tekstfeltet på fanen QML.</figcaption>
+</figure>
+
+GC2 afviser QML'en med en fejl, hvis den ikke er gyldig XML.
+
+### Kontrollér resultatet
+
+Kortet i GC2 tegner nu laget med stilen fra QGIS:
+
+<figure class="centered-figure">
+  <img src={resultatSvg} alt="Kortet i GC2 med de to Natura 2000-områder skraveret med grønne skrå streger, en mørkegrøn kant og navnene Gudenå og Gjern Bakker og Silkeborgskovene" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Laget tegnes nu af QGIS Server.</figcaption>
+</figure>
+
+Ryd lagets tile cache, hvis Vidi stadig viser den gamle stil. Se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache).
+
+## Skrifttyper
+
+QGIS Server kan kun bruge de skrifttyper, der er installeret på GC2-serveren. Findes skrifttypen ikke, bruger QGIS Server en anden. Spørg serveradministratoren, hvilke skrifttyper der er installeret, og vælg en af dem i QGIS. `DejaVu Sans` findes på de fleste servere.
+
+## SVG-ikoner
+
+SVG-ikoner i en QML angives med en sti. Stien skal virke på GC2-serveren, ikke på din egen pc:
+
+| Ikonet i QGIS | Virker i GC2 |
+| --- | --- |
+| En webadresse, f.eks. `https://static.example.dk/ikoner/baal.svg` | Ja |
+| Indlejret i QML'en (**Integrer fil** i QGIS' SVG-vælger) | Ja |
+| En fil på din pc, f.eks. `C:/Users/bruger/ikoner/baal.svg` | Nej, der tegnes et spørgsmålstegn |
+| Et ikon fra QGIS' eget SVG-bibliotek | Nej, der tegnes et spørgsmålstegn |
+
+Det anbefales at bruge en webadresse. Se [SVG- og billedsymboler](/gc2/skemaindstillinger/kort/svg-og-billedsymboler#hvor-kan-ikonerne-ligge) om, hvor ikonerne kan ligge. Et indlejret ikon gør QML'en lang, men kræver ikke, at filen ligger et andet sted.
+
+## Ret stilen
+
+Ret stilen i QGIS, gem en ny QML-fil, og sæt den ind i stedet for den gamle. Klik på <MenuPath items="Update QML" />. Det anbefales at gemme QML-filerne et fælles sted, f.eks. i et Git-repository, så I altid har den nyeste version.
+
+## Gå tilbage til GC2's klasser
+
+Det er ikke nok at tømme tekstfeltet på fanen <MenuPath items="QML" />. Laget tegnes stadig af QGIS Server, fordi **WMS kilde** stadig peger på QGIS-projektet.
+
+1. Tøm tekstfeltet på fanen <MenuPath items="QML" />, og klik på <MenuPath items="Update QML" />.
+2. Åbn lagets [avancerede lagindstillinger](/gc2/skemaindstillinger/database/avancerede-lagindstillinger) under <MenuPath items="Database" />.
+3. Tøm **WMS kilde** og **WMS EPSGs**, og gem.
+
+Laget tegnes nu igen med de klasser, det havde.
+
+## Et helt QGIS-projekt
+
+Under <MenuPath items={["Database", "Nyt lag", "QGIS"]} /> kan du i stedet uploade et helt QGIS-projekt (`.qgs`). GC2 bruger så projektet til alle de lag i projektet, der kommer fra GC2's database. Lagene skal i forvejen findes i GC2. Se [Opret og importer lag](/gc2/skemaindstillinger/database/opret-og-importer-lag).
+
+Knappen <MenuPath items="Nyt lag" /> findes også over lagtræet under <MenuPath items="Kort" />. Sådan gør du:
+
+1. Klik på <MenuPath items={["Nyt lag", "QGIS"]} />.
+2. Klik på **Add Files**, og vælg projektfilen.
+3. Klik på **Start Upload**. GC2 viser bagefter, hvilke lag der nu bruger stilene fra projektet.
+4. Luk vinduet. Kortet viser de gamle billeder, indtil det henter nye. Zoom eller panorer, så ser du den nye stil.
+
+I eksemplet herunder har Natura 2000 grøn skravering og Fredede områder orange flade med stiplet kant i QGIS-projektet:
+
+<figure class="centered-figure">
+  <img src={projektGif} alt="Animation: Kortet viser Natura 2000 og Fredede områder med GC2's klasser. Under Nyt lag og QGIS tilføjes filen natur-stil.qgs, og Start Upload sender den. GC2 svarer, at natur.fredede_omraader og natur.natura2000_habitat nu bruger stilene fra projektet. Efter et zoom tegner kortet Natura 2000 med grøn skravering og Fredede områder med orange flade og stiplet kant" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>To lag får deres stil fra et QGIS-projekt.</figcaption>
+</figure>
+
+Databaseforbindelsen i projektet behøver ikke at virke på serveren. GC2 bruger kun skema- og tabelnavnet og sætter selv sin egen forbindelse ind.
+
+Ligesom med QML sætter GC2 lagenes **WMS kilde** til QGIS-projektet. Vil du tilbage til GC2's klasser, skal du tømme **WMS kilde** og **WMS EPSGs** i lagets avancerede lagindstillinger. Se [Gå tilbage til GC2's klasser](#gå-tilbage-til-gc2s-klasser), trin 2 og 3.

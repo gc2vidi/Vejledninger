@@ -1,71 +1,92 @@
 ---
 title: Login (session)
-description: Login i Vidi med session-udvidelsen
+description: Log ind og ud i Vidi, og hvad der sker, når sessionen udløber
 sidebar:
   order: 7
 ---
-import sessionImg from '../resources/extensions-session.gif';
-import sessionImgOauth from '../resources/extensions-session-oauth.gif';
+import sessionPanelSvg from '../resources/vidi-session-panel.svg?url';
+import sessionGc2LoginSvg from '../resources/vidi-session-gc2-login.svg?url';
+import sessionLoggetIndSvg from '../resources/vidi-session-logget-ind.svg?url';
+import sessionUdloebetSvg from '../resources/vidi-session-udloebet.svg?url';
 
-**Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk) / [Rene Borella](mailto:rgb@geopartner.dk)
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: log ind i GC2's vindue uden genindlæsning, lag med login efter log ind, log ud (også af GC2), beskeden om udløbet session og checkInterval. Fra GC2's kildekode og ikke afprøvet: listen Database for en bruger i flere databaser, og knappen til et andet login-system. At login fik et nyt vindue i 2026.3, står i Vidis changelog. */}
 
-## Hvad er Session-udvidelsen?
+**Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
-Session-udvidelsen håndterer login i Vidi, så brugeren kan arbejde med funktioner og data, der kræver adgang.
+## Hvad er Login?
 
-Denne side beskriver kun den korte brugeroplevelse i Vidi. Brugerstyring, roller og rettigheder beskrives i GC2-dokumentationen.
+Nogle lag kræver login. Udvidelsen **session** giver Vidi en knap **Log ind** øverst til højre. Når du er logget ind, ser du også de lag, din bruger har adgang til.
 
-## Sådan logger brugeren ind
+Brugere og rettigheder styres i GC2, se [Brugere og adgang](/gc2/brugere-og-adgang).
 
-:::note[Ændret i 2026.3.5]
-I Vidi version 2026.3.5 er der blevet indført en ny dialog til bruger-login. Ændringen er lavet for kunne understøtte flere metoder til brugerstyring.
+## Log ind
 
-Den viste dialog er indbygget i GC2, men kan variere.
+1. Klik på <MenuPath items="Log ind" /> øverst til højre.
+2. Klik på <MenuPath items="Log ind" /> i panelet, der åbner. Teksten over knappen står på engelsk, men du skal ikke skrive noget i panelet.
+3. Et nyt vindue åbner med GC2's login-side. Skriv dit brugernavn eller din e-mail, og tryk på <Key items="Enter" />.
+4. Skriv din adgangskode, og klik på **Sign in**. Findes din bruger i flere databaser, skal du også vælge en i listen **Database**.
+5. Vinduet lukker. Panelet viser **Logget ind som** med dit navn, og knappen øverst til højre viser dit brugernavn.
+
+<figure class="centered-figure">
+  <img src={sessionPanelSvg} alt="Panelet Log ind med teksten Type your user name and password og knappen Log ind, som er markeret" style={{ width: '330px', maxWidth: '100%' }} />
+  <figcaption>Panelet Log ind, før du er logget ind.</figcaption>
+</figure>
+
+<figure class="centered-figure">
+  <img src={sessionGc2LoginSvg} alt="GC2's login-side med overskriften Please sign in, felterne Username or e-mail og Password og knappen Sign in" style={{ width: '346px', maxWidth: '100%' }} />
+  <figcaption>GC2's login-side åbner i et nyt vindue.</figcaption>
+</figure>
+
+Siden genindlæses ikke, når du logger ind. Lag, der kræver login, kommer frem i lagstyringen med en rød nøgle <UiIcon set="bi" name="key-fill" title="Kræver login" />, se [Ikoner ved laget](/vidi/vidi-menuen/lagstyring#ikoner-ved-laget).
+
+:::note[Ændret i foråret 2026]
+Login foregår i et nyt vindue fra Vidi 2026.3. I ældre versioner skriver du brugernavn og adgangskode direkte i panelet. Vinduet kan også se anderledes ud, hvis jeres GC2 er sat op med et andet login-system.
 :::
 
-1. Klik på <MenuPath items="Log ind" /> i Vidi - den nye dialog åbnes i et nyt vindue
-2. Indtast brugernavn
-3. Tryk på pilen for at kontrolere om brugeren eksisterer
-4. Hvis man er tildelt flere databaser, skal en af disse vælges.
-5. Indtast adgangskode
-6. Godkend ved at trykke på  <MenuPath items="Log ind" />
-7. Vidi opdateres med brugerens adgang
+## Log ud
+
+1. Klik på dit brugernavn øverst til højre.
+2. Klik på <MenuPath items="Log ud" />.
 
 <figure class="centered-figure">
-  <img 
-    src={sessionImgOauth.src} 
-    alt="Genskab projekt" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Oauth Login</figcaption>
+  <img src={sessionLoggetIndSvg} alt="Panelet Log ind med teksten Logget ind som demo (demo@example.com) og knappen Log ud, som er markeret" style={{ width: '330px', maxWidth: '100%' }} />
+  <figcaption>Panelet, når du er logget ind.</figcaption>
 </figure>
 
-Ved log ud, vil vinduet åbne igen.
+Log ud logger dig også ud af GC2. Bagefter åbner et vindue med GC2's login-side. Du er logget ud, så du kan bare lukke vinduet.
 
-### Tidligere versioner
+## Når sessionen udløber
 
-1. Klik på <MenuPath items="Log ind" /> i Vidi
-2. Indtast brugernavn og adgangskode
-3. Godkend ved at trykke på  <MenuPath items="Log ind" />
-4. Vidi opdateres med brugerens adgang
+Vidi tjekker hvert minut, om du stadig er logget ind. Er din session udløbet, viser Vidi beskeden **Du er blevet logget ud**, og knappen øverst til højre viser **Log ind** igen. Klik på **Luk**, og log ind igen for at fortsætte.
 
 <figure class="centered-figure">
-  <img 
-    src={sessionImg.src} 
-    alt="Genskab projekt" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Login</figcaption>
+  <img src={sessionUdloebetSvg} alt="Beskeden Du er blevet logget ud med teksten Din session er udløbet. Log ind igen for at fortsætte. og knappen Luk" style={{ width: '500px', maxWidth: '100%' }} />
+  <figcaption>Beskeden, når sessionen er udløbet.</figcaption>
 </figure>
 
-## Aktivering
+## Aktivér udvidelsen
 
-Session-udvidelsen aktiveres i GC2 via kørselskonfigurationen.
+Skriv `session` i `enabledExtensions` i Vidi-konfigurationen:
 
-[Læs mere om kørselskonfiguration i GC2 →](/gc2/)
+```json
+{ "enabledExtensions": ["session"] }
+```
 
-## Brugeradministration
+Udvidelsen er med i Vidis standardopsætning.
 
-Oprettelse af brugere, grupper, roller og adgangsstyring håndteres i GC2 og vedligeholdes uden for Vidi.
+Hvor ofte Vidi tjekker sessionen, sættes i sekunder med `checkInterval`. Standard er `60`, og `0` slår tjekket fra:
 
-[Læs mere om brugerstyring i GC2 →](/gc2/)
+```json
+{ "extensionConfig": { "session": { "checkInterval": 120 } } }
+```
+
+[Læs mere om extensionConfig i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#extensionconfig)
+
+Login går gennem GC2's OAuth-klient `gc2-cli`. To ting skal være på plads på serveren:
+
+- `host` i GC2's `App.php` skal være den adresse, brugernes browser når GC2 på. Ellers virker login ikke.
+- Vidis adresse med `/openid.html`, f.eks. `https://kort.example.dk/openid.html`, skal være godkendt som redirect-adresse. Ellers stopper login med fejlen `invalid_client`.
+
+[Læs mere om login og OAuth-klienter i GC2 →](/gc2/admin-drift-og-fejlsoegning#login-og-oauth-klienter)
+
+[Trin for trin: Aktivér en udvidelse →](/vidi/extensions/oversigt#aktivér-en-udvidelse)

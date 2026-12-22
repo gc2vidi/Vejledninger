@@ -1,0 +1,140 @@
+---
+title: Sådan opdateres tabellen
+description: Overskriv eller Delete/append, ekstra felter og SQL før og efter et Scheduler-job
+sidebar:
+  order: 4
+---
+
+import opdateringSvg from '../../resources/gc2-scheduler-4-opdatering.svg?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Fire felter i formularen styrer, hvad der sker med tabellen, når et job har hentet nye data: **Extra fields** tilføjer felter med en fast værdi, **Delete/append** bestemmer, om tabellen erstattes eller tømmes og fyldes igen, og **Pre-run SQL** og **Post-run SQL** kører SQL før og efter. Felterne ses under <MenuPath items="Edit" /> eller <MenuPath items="New" />.
+
+<figure class="centered-figure">
+  <img src={opdateringSvg} alt="Formularen Job for balpladser_2026 med Extra fields {&quot;name&quot;: &quot;kilde&quot;, &quot;value&quot;: &quot;Silkeborg Kommune&quot;}, flueben i Delete/append, en Pre-run SQL, der gemmer en kopi af tabellen, og Post-run SQL UPDATE @TABLE@ SET opdateret = now(). Extra fields og Delete/append er markeret, og det er de to SQL-felter også" style={{ width: '600px', maxWidth: '100%' }} />
+  <figcaption>Jobbet tømmer og fylder tabellen, tilføjer feltet kilde og gemmer en kopi af den forrige udgave.</figcaption>
+</figure>
+
+Hele kørslen er én transaktion. Fejler et trin, også SQL'en til sidst, er tabellen, som den var før kørslen.
+
+## Overskriv eller Delete/append
+
+Uden flueben i **Delete/append** sletter jobbet tabellen og opretter den igen med de nye data. Med flueben tømmer jobbet tabellen og indsætter de nye rækker i den samme tabel.
+
+| | Overskriv (standard) | Delete/append |
+| --- | --- | --- |
+| Tabellens felter | Følger kilden. Nye felter kommer med, fjernede felter forsvinder | Bliver som de er. Et nyt felt i kilden giver fejl |
+| Views, der bruger tabellen | **Slettes** uden advarsel | Bliver |
+| Lagets titel, gruppe, styling og privilegier i GC2 | Bliver | Bliver |
+| Første kørsel | Opretter tabellen | Opretter tabellen |
+
+Brug **Delete/append**, når der er views på tabellen, eller når tabellen har felter eller indstillinger i databasen, som skal blive, f.eks. et felt, som jobbet udfylder med **Extra fields**. Brug overskriv, når kilden kan få nye felter.
+
+:::caution[Overskriv sletter views]
+Overskriv sletter tabellen med `DROP TABLE ... CASCADE`. Alle views, der bygger på tabellen, bliver slettet med, og de kommer ikke igen. Brug **Delete/append**, hvis der er views på tabellen.
+:::
+
+Overskriv fjerner også felterne til versionering og workflow, fordi tabellen oprettes forfra. **Delete/append** beholder felterne, men sletter alle gamle udgaver. Brug derfor ikke Scheduler på lag med [versionering](/gc2/skemaindstillinger/workflow/versionering) eller workflow.
+
+Ændrer kilden sine felter, mens **Delete/append** er slået til, fejler jobbet. Loggen viser f.eks.:
+
+```text
+Info: Data in existing table deleted.
+Info: Create/update final table...
+Error: SQLSTATE[42703]: Undefined column: 7 ERROR:  column "aabent" of relation "balpladser_2026" does not exist
+```
+
+Loggen siger, at data er slettet, men alt er rullet tilbage, og tabellen er uændret. Tilføj feltet til tabellen under [Struktur](/gc2/skemaindstillinger/database/tabelstruktur-data-og-felter), eller kør jobbet én gang uden **Delete/append**.
+
+## Extra fields
+
+**Extra fields** tilføjer et felt til tabellen og giver det samme værdi i alle rækker. Feltet skrives som JSON med `name`, `value` og evt. `type` (standard er `varchar`):
+
+```json
+{"name": "kilde", "value": "Silkeborg Kommune"}
+```
+
+Flere felter skrives som en liste. Uden `value` bliver feltet tomt, og det kan så udfyldes i **Post-run SQL**:
+
+```json
+[{"name": "kilde", "value": "Silkeborg Kommune"}, {"name": "opdateret", "type": "timestamptz"}]
+```
+
+Feltet kan højst indeholde 255 tegn. Er JSON'en ugyldig, springer jobbet felterne over og skriver `Warning: Extra fields JSON string is not valid.` i loggen.
+
+## Pre-run SQL og Post-run SQL
+
+**Pre-run SQL** kører, når de nye data er hentet, men før tabellen ændres. **Post-run SQL** kører til sidst, når tabellen har fået de nye data og de ekstra felter. I **Post-run SQL** bliver `@TABLE@` til tabellens fulde navn, f.eks. `natur.balpladser_2026`. I **Pre-run SQL** skal du selv skrive navnet.
+
+Flere sætninger adskilles med `;`. GC2 deler SQL'en ved hvert `;`, så skriv ikke `;` inde i tekst. Skriv heller ikke mellemrum eller linjeskift efter det sidste `;`. Så fejler jobbet med en tom fejl, `Error: SQLSTATE[HY000]: General error:`. Linjeskift mellem sætningerne er i orden.
+
+| Formål | Felt | SQL |
+| --- | --- | --- |
+| Gem en kopi af den forrige udgave | **Pre-run SQL** | `DROP TABLE IF EXISTS natur.balpladser_forrige; CREATE TABLE natur.balpladser_forrige AS SELECT * FROM natur.balpladser_2026` |
+| Sæt et tidsstempel | **Post-run SQL** | `UPDATE @TABLE@ SET opdateret = now()` |
+| Fjern rækker, I ikke skal bruge | **Post-run SQL** | `DELETE FROM @TABLE@ WHERE type = 'Shelter og bål'` |
+| Omregn til EPSG:25832 | **Post-run SQL** | `ALTER TABLE @TABLE@ ALTER COLUMN the_geom TYPE geometry(Point, 25832) USING ST_Transform(the_geom, 25832)` |
+
+Kopien i første række er en almindelig tabel, så den bliver, også når jobbet overskriver.
+
+### Eksempel: importdato, forrige udgave og et view
+
+Jobbet `vejmidter_silkeborg` fra [Opret et job](/gc2/skemaindstillinger/scheduler/opret-et-job) overskriver tabellen hver nat. Kommunen vil gerne:
+
+- kunne se, hvornår data sidst blev hentet
+- have den forrige udgave liggende, så den kan sammenlignes med den nye
+- have et lag med kun stierne, som ikke forsvinder, når jobbet overskriver tabellen
+
+Det klarer tre felter i jobbet. **Extra fields** tilføjer et tomt felt til datoen:
+
+```json
+[{"name": "importdato", "type": "timestamptz"}]
+```
+
+**Pre-run SQL** gemmer en kopi af tabellen, før de nye data lægges ind:
+
+```sql
+DROP TABLE IF EXISTS natur.vejmidter_silkeborg_forrige; CREATE TABLE natur.vejmidter_silkeborg_forrige AS SELECT * FROM natur.vejmidter_silkeborg
+```
+
+**Post-run SQL** sætter datoen og bygger viewet med stierne igen:
+
+```sql
+UPDATE @TABLE@ SET importdato = now(); CREATE OR REPLACE VIEW natur.stier_silkeborg AS SELECT * FROM @TABLE@ WHERE vejmidtetype = 'Sti'
+```
+
+Loggen viser hver sætning, når jobbet kører:
+
+```text
+Info: Running pre-SQL: DROP TABLE IF EXISTS natur.vejmidter_silkeborg_forrige
+Info: Running pre-SQL:  CREATE TABLE natur.vejmidter_silkeborg_forrige AS SELECT * FROM natur.vejmidter_silkeborg
+Info: Adding importdato
+Info: Updating extra field importdato...
+Info: Running post-SQL: UPDATE natur.vejmidter_silkeborg SET importdato = now()
+Info: Running post-SQL:  CREATE OR REPLACE VIEW natur.stier_silkeborg AS SELECT * FROM natur.vejmidter_silkeborg WHERE vejmidtetype = 'Sti'
+Info: Data imported into natur.vejmidter_silkeborg
+```
+
+Efter kørslen har alle 54.929 vejmidter samme `importdato`, og viewet `stier_silkeborg` har 14.026 stier. `now()` er tidspunktet, hvor kørslen startede. Tabellen `vejmidter_silkeborg_forrige` har den forrige kørsels data med den forrige kørsels dato.
+
+Viewet og kopien bliver automatisk til lag i GC2. Viewets titel, gruppe og styling bliver, når jobbet bygger viewet igen. Uden `CREATE VIEW` i **Post-run SQL** forsvinder viewet ved næste kørsel, og loggen siger intet om det. Med **Delete/append** bliver viewet, så den del er ikke nødvendig.
+
+:::caution[Kør et nyt job én gang uden Pre-run SQL]
+På et nyt job findes tabellen ikke endnu. Så fejler kopien i **Pre-run SQL** med `relation "natur.vejmidter_silkeborg" does not exist`, og tabellen bliver aldrig oprettet. Kør jobbet én gang uden **Pre-run SQL**, og tilføj den bagefter. Byg heller ikke views på kopien, for så fejler `DROP TABLE` ved næste kørsel.
+:::
+
+Fejler SQL'en, bliver kørslen rullet tilbage. Loggen viser sætningen og fejlen:
+
+```text
+Info: Running post-SQL: update natur.balpladser_2026 set findes_ikke = 1
+Error: SQLSTATE[42703]: Undefined column: 7 ERROR:  column "findes_ikke" of relation "balpladser_2026" does not exist
+```
+
+## Redigér ikke lagene
+
+Et lag, som et job opdaterer, kan ikke redigeres sikkert i Vidi eller QGIS. Næste kørsel overskriver rettelserne. Nye objekter fejler desuden, fordi `gid` ikke længere tæller op af sig selv efter en kørsel. Slå **Skrivebar** fra på laget, se [Editerbare lag](/gc2/skemaindstillinger/database/editerbare-lag).
+
+## Tile cache
+
+Jobbet rydder ikke lagets tile cache. Viser Vidi laget som tiles, så ryd cachen efter kørslen, eller sæt **Auto expire** på laget, så tiles tegnes igen efter et antal sekunder. Se [Tile cache](/gc2/skemaindstillinger/kort/tile-cache).

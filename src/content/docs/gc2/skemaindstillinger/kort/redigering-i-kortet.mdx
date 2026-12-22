@@ -1,0 +1,111 @@
+---
+title: Redigering i kortet
+description: Ret, tegn og slet objekter direkte i kortet i GC2
+---
+
+import loadSvg from '../../resources/gc2-kort-redigering-1-load.svg?url';
+import valgtSvg from '../../resources/gc2-kort-redigering-2-valgt.svg?url';
+import attributterSvg from '../../resources/gc2-kort-redigering-3-attributter.svg?url';
+import gemtSvg from '../../resources/gc2-kort-redigering-4-gemt.svg?url';
+import tegnGif from '../../resources/gc2-kort-redigering-tegn.gif?url';
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Du kan rette lagets data direkte i kortet under <MenuPath items="Kort" />. Det er praktisk til en hurtig rettelse eller til at tegne et enkelt objekt. Slutbrugere redigerer i stedet i Vidi. Se [Editor i Vidi](/vidi/extensions/editor) og [Editerbare lag](/gc2/skemaindstillinger/database/editerbare-lag).
+
+Der er to måder at starte på:
+
+- <MenuPath items="Start edit" /> henter lagets objekter, så du kan rette eller slette dem.
+- <MenuPath items="Hurtigt tegn" /> starter med det samme med at tegne et nyt objekt uden at hente de eksisterende.
+
+Begge knapper står over stylingpanelet og virker på det valgte lag. Laget skal have en bestemt geometritype. Har det typen `GEOMETRY`, skal du først vælge **Geom type** under [Lagindstillinger](/gc2/skemaindstillinger/kort/lagindstillinger#geom-type).
+
+Har laget workflow, gælder reglerne i [Roller og rettigheder](/gc2/skemaindstillinger/workflow/roller-og-rettigheder) også her, når du er logget ind som sub-bruger. Databaseejeren er uden for workflow.
+
+## Ret et objekt
+
+Her retter du en værdi på et objekt, der allerede findes i laget. Figurerne viser et lag med bålpladser, hvor feltet `navn` rettes til `Bålplads ved Ørnsø (lukket)` på ét af objekterne.
+
+### Hent objekterne
+
+1. Vælg det lag, du vil redigere, i lagtræet, og zoom til det område, du vil rette i.
+2. Klik på <MenuPath items="Start edit" />.
+3. Vinduet **Load objekter** åbner. Med **Filter by location** hentes kun objekterne i kortets udsnit. Klik på <MenuPath items="Load" />.
+
+<figure class="centered-figure">
+  <img src={loadSvg} alt="Vinduet Load objekter med Filter by location slået til og teksten Only features within the map view will be loaded. Filter by location og Load er markeret" style={{ width: '416px', maxWidth: '100%' }} />
+  <figcaption>Load henter objekterne i kortets udsnit.</figcaption>
+</figure>
+
+Med **Filter by attributes** kan du i stedet hente objekter efter deres værdier, f.eks. alle bålhytter. Det er nyttigt for store lag, hvor det tager lang tid at hente alt.
+
+### Vælg objektet
+
+Objekterne vises med en blå ring i kortet, og **Attribute table** åbner under kortet med en række for hvert objekt.
+
+1. Klik på rækken med objektet i **Attribute table**. Du kan også klikke på objektet i kortet.
+2. Klik på <MenuPath items="Attributter" /> over kortet.
+
+<figure class="centered-figure">
+  <img src={valgtSvg} alt="Kortet med de hentede bålpladser og Attribute table under kortet. Rækken for Bålplads ved Ørnsø og knappen Attributter er markeret" style={{ width: '100%', maxWidth: '673px' }} />
+  <figcaption>Det valgte objekt er markeret i tabellen og i kortet.</figcaption>
+</figure>
+
+### Ret værdien
+
+1. Ret værdien i vinduet **Attributter**. I eksemplet er det feltet `navn`.
+2. Klik på <MenuPath items="Opdater tabel" />, og luk vinduet.
+
+<figure class="centered-figure">
+  <img src={attributterSvg} alt="Vinduet Attributter for gid 1 med navn ændret til Bålplads ved Ørnsø (lukket). Feltet navn og Opdater tabel er markeret" style={{ width: '516px', maxWidth: '100%' }} />
+  <figcaption>Opdater tabel gemmer ændringen i tabellen under kortet, ikke i databasen.</figcaption>
+</figure>
+
+### Gem
+
+Klik på <MenuPath items="Gem" /> over kortet. Først nu gemmes ændringen i databasen, og kortet tegnes igen. I eksemplet viser labelen nu det nye navn.
+
+<figure class="centered-figure">
+  <img src={gemtSvg} alt="Kortet efter Gem, hvor bålpladsen ved Ørnsø har navnet Bålplads ved Ørnsø (lukket). Gem er markeret" style={{ width: '100%', maxWidth: '673px' }} />
+  <figcaption>Efter Gem viser kortet det nye navn.</figcaption>
+</figure>
+
+Klik på <MenuPath items="Stop" />, når du er færdig.
+
+## Flyt eller ret en geometri
+
+Når et objekt er valgt, kan du trække i dets punkter i kortet. For linjer og flader kan du trække i knækpunkterne og i de små punkter midt på hvert linjestykke for at lave et nyt knækpunkt. Klik på <MenuPath items="Gem" /> bagefter.
+
+## Tegn et nyt objekt
+
+1. Vælg laget, og klik på <MenuPath items="Hurtigt tegn" />. Du kan også klikke på <MenuPath items="Tegn" />, efter du har hentet objekterne med <MenuPath items="Start edit" />.
+2. Tegn objektet i kortet. Et punkt tegnes med ét klik. En linje eller en flade tegnes med et klik for hvert knækpunkt og et dobbeltklik på det sidste.
+3. Klik på <MenuPath items="Attributter" />, udfyld felterne, og klik på <MenuPath items="Opdater tabel" />.
+4. Klik på <MenuPath items="Gem" />.
+
+:::caution[Kendt fejl med nye objekters gid]
+GC2 foreslår altid `0` som nøgle, f.eks. i feltet `gid`, når du tegner et nyt objekt. Det første objekt gemmes med `0`, og det næste afvises med fejlen `duplicate key value violates unique constraint`. Skriv derfor et ledigt nummer i nøglefeltet under <MenuPath items="Attributter" />, før du klikker på <MenuPath items="Opdater tabel" />. Vælg et nummer langt over de andre, f.eks. `100001`, så det ikke støder sammen med de numre, databasen selv giver.
+:::
+
+Animationen viser forløbet med en ny bålplads:
+
+<figure class="centered-figure">
+  <img src={tegnGif} alt="Animation: Efter et klik på Hurtigt tegn tegnes et punkt i kortet. Under Attributter udfyldes navn med Bålplads ved Langsø og type med Bålplads. Efter Opdater tabel og Gem vises den nye bålplads i kortet med sit navn" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Det nye objekt vises i kortet, når det er gemt.</figcaption>
+</figure>
+
+## Slet et objekt
+
+1. Hent objekterne med <MenuPath items="Start edit" />, og vælg objektet.
+2. Klik på <MenuPath items="Slet" />.
+3. Klik på <MenuPath items="Gem" />.
+
+Objektet forsvinder fra tabellen med det samme, men slettes først i databasen, når du klikker på <MenuPath items="Gem" />.
+
+## Gem før du stopper
+
+<MenuPath items="Stop" /> afslutter redigeringen uden at spørge. Ændringer, der ikke er gemt med <MenuPath items="Gem" />, går tabt. Det samme sker, hvis du klikker på <MenuPath items="Reload" /> over lagtræet eller starter en ny redigering.
+
+:::caution[Ændringerne gemmes direkte i databasen]
+Der er ingen fortryd-knap. Det anbefales at øve på et testlag og at have en sikkerhedskopi af vigtige data. Skal I have historik over ændringerne, så se [Versionering](/gc2/skemaindstillinger/workflow/versionering).
+:::

@@ -1,0 +1,64 @@
+---
+title: Tjenester og API
+description: Dialogen Tjenester viser adresserne til WMS, WFS, tiles, SQL API og Elasticsearch og styrer password og API-nøgle for den bruger, der er logget ind
+---
+
+import tjenesterSvg from '../../resources/gc2-tjenester.svg?url';
+
+{/* Login-passwordet virker over HTTP Basic siden GC2 2026.10.0 (commit 7bfc6638). Afprøvet i GC2 2026.10.5. */}
+
+**Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
+
+Dialogen **Tjenester** åbnes med <MenuPath items="Tjenester" /> på fanen <MenuPath items="Database" /> i administrationsmodulet. Til venstre sættes password og API-nøgle, og til højre står adresserne til GC2's tjenester.
+
+Alt i dialogen gælder den bruger, der er logget ind. Er det en sub-bruger, viser dialogen sub-brugerens egen API-nøgle, og adresserne starter med `sub-bruger@database`. Adresserne til WFS-T og OWS indeholder det skema, der er åbent i administrationsmodulet. Skift skema i <MenuPath items="Schema" /> for at se adresserne til et andet skema.
+
+<figure class="centered-figure">
+  <img src={tjenesterSvg} alt="Dialogen Tjenester. Til venstre feltet til HTTP Basic-password med knappen Opdater og API-nøglen med knappen Ny API nøgle. Til højre adresserne til WFS-T, OWS, Tile Map Service, SQL API og Elasticsearch på kort.example.dk. Knapperne Opdater og Ny API nøgle er markeret" style={{ width: '100%' }} />
+  <figcaption>Dialogen Tjenester åbnet fra fanen Database. Adresserne vises med kort.example.dk, og API-nøglen er erstattet af en eksempelværdi.</figcaption>
+</figure>
+
+## Password og API-nøgle
+
+### HTTP Basic-password
+
+WMS- og WFS-klienter som QGIS logger ind med HTTP Basic, når de læser et lag med **Authentication** `Read/write` eller retter i et lag gennem WFS-T. Hvornår der kræves login, står under [Authentication](/gc2/skemaindstillinger/database/privilegier-og-authentication#authentication).
+
+Brugernavnet er databasens navn for databaseejeren og sub-brugerens navn for en sub-bruger. GC2 godtager to passwords:
+
+- brugerens almindelige password til GC2
+- det password, der er sat i dialogen
+
+:::note[Login-passwordet virker fra starten]
+WMS og WFS godtager brugerens almindelige GC2-password over HTTP Basic. En ny bruger eller sub-bruger kan derfor logge ind i en klient med det samme, uden at der først skal sættes et password i dialogen. Passwordet i dialogen er et valgfrit ekstra password, som serveradministratoren kan slå fra.
+:::
+
+Feltet i dialogen er altid tomt, også når der er sat et password. Skriv et nyt password, og tryk på <MenuPath items="Opdater" /> for at gemme det. Det gamle password holder op med at virke med det samme.
+
+Et særskilt password er nyttigt, når en klient skal gemme passwordet, f.eks. i et QGIS-projekt, der deles. Så kan det skiftes uden at ændre brugerens login. Serveradministratoren kan slå muligheden fra med indstillingen `httpBasicViewerFallback` i GC2's `App.php`. Så virker kun det almindelige password.
+
+### API-nøgle
+
+API-nøglen bruges til [SQL API'et](/gc2/api#sql-api). Hver bruger og sub-bruger har sin egen nøgle, og GC2 laver en, første gang dialogen åbnes. <MenuPath items="Ny API nøgle" /> laver en ny nøgle efter en bekræftelse, og den gamle holder op med at virke med det samme. Hvordan nøglen bruges og opbevares, står under [API-nøglen](/gc2/api#api-nøglen).
+
+## Adresserne
+
+Dialogen bygger adresserne ud fra den adresse, administrationsmodulet er åbnet på. Står GC2 bag en proxy, kan den offentlige adresse være en anden.
+
+| Tjeneste | Adresse i dialogen | Bruges til |
+|---|---|---|
+| WFS-T | `/wfs/<database>/<skema>/<epsg>` | Læse og redigere data gennem WFS. Den sidste del er projektionen, som data leveres i. Den er `4326`, medmindre serveradministratoren har sat `epsg` i `App.php`, og kan ændres, f.eks. til `25832`. |
+| OWS | `/ows/<database>/<skema>/` | WMS op til 1.3 og WFS op til 2.0 fra MapServer. |
+| Tile Map Service | `/mapcache/<database>/[wms\|wmts\|gmaps\|tms]` | Tiles fra MapCache. Vælg én af de fire tjenester i den sidste del. |
+| SQL API | `/api/v2/sql/<database>?q=[query]&key=[your_api_key]` | SQL-forespørgsler, se [SQL API](/gc2/api#sql-api). |
+| Elasticsearch | `/api/v1/elasticsearch/[map\|bulk\|search\|delete]/<database>/[index]/[type]` | Indeksering og søgning, hvis installationen har Elasticsearch. `map` kaldes med PUT, `bulk` med POST, `search` med GET og `delete` med DELETE. |
+
+Eksemplet herunder viser OWS-adressen til skemaet `natur` i databasen `kommune` med et kald, der henter WMS-tjenestens capabilities:
+
+```text
+https://kort.example.dk/ows/kommune/natur/?service=WMS&request=GetCapabilities
+```
+
+Skriv aldrig password eller API-nøgle i en adresse, der deles. Den kan ende i browserhistorik, logfiler og beskeder.
+
+Hvordan lagene bruges i QGIS, står under [QGIS og eksterne datakilder](/gc2/qgis-og-eksterne-datakilder). GC2's øvrige API'er, bl.a. REST API'et og OGC API Features, er beskrevet under [GC2's API'er](/gc2/api).
