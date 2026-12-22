@@ -4,6 +4,7 @@ description: Få overblik over administrationen af et skema i GC2 og den anbefal
 ---
 
 import adminWindowImg from '../resources/gc2-admin-window.png';
+import arbejdsgangSvg from '../resources/gc2-skemaindstillinger-arbejdsgang.svg?url';
 
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
@@ -65,13 +66,10 @@ Den anbefalede rækkefølge er:
 7. Brug kun [Workflow](/gc2/skemaindstillinger/workflow) eller [Scheduler](/gc2/skemaindstillinger/scheduler), når arbejdsprocessen kræver det.
 8. Saml de færdige lag i en [Vidi-konfiguration](/gc2/konfigurationer).
 
-<MediaPlaceholder
-  title="Anbefalet arbejdsgang fra lag til Vidi"
-  file="gc2-skemaindstillinger-workflow.svg"
-  format="SVG"
->
-  Tegn et vandret eller lodret flow: Opret lag → Database → Felter og adgang → Meta → Kort og styling → Vidi-konfiguration → Test. Vis Workflow og Scheduler som valgfrie sidegrene.
-</MediaPlaceholder>
+<figure class="centered-figure">
+  <img src={arbejdsgangSvg} alt="Arbejdsgangen fra lag til Vidi. I fanen Database: opret laget, udfyld grundindstillinger, felter, privilegier og tags og Meta. Derefter styling og labels i fanen Kort, en Vidi-konfiguration i Kontrolcentret og en test i Vidi. Workflow og Scheduler er valgfrie sidegrene" style={{ width: '640px', maxWidth: '100%' }} />
+  <figcaption>Den anbefalede rækkefølge fra et nyt lag til et kort i Vidi.</figcaption>
+</figure>
 
 ## Brug Log i den relevante sammenhæng
 

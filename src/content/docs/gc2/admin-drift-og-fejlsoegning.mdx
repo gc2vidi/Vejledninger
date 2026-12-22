@@ -5,6 +5,8 @@ sidebar:
   order: 1
 ---
 
+import networkSvg from './resources/gc2-fejlsoegning-network-403.svg?url';
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
 Når et kort ikke virker, er det første skridt at finde ud af, hvilken del der fejler. Denne side beskriver de kontroller, en GC2-administrator selv kan lave i browseren, og hvornår sagen skal videre til serveradministratoren, dvs. den, der driver serveren. Det kan være en kollega i jeres egen organisation eller en leverandør. Installation står under [Installation og opstart](/gc2/installation-og-opstart), og lagtyperne under [Teknisk arkitektur og lagvisning](/gc2/teknisk-arkitektur-og-lagvisning).
@@ -30,13 +32,13 @@ De fleste fejl kan findes med browserens udviklerværktøjer, som åbnes med <Ke
 - **Fanen Console** viser Vidis egne meddelelser, f.eks. når en konfiguration ikke kan hentes, eller en udvidelse mangler.
 - **`vidiConfig`** skrevet i fanen Console viser de indstillinger, Vidi faktisk bruger. `vidiConfig.searchConfig` viser f.eks. den søgning, kortet kører med.
 
-<MediaPlaceholder
-  title="Network-fanen med et kald, der fejler"
-  file="vidi-network-config-403.png"
-  format="PNG"
->
-  Vidi åbnet med en konfiguration, der ikke er udgivet. Udviklerværktøjernes Network-fane er filtreret på `config` og viser kaldet `/api/gc2/config/<database>/<id>.json` med status 403. Markér kaldet og status med en rød boks.
-</MediaPlaceholder>
+{/* Optaget i Vidi 2026.12.1 med Chromes udviklerværktøjer: en konfiguration, der ikke er udgivet, åbnet uden login. */}
+<figure class="centered-figure">
+  <img src={networkSvg} alt="Fanen Network i browserens udviklerværktøjer med teksten config i filteret. To røde linjer med konfigurationens id har status 403 og er markeret med en rød boks" style={{ width: '780px', maxWidth: '100%' }} />
+  <figcaption>Kaldet, der henter konfigurationen, svarer 403, fordi konfigurationen ikke er udgivet.</figcaption>
+</figure>
+
+Kaldet kan stå to gange. Linjen med et tandhjul er det samme kald, som Vidis service worker sender videre til serveren.
 
 ## Typiske fejl
 
