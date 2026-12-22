@@ -8,6 +8,10 @@ import maaleLinjeImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-linje
 import maaleLinjeResultatImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-linje-resultat.png';
 import maaleFladeImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-flade.png';
 import maaleFladeResultatImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-flade-resultat.png';
+import maaleRedigerImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-rediger.png';
+import maaleSletImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-slet.png';
+
+{/* Afprøvet i Vidi 2026.12.1: teksterne på knapperne, visning i m og m2 (ikke km, ha og km2), at Slet alle sletter uden at spørge, og hvad der lukker værktøjet (knappen igen, Ryd kortet og en fane i menuen, men ikke Hjem og Zoom til område). Resten af siden er ikke gennemgået for 2026.12.1. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
@@ -65,11 +69,7 @@ Brug **"Slet sidste punkt"**-knappen hvis du kommer til at placere et punkt fork
 :::
 
 <figure class="centered-figure">
-  <img 
-    src={maaleLinjeImg.src} 
-    alt="Måling af afstand med flere punkter" 
-    style={{ width: '560px', maxWidth: '100%' }} 
-  />
+  <img src={maaleLinjeImg.src} alt="En linje med tre punkter er ved at blive tegnet. Ved musen står 36.8 m og Klik på sidste punkt for at afslutte. Ved værktøjet er knapperne Afslut, Slet sidste punkt og Afbryd" style={{ width: '580px', maxWidth: '100%' }} />
   <figcaption>Mål afstande ved at klikke på flere punkter</figcaption>
 </figure>
 
@@ -83,12 +83,8 @@ Enheder vises i:
 - **Meter (m)** eller **kilometer (km)** for korte/lange afstande
 
 <figure class="centered-figure">
-  <img 
-    src={maaleLinjeResultatImg.src} 
-    alt="Aflæsning af resultatet for afstandsmålinger" 
-    style={{ width: '560px', maxWidth: '100%' }} 
-  />
-  <figcaption>Resultatet afstandsmåling</figcaption>
+  <img src={maaleLinjeResultatImg.src} alt="Den færdige linje er rød. De tre stykker er 14.2 m, 14.7 m og 14.1 m, og ved slutpunktet står den samlede længde 43.0 m" style={{ width: '580px', maxWidth: '100%' }} />
+  <figcaption>Resultatet af en afstandsmåling</figcaption>
 </figure>
 
 ## Mål flade (areal)
@@ -108,11 +104,7 @@ Brug **"Slet sidste punkt"**-knappen hvis du kommer til at placere et punkt fork
 :::
 
 <figure class="centered-figure">
-  <img 
-    src={maaleFladeImg.src} 
-    alt="Måling af areal" 
-    style={{ width: '530px', maxWidth: '100%' }} 
-  />
+  <img src={maaleFladeImg.src} alt="En flade med syv hjørner er ved at blive tegnet. Ved musen står Klik på første punkt for at afslutte" style={{ width: '580px', maxWidth: '100%' }} />
   <figcaption>Mål arealer ved at tegne en polygon</figcaption>
 </figure>
 
@@ -123,12 +115,8 @@ Arealet vises automatisk i passende enheder:
 - **Kvadratkilometer (km²)** og **Hektar (ha)** for store arealer
 
 <figure class="centered-figure">
-  <img 
-    src={maaleFladeResultatImg.src} 
-    alt="Aflæsning af resultatet for arealmålinger" 
-    style={{ width: '560px', maxWidth: '100%' }} 
-  />
-  <figcaption>Resultatet arealmåling</figcaption>
+  <img src={maaleFladeResultatImg.src} alt="Den færdige flade er rød. Hver side har sin længde, og midt i fladen står arealet 482 m2" style={{ width: '580px', maxWidth: '100%' }} />
+  <figcaption>Resultatet af en arealmåling</figcaption>
 </figure>
 
 ## Rediger eksisterende målinger
@@ -146,10 +134,12 @@ Kun målinger lavet med **måleværktøjet** kan redigeres her. Tegninger lavet 
 3. **Træk i et knudepunkt** for at flytte det
 4. **Klik i midten af en linje** for at tilføje et nyt knudepunkt
 5. **Klik på Gem** for at gemme ændringer
-6. **Klik på Fortryd** for at annullere alle ændringer
+6. **Klik på Afbryd** for at annullere alle ændringer
 
-![Redigering af måling](../resources/vaerktojslinjen-vidi-maalevaerktoj-rediger.png)
-*Træk i punkter for at justere målingen*
+<figure class="centered-figure">
+  <img src={maaleRedigerImg.src} alt="En linje og en flade under redigering. Linjerne er stiplede, og der er hvide kasser i knudepunkterne og midt på hvert stykke. Ved værktøjet er knapperne Gem og Afbryd" style={{ width: '800px', maxWidth: '100%' }} />
+  <figcaption>Træk i punkter for at justere målingen</figcaption>
+</figure>
 
 :::note[Bemærk]
 Ændringer i målingen opdaterer automatisk beregningen af afstand eller areal.
@@ -171,8 +161,10 @@ Kun målinger lavet med **måleværktøjet** kan slettes her. Tegninger lavet me
 4. **Klik på Afbryd** for at annullere sletningen
 5. **For at slette alle målinger** – klik på "Slet alle"
 
-![Slet målinger](../resources/vaerktojslinjen-vidi-maalevaerktoj-slet.png)
-*Slet individuelle målinger eller alle på én gang*
+<figure class="centered-figure">
+  <img src={maaleSletImg.src} alt="Sletning er slået til. Ved musen står Klik på en tegning for at slette, og ved værktøjet er knapperne Gem, Afbryd og Slet alle" style={{ width: '800px', maxWidth: '100%' }} />
+  <figcaption>Slet individuelle målinger eller alle på én gang</figcaption>
+</figure>
 
 :::caution[Vigtigt]
 Hvis du klikker **"Slet alle"**, fjernes alle målinger øjeblikkeligt uden bekræftelse.
@@ -182,8 +174,8 @@ Hvis du klikker **"Slet alle"**, fjernes alle målinger øjeblikkeligt uden bekr
 
 For at deaktivere måleværktøjet:
 
-- Klik på **lineal-ikonet** <UiIcon set="bi" name="rulers" title="Måleværktøj" /> igen
-- Eller vælg et andet værktøj fra værktøjslinjen
+- Klik på <UiIcon set="bi" name="slash-circle" title="Luk måleværktøj" /> **Luk måleværktøj**. Ikonet sidder, hvor linealen var.
+- Eller klik på en anden fane i Vidi-menuen, f.eks. Info
 
 Dine målinger forbliver synlige på kortet, indtil du sletter dem, ryder kortet, eller nulstiller kortet.
 
