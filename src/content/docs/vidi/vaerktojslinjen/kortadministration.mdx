@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: Ryd kortet fjerner tegning, måling og Info-resultat og lader lagene være tændt; Screenshot gemmer Screenshot.png med lag, tegninger, målinger, målestok og kildeangivelse, men uden knapperne. Symboler er ikke med i Vidis Docker-image, så den del er fra koden. */}
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: Ryd kortet fjerner tegning, måling og Info-resultat og lader lagene være tændt; Screenshot gemmer Screenshot.png med lag, tegninger, målinger, målestok og kildeangivelse, men uden knapperne. Afprøvet i Vidi 2026.12.1 med Vidis egen testserver i stedet for GC2: Ryd kortet fjerner også symboler; tegninger og symboler er stadig væk efter en genindlæsning, men målinger kommer tilbage. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
@@ -19,7 +19,7 @@ sidebar:
 Klik på <UiIcon set="bi" name="slash-circle" title="Ryd kortet" /> **Ryd kortet** for at fjerne det, du selv har lagt på kortet:
 
 - [tegninger](/vidi/vidi-menuen/tegnevaerktoj)
-- [målinger](/vidi/vaerktojslinjen/maalevaerktoj)
+- [målinger](/vidi/vaerktojslinjen/maalevaerktoj). De kommer tilbage, næste gang siden indlæses. Brug **Slet alle** i måleværktøjet for at slette dem helt.
 - [symboler](/vidi/vidi-menuen/symboler)
 - resultatet af et klik med [Info](/vidi/vidi-menuen/infovaerktoj): markeringen i kortet og pop-up'en
 - søgeområdet fra en avanceret forespørgsel

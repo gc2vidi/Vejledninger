@@ -11,7 +11,7 @@ import maaleFladeResultatImg from '../resources/vaerktojslinjen-vidi-maalevaerkt
 import maaleRedigerImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-rediger.png';
 import maaleSletImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-slet.png';
 
-{/* Afprøvet i Vidi 2026.12.1: teksterne på knapperne, visning i m og m2 (ikke km, ha og km2), at Slet alle sletter uden at spørge, og hvad der lukker værktøjet (knappen igen, Ryd kortet og en fane i menuen, men ikke Hjem og Zoom til område). Resten af siden er ikke gennemgået for 2026.12.1. */}
+{/* Afprøvet i Vidi 2026.12.1: teksterne på knapperne, visning i m og m2 (ikke ha og km2), at Slet alle sletter uden at spørge, og hvad der lukker værktøjet (knappen igen, Ryd kortet og en fane i menuen, men ikke Hjem og Zoom til område). Afprøvet i Vidi 2026.12.1 med Vidis egen testserver i stedet for GC2: visning i km; en måling kommer tilbage ved genindlæsning og nyt besøg; efter Ryd kortet kommer den også tilbage, men ikke efter Slet alle. Fra kildekoden: Ryd kortet opdaterer ikke de målinger, der er gemt i browseren. Resten af siden er ikke gennemgået for 2026.12.1. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
@@ -177,7 +177,11 @@ For at deaktivere måleværktøjet:
 - Klik på <UiIcon set="bi" name="slash-circle" title="Luk måleværktøj" /> **Luk måleværktøj**. Ikonet sidder, hvor linealen var.
 - Eller klik på en anden fane i Vidi-menuen, f.eks. Info
 
-Dine målinger forbliver synlige på kortet, indtil du sletter dem, ryder kortet, eller nulstiller kortet.
+Dine målinger bliver på kortet, indtil du sletter dem.
+
+:::caution[Kendt fejl: målinger kommer tilbage efter Ryd kortet]
+[Ryd kortet](/vidi/vaerktojslinjen/kortadministration#ryd-kortet) fjerner målingerne fra kortet, men de kommer tilbage, næste gang siden indlæses. Brug [Slet alle](#slet-målinger) i måleværktøjet for at slette dem helt.
+:::
 
 ## Tips og tricks
 
@@ -187,7 +191,7 @@ Dine målinger forbliver synlige på kortet, indtil du sletter dem, ryder kortet
 - Jo flere knudepunkter, desto mere præcist bliver resultatet
 
 ### Gem dine målinger
-Målinger forsvinder når du genindlæser kortet, medmindre du gemmer dem i et projekt. [Læs mere om projekter →](/vidi/vidi-menuen/projekter)
+Målinger gemmes i din browser og kommer tilbage, når du genindlæser siden eller åbner kortet igen. De er ikke i en anden browser eller på en anden computer. Gem dem i et projekt, hvis du vil gemme dem fast eller dele dem. [Læs mere om projekter →](/vidi/vidi-menuen/projekter)
 
 :::tip[Professionel tip]
 Hvis du skal måle mange arealer eller afstande regelmæssigt, kan det være en fordel at bruge GIS-software som QGIS, hvor du kan gemme målingerne permanent og lave mere avancerede analyser.
