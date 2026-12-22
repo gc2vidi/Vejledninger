@@ -9,8 +9,12 @@ import konfliktTegningGif from '../resources/vidi-menu-konfliktsoegning-tegning.
 import konfliktUdpegetGif from '../resources/vidi-menu-konfliktsoegning-udpeget.gif?url';
 import konfliktTegnSvg from '../resources/vidi-menu-konfliktsoegning-tegn.svg?url';
 import konfliktResultatSvg from '../resources/vidi-menu-konfliktsoegning-resultat.svg?url';
+import konfliktAnalyseSvg from '../resources/vidi-menu-konfliktsoegning-analyse.svg?url';
+import konfliktOpsaetningSvg from '../resources/vidi-menu-konfliktsoegning-opsaetning.svg?url';
 
 {/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 med demodata: søgning med adresse, linje og udpeget objekt; Konflikt med valgte (kræver, at en tegning er valgt) og Konflikt med alle; buffer 0 (intet resultat for adresse og linje, men for en udpeget flade); ny buffer efter en søgning; fanerne i resultatet; Log; at resultatet står der, når man skifter funktion og tilbage; Skip conflict; rapporten Kompakt; at Excel henter en .xlsb-fil. Rapporterne stoppede, når ingen laggruppe var flyttet, og kom efter 8 til 14 sekunder, når en var; også når man flyttede gruppen bagefter og klikkede på Print rapport igen. Fra Vidis kildekode: at Lang, kun hits udelader lag med fejl. Ikke afprøvet færdigt: de lange rapporter. De starter kun, når puppeteerProcesses er sat, og i testen blev kun to af fire lag printet inden for 60 sekunder; indholdet er beskrevet efter den tidligere vejledning og kildekoden. Ikke afprøvet: matrikel, at tegne flade, rektangel, cirkel og markør i konfliktsøgningen, at flytte printområdet, og indholdet af regnearket. */}
+
+{/* Analyse, afprøvet i samme Vidi: tabellen og Total med en analyse på Beskyttede naturtyper; at en analyse med fejl i SQL'en flytter hele laget til fanen Fejl. Fra Vidis kildekode: at Total er det samlede overlap, at analysen ikke kommer med i rapporten og regnearket, at kopien er en tabel i HTML, og at et lag uden felter med Vis i konflikt kun står med navn og antal på Data fra konflikter. Ikke afprøvet: at sætte kopien ind i Excel. */}
 
 **Forfatter:** [Lars Klindt](mailto:lkm@geopartner.dk), [Henrik Larsen](mailto:hbl@geopartner.dk)
 
@@ -121,13 +125,30 @@ Fanerne har antallet i parentes:
 | **Data fra konflikter** | De fundne objekter lag for lag. Under lagets navn kan der stå en kort beskrivelse og linket **Lagbeskrivelse - klik her** med en længere. |
 | **Uden konflikter** | De lag, der er søgt i, men ikke overlapper området. |
 | **Fejl** | De lag, der ikke kunne søges i, med fejlbeskeden. |
-| **Analyse** | En opgørelse for de lag, der er sat op til det, f.eks. areal pr. naturtype. |
+| **Analyse** | En opgørelse for de lag, der er sat op til det, f.eks. areal pr. naturtype. Se [Fanen Analyse](#fanen-analyse). |
 
 :::caution[Tjek altid fanen Fejl]
 Et lag på fanen **Fejl** er ikke undersøgt. Det kan altså godt overlappe området. Søg igen, og kontakt din administrator, hvis fejlen bliver ved.
 :::
 
 Resultatet bliver stående, når du skifter til en anden funktion i menuen og tilbage igen. Fanen **Log** ved siden af **Info** viser, hvor lang tid søgningen tog i hvert lag.
+
+### Fanen Analyse
+
+**Data fra konflikter** viser hvert objekt for sig. **Analyse** samler dem i en tabel for hvert lag, så du f.eks. kan se, hvor mange moser og søer området berører, og hvor store de er.
+
+<figure class="centered-figure">
+  <img src={konfliktAnalyseSvg} alt="Fanen Analyse med knappen Kopier alt til udklipsholderen og en tabel for laget Beskyttede naturtyper (§3). Tabellen har kolonnerne Naturtype, Antal og Areal (ha) og en række for Mose og en for Sø. Under tabellen står Total 2.98 ha og en knap, der kopierer tabellen" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>Konflikterne i laget Beskyttede naturtyper (§3), talt sammen for hver naturtype.</figcaption>
+</figure>
+
+- **Tabellen:** Administratoren bestemmer, hvad der tælles sammen. Klik på en kolonneoverskrift for at sortere.
+- **Total:** Den samlede størrelse af selve overlappet, som på fanen **Med konflikter**. Tallet kan være mindre end summen i tabellen. I eksemplet viser tabellen områdernes fulde areal, i alt 8 ha, mens kun 2,98 ha ligger inden for søgeområdet.
+- **Kopier:** Knappen under tabellen kopierer den ene tabel, og **Kopier alt til udklipsholderen** kopierer dem alle.
+
+Analysen kommer ikke med i rapporten eller regnearket. Kopiér tabellen, hvis du skal bruge den.
+
+Er fanen tom, er der ikke sat en analyse op på nogen af de lag, der har konflikter. Se [Sæt et lag op](#sæt-et-lag-op).
 
 ## Rapport og regneark
 
@@ -166,11 +187,37 @@ Et lag, der har et af tegnene `/ \ ? * [ ]` i titlen, kommer ikke med i regneark
 
 ## Opsætning
 
-Konfliktsøgning sættes op i GC2:
+Afsnittet er til dig, der administrerer GC2. Udvidelsen og bufferen fra start sættes i Vidi-konfigurationen. Se [Aktivér udvidelsen](/vidi/extensions/conflictsearch#aktivér-udvidelsen).
 
-| Indstilling | Det styrer den |
+### Sæt et lag op
+
+Alle lag med geometri i konfigurationens skemaer er med i søgningen fra start. På det enkelte lag vælger du, om det skal springes over, og hvad resultatet skal vise:
+
+1. Åbn fanen <MenuPath items="Database" /> i GC2, og find laget.
+2. Skal laget ikke med i søgningen, så sæt flueben i [Skip conflict](/gc2/skemaindstillinger/database/lagets-grundindstillinger). Så er du færdig.
+3. Klik på laget, og sæt flueben i [Vis i konflikt](/gc2/skemaindstillinger/database/tabelstruktur-data-og-felter#vis-i-konflikt) under <MenuPath items="Struktur" /> ved de felter, der skal vises for hvert objekt. Uden felter viser **Data fra konflikter** kun lagets navn og antallet.
+4. Klik på <MenuPath items="Meta" />, og udfyld gruppen **Konflikt**. Alle felterne kan undværes.
+5. Klik på <MenuPath items="Opdater" />, og genindlæs Vidi.
+
+<figure class="centered-figure">
+  <img src={konfliktOpsaetningSvg} alt="Gruppen Konflikt i Meta-dialogen i GC2, hvor Short description, Long description, Buffer, Analyse og Analyse header er udfyldt for laget Beskyttede naturtyper" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>Opsætningen bag eksemplet under Fanen Analyse.</figcaption>
+</figure>
+
+| Felt | Det styrer |
 |---|---|
-| [`extensionConfig`](/gc2/konfigurationer/alle-indstillinger#extensionconfig) | Bufferen fra start (`startBuffer`), og hvilke skemaer der søges i. Sæt `startBuffer` til mere end 0. Er den ikke sat, starter bufferen på 0. |
-| [Skip conflict](/gc2/skemaindstillinger/database/lagets-grundindstillinger) | Holder et lag ude af søgningen. |
-| [Vis i konflikt](/gc2/skemaindstillinger/database/tabelstruktur-data-og-felter#vis-i-konflikt) | De felter, der vises for hvert objekt. |
-| [Konflikt](/gc2/skemaindstillinger/database/meta#konflikt) under Meta | Lagets beskrivelser, egen buffer og analyse. |
+| **Short description** | Den korte beskrivelse på **Data fra konflikter**. |
+| **Long description** | Teksten bag **Lagbeskrivelse - klik her**. |
+| **Buffer** | Lagets egen buffer i meter. Den lægges oven i brugerens. |
+| **Analyse** | Den SQL, der laver tabellen på fanen **Analyse**. |
+| **Analyse header** | Overskriften på tabellens første kolonne. |
+
+[Se et eksempel på en analyse, og hvordan SQL'en skrives →](/gc2/skemaindstillinger/database/meta#konflikt)
+
+:::note[Mangler Skip conflict og Vis i konflikt?]
+De to kolonner vises kun, når `showConflictOptions` er sat i [serverkonfigurationen](/gc2/serverkonfiguration).
+:::
+
+:::caution[Test analysen]
+Er der fejl i SQL'en, bliver laget slet ikke søgt igennem. Det står så på fanen **Fejl**. Lav en konfliktsøgning, der rammer laget, når du har rettet i **Analyse**.
+:::
