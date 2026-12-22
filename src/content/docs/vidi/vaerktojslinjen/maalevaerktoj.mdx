@@ -11,7 +11,7 @@ import maaleFladeResultatImg from '../resources/vaerktojslinjen-vidi-maalevaerkt
 import maaleRedigerImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-rediger.png';
 import maaleSletImg from '../resources/vaerktojslinjen-vidi-maalevaerktoj-slet.png';
 
-{/* Afprøvet i Vidi 2026.12.1: teksterne på knapperne, visning i m og m2 (ikke ha og km2), at Slet alle sletter uden at spørge, og hvad der lukker værktøjet (knappen igen, Ryd kortet og en fane i menuen, men ikke Hjem og Zoom til område). Afprøvet i Vidi 2026.12.1 med Vidis egen testserver i stedet for GC2: visning i km; en måling kommer tilbage ved genindlæsning og nyt besøg; efter Ryd kortet kommer den også tilbage, men ikke efter Slet alle. Fra kildekoden: Ryd kortet opdaterer ikke de målinger, der er gemt i browseren. Resten af siden er ikke gennemgået for 2026.12.1. */}
+{/* Afprøvet i Vidi 2026.12.1: teksterne på knapperne, visning i m og m2 (ikke ha og km2), at Slet alle sletter uden at spørge, og hvad der lukker værktøjet (knappen igen, Ryd kortet og en fane i menuen, men ikke Hjem og Zoom til område). Afprøvet i Vidi 2026.12.1 med Vidis egen testserver i stedet for GC2: visning i km; en måling kommer tilbage ved genindlæsning og nyt besøg; efter Ryd kortet kommer den kun tilbage, når udvidelsen symbols er slået til; efter Slet alle kommer den ikke tilbage i nogen af tilfældene. Resten af siden er ikke gennemgået for 2026.12.1. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
@@ -177,10 +177,10 @@ For at deaktivere måleværktøjet:
 - Klik på <UiIcon set="bi" name="slash-circle" title="Luk måleværktøj" /> **Luk måleværktøj**. Ikonet sidder, hvor linealen var.
 - Eller klik på en anden fane i Vidi-menuen, f.eks. Info
 
-Dine målinger bliver på kortet, indtil du sletter dem.
+Dine målinger bliver på kortet, indtil du sletter dem eller rydder kortet.
 
 :::caution[Kendt fejl: målinger kommer tilbage efter Ryd kortet]
-[Ryd kortet](/vidi/vaerktojslinjen/kortadministration#ryd-kortet) fjerner målingerne fra kortet, men de kommer tilbage, næste gang siden indlæses. Brug [Slet alle](#slet-målinger) i måleværktøjet for at slette dem helt.
+[Ryd kortet](/vidi/vaerktojslinjen/kortadministration#ryd-kortet) fjerner målingerne. Har dit kort udvidelsen [Symboler](/vidi/vidi-menuen/symboler), kommer de dog tilbage, næste gang siden indlæses. Brug [Slet alle](#slet-målinger) i måleværktøjet for at slette dem helt.
 :::
 
 ## Tips og tricks

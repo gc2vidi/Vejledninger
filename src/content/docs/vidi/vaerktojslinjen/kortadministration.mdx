@@ -5,7 +5,7 @@ sidebar:
   order: 5
 ---
 
-{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: Ryd kortet fjerner tegning, måling og Info-resultat og lader lagene være tændt; Screenshot gemmer Screenshot.png med lag, tegninger, målinger, målestok og kildeangivelse, men uden knapperne. Afprøvet i Vidi 2026.12.1 med Vidis egen testserver i stedet for GC2: Ryd kortet fjerner også symboler; tegninger og symboler er stadig væk efter en genindlæsning, men målinger kommer tilbage. */}
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: Ryd kortet fjerner tegning, måling og Info-resultat og lader lagene være tændt; Screenshot gemmer Screenshot.png med lag, tegninger, målinger, målestok og kildeangivelse, men uden knapperne. Afprøvet i Vidi 2026.12.1 med Vidis egen testserver i stedet for GC2: Ryd kortet fjerner også symboler; tegninger og symboler er stadig væk efter en genindlæsning; målinger kommer kun tilbage, når udvidelsen symbols er slået til. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
@@ -19,13 +19,15 @@ sidebar:
 Klik på <UiIcon set="bi" name="slash-circle" title="Ryd kortet" /> **Ryd kortet** for at fjerne det, du selv har lagt på kortet:
 
 - [tegninger](/vidi/vidi-menuen/tegnevaerktoj)
-- [målinger](/vidi/vaerktojslinjen/maalevaerktoj). De kommer tilbage, næste gang siden indlæses. Brug **Slet alle** i måleværktøjet for at slette dem helt.
+- [målinger](/vidi/vaerktojslinjen/maalevaerktoj)
 - [symboler](/vidi/vidi-menuen/symboler)
 - resultatet af et klik med [Info](/vidi/vidi-menuen/infovaerktoj): markeringen i kortet og pop-up'en
 - søgeområdet fra en avanceret forespørgsel
 - resultatet af en [konfliktsøgning](/vidi/vidi-menuen/konfliksoegning)
 - ruten fra [rutevejledning](/vidi/vaerktojslinjen/placering#rutevejledning)
 - rammen fra [Print](/vidi/vidi-menuen/print)
+
+Har dit kort udvidelsen Symboler, kommer målinger tilbage, næste gang siden indlæses. Se [Kendt fejl](/vidi/vaerktojslinjen/maalevaerktoj#deaktiver-måleværktøjet).
 
 Lagene, baggrundskortet og kortudsnittet ændres ikke. De lag, der var tændt, er stadig tændt.
 
