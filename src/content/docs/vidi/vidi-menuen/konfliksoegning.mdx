@@ -1,216 +1,166 @@
 ---
 title: Konfliktsøgning
-description: Find overlappende features og generer konflikt-rapporter
+description: Find de lag, der overlapper en adresse, en matrikel, en tegning eller et objekt i kortet, og lav en rapport
 sidebar:
   order: 10
 ---
-import konfliktsoegningMedAdresseMatrikelImg from '../resources/vidi-menu-konfliktsoegning-med-adresse-matrikel.gif';
-import konfliktsoegningResultatImg from '../resources/vidi-menu-konfliktsoegning-resultat.png';
-import konfliktsoegningResultatEksporterImg from '../resources/vidi-menu-konfliktsoegning-resultat-eksporter.png';
-import konfliktsoegningResultatAfgraensImg from '../resources/vidi-menu-konfliktsoegning-resultat-afgraens.png';
-import konfliktsoegningResultatMedKonflikterImg from '../resources/vidi-menu-konfliktsoegning-resultat-med-konflikter.png';
-import konfliktsoegningResultatMedDataImg from '../resources/vidi-menu-konfliktsoegning-resultat-data-fra-konflikter.png';
-import konfliktsoegningResultatUdenKonflikterImg from '../resources/vidi-menu-konfliktsoegning-resultat-uden-konflikter.png';
-import konfliktsoegningMedIndtegnetImg from '../resources/vidi-menu-konfliktsoegning-med-indtegnet.png';
-import konfliktsoegningMedUdpegetImg from '../resources/vidi-menu-konfliktsoegning-med-udpeget.png';
+import konfliktAdresseGif from '../resources/vidi-menu-konfliktsoegning-adresse.gif?url';
+import konfliktTegningGif from '../resources/vidi-menu-konfliktsoegning-tegning.gif?url';
+import konfliktUdpegetGif from '../resources/vidi-menu-konfliktsoegning-udpeget.gif?url';
+import konfliktTegnSvg from '../resources/vidi-menu-konfliktsoegning-tegn.svg?url';
+import konfliktResultatSvg from '../resources/vidi-menu-konfliktsoegning-resultat.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 med demodata: søgning med adresse, linje og udpeget objekt; Konflikt med valgte (kræver, at en tegning er valgt) og Konflikt med alle; buffer 0 (intet resultat for adresse og linje, men for en udpeget flade); ny buffer efter en søgning; fanerne i resultatet; Log; at resultatet står der, når man skifter funktion og tilbage; Skip conflict; rapporten Kompakt; at Excel henter en .xlsb-fil. Rapporterne stoppede, når ingen laggruppe var flyttet, og kom efter 8 til 14 sekunder, når en var; også når man flyttede gruppen bagefter og klikkede på Print rapport igen. Fra Vidis kildekode: at Lang, kun hits udelader lag med fejl. Ikke afprøvet færdigt: de lange rapporter. De starter kun, når puppeteerProcesses er sat, og i testen blev kun to af fire lag printet inden for 60 sekunder; indholdet er beskrevet efter den tidligere vejledning og kildekoden. Ikke afprøvet: matrikel, at tegne flade, rektangel, cirkel og markør i konfliktsøgningen, at flytte printområdet, og indholdet af regnearket. */}
 
 **Forfatter:** [Lars Klindt](mailto:lkm@geopartner.dk), [Henrik Larsen](mailto:hbl@geopartner.dk)
 
-## Hvad er konfliksøgning?
-Konfliktsøgning er et værktøj til at undersøge, om de lag, der er sat op til konfliktsøgning i Vidi, overlapper med en valgt geografisk afgrænsning.
+## Hvad er konfliktsøgning?
 
-Afgrænsningen kan f.eks. være en adresse, en matrikel, et tegnet objekt eller et udpeget objekt. Resultatet vises i Vidi og kan eksporteres som en rapport med kort og data.
+Konfliktsøgning finder de lag, der overlapper et område i kortet. Området kan være en adresse, en matrikel, en tegning eller et objekt fra et lag. Resultatet vises i Vidi og kan hentes som PDF-rapport eller regneark.
 
-![Vidi-menuen - konfliktsøgning](../resources/vidi-menu-konflikt.svg)
+Søgningen omfatter også lag, der ikke er tændt. Hvilke lag og felter der er med, bestemmes i GC2. Se [Opsætning](#opsætning).
+
+![Ikonerne i Vidi-menuen. Konfliktsøgning er markeret](../resources/vidi-menu-konflikt.svg)
 *Vidi-menuen - konfliktsøgning*
 
-:::note[Extension påkrævet]
-Konfliktsøgnings-udvidelsen er en extension der ikke er aktiveret som standard. Kontakt din administrator, hvis du har brug for denne funktion. 
-
-[Læs mere om konfliktsøgnings-udvidelsen →](/vidi/extensions/conflictsearch)
+:::note[Kræver en udvidelse]
+Konfliktsøgning vises kun i menuen, når udvidelsen `conflictSearch` er slået til. Se [Konfliktsøgning (conflictSearch)](/vidi/extensions/conflictsearch).
 :::
 
-## Hvad kan konfliksøgning bruges til?
+## Hvad kan konfliktsøgning bruges til?
 
-Konfliktsøgning er relevant, når du hurtigt vil vurdere, hvilke forhold der berører et område eller et projekt.
+- **Byggesager:** Se, om en ny bygning ligger inden for f.eks. en byggelinje eller en fredning.
+- **Planlægning:** Find de zoner, servitutter og ejendomme, et planforslag berører.
+- **Miljø:** Find beskyttet natur og andre bindinger ved f.eks. miljøvurderinger og råstofsager.
 
-Typiske scenarier er:
-- **Byggesager:** Tjek om en ny bygning overlapper med eksisterende bindinger, og få hurtigt adgang til mere information om bindingernes type og detaljer.
-- **Planlægning:** Identificer konflikter mellem zoner, servitutter og ejendomme, der er berørt af et lokalplansforslag.
-- **Miljøanalyse:** Find miljørestriktioner til brug i forskellige sagsgange, f.eks. VVM-analyser, råstofsager eller lignende.
+## Søg efter konflikter
 
-Der er mange muligheder for opsætning og datapræsentation i modulet. Der findes i dag mange fællesoffentlige datakilder, der kan tilsluttes kortet til brug for konfliktsøgning.
+Klik på <UiIcon set="bi" name="check2-square" title="Konfliktsøgning" /> **Konfliktsøgning** i menuen, og skriv en afstand i meter i **Buffer**, eller træk i skyderen. Bufferen lægges uden om det område, du søger med. Vælg så området på en af disse måder:
 
-:::caution[Savner du datakilder?]
-Kontakt din systemadministrator, hvis der er datalag, der savnes i sagsbehandlingen.
+- [En adresse eller matrikel](#med-en-adresse-eller-matrikel)
+- [En tegning i kortet](#med-en-tegning-i-kortet)
+- [Tegninger fra Tegn](#med-tegninger-fra-tegn)
+- [Et objekt fra et lag](#med-et-objekt-fra-et-lag)
 
-[Læs mere om funktioner i en Vidi-konfiguration →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
+Søgningen starter af sig selv, når området er valgt.
+
+:::caution[Kendt fejl: søgningen giver intet resultat med buffer 0]
+{/* Kendt fejl: https://github.com/mapcentia/vidi/issues/360 */}
+Står **Buffer** på 0, kommer der aldrig et resultat for en adresse eller en linje. Skriv mindst 1 i **Buffer**, før du søger.
 :::
 
-## Hvordan bruges konfliksøgning?
+### Med en adresse eller matrikel
 
-En typisk konfliktsøgning tager udgangspunkt i en geografisk udpegning med en af følgende muligheder:
-1. [Konfliksøgning med adresse- eller matrikel →](#konfliksøgning-med-adresse--eller-matrikel)
-2. [Konfliksøgning med indtegnet objekt →](#konfliksøgning-med-indtegnet-objekt)
-3. [Konfliksøgning med udpeget objekt →](#konfliksøgning-med-udpeget-objekt)
+1. Skriv adressen eller matriklen i søgefeltet øverst.
+2. Klik på den rigtige i listen.
 
-:::tip
-Denne vejledning gennemgår funktioner og muligheder i konfliktsøgningen og tager ikke udgangspunkt i bestemte datasæt.
+Kortet flytter sig til adressen. Ligger den bag menuen, kan du trække kortet til siden.
+
+<figure class="centered-figure">
+  <img src={konfliktAdresseGif} alt="Animation: Der klikkes på Konfliktsøgning i menuen, og en adresse skrives i søgefeltet. Et klik på adressen i listen starter søgningen, og under fanen Med konflikter vises de lag, adressen har konflikter med. Til sidst trækkes kortet til højre, så adressen med dens buffer kommer fri af menuen" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Søgningen starter, når adressen er valgt i listen.</figcaption>
+</figure>
+
+### Med en tegning i kortet
+
+Når Konfliktsøgning er åben, vises tegneværktøjerne øverst til højre i kortet.
+
+1. Klik på linje, flade, rektangel, cirkel eller markør.
+2. Tegn i kortet. Du tegner på samme måde som i en [avanceret forespørgsel](/vidi/vidi-menuen/infovaerktoj#avanceret-forespørgsel).
+
+<figure class="centered-figure">
+  <img src={konfliktTegningGif} alt="Animation: Med linjeværktøjet tegnes en linje i kortet. Resultatet vises i menuen, og der klikkes gennem fanerne Data fra konflikter, Uden konflikter, Analyse og Med konflikter" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>En linje bliver søgt igennem med buffer, og fanerne viser resultatet.</figcaption>
+</figure>
+
+### Med tegninger fra Tegn
+
+Har du allerede tegnet noget med [Tegneværktøjet](/vidi/vidi-menuen/tegnevaerktoj), kan du søge med det. Tegn har to ekstra knapper, når Konfliktsøgning er slået til:
+
+- **Konflikt med valgte** søger med den tegning, der er valgt. Klik på den i tabellen først.
+- **Konflikt med alle** søger med alle tegningerne.
+
+<figure class="centered-figure">
+  <img src={konfliktTegnSvg} alt="Tegn i Vidi-menuen med en tegnet linje i tabellen. Knapperne Konflikt med valgte og Konflikt med alle er markeret" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>De to knapper til konfliktsøgning i Tegn.</figcaption>
+</figure>
+
+### Med et objekt fra et lag
+
+1. Tænd laget i [lagstyringen](/vidi/vidi-menuen/lagstyring).
+2. Klik på fanen **Info** i Konfliktsøgning.
+3. Klik på objektet i kortet. Det bliver markeret, og dets oplysninger vises i menuen.
+4. Klik på **Søg med valgte**.
+
+<figure class="centered-figure">
+  <img src={konfliktUdpegetGif} alt="Animation: Under fanen Info i Konfliktsøgning klikkes der på en mose i kortet. Mosen bliver markeret, og et klik på Søg med valgte viser de lag, mosen har konflikter med" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Konfliktsøgning med en mose fra laget Beskyttede naturtyper (§3).</figcaption>
+</figure>
+
+### Ret bufferen
+
+Retter du **Buffer** efter en søgning, søger Vidi igen med det samme område og den nye afstand.
+
+## Resultatet
+
+<figure class="centered-figure">
+  <img src={konfliktResultatSvg} alt="Resultatet af en konfliktsøgning med en tegning. To områder er markeret: feltet med Søgning foretaget med, knapperne Print rapport, Åben PDF og Excel og de tre rapporttyper, og derunder fanerne Med konflikter, Data fra konflikter, Uden konflikter, Fejl og Analyse" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>Øverst det, der er søgt med, derefter rapport og regneark og nederst fanerne med resultatet.</figcaption>
+</figure>
+
+Fanerne har antallet i parentes:
+
+| Fane | Den viser |
+|---|---|
+| **Med konflikter** | De lag, der overlapper området, med antal objekter og det samlede areal eller den samlede længde af overlappet. Kontakten tænder og slukker laget i kortet. Har laget sin egen buffer, står den også her. Den lægges oven i din. |
+| **Data fra konflikter** | De fundne objekter lag for lag. Under lagets navn kan der stå en kort beskrivelse og linket **Lagbeskrivelse - klik her** med en længere. |
+| **Uden konflikter** | De lag, der er søgt i, men ikke overlapper området. |
+| **Fejl** | De lag, der ikke kunne søges i, med fejlbeskeden. |
+| **Analyse** | En opgørelse for de lag, der er sat op til det, f.eks. areal pr. naturtype. |
+
+:::caution[Tjek altid fanen Fejl]
+Et lag på fanen **Fejl** er ikke undersøgt. Det kan altså godt overlappe området. Søg igen, og kontakt din administrator, hvis fejlen bliver ved.
 :::
 
-### Konfliksøgning med adresse- eller matrikel
-1. Klik på **konfliksøgnings-ikonet** <UiIcon set="bi" name="check2-square" title="Konfliktsøgning" /> i Vidi-menuen.
-2. Udvidelsen aktiveres.
-3. Indtast en adresse eller en matrikel i søgefeltet, og vælg det rette resultat i dropdown-listen.
-4. Konfliktsøgningen starter automatisk. Hold øje med fremdriften i det nederste højre hjørne af Vidi, hvor processen kan overvåges.
-5. Efter alle lag er gennemsøgt for konflikter, vises resultatet automatisk i skærmbilledet.
+Resultatet bliver stående, når du skifter til en anden funktion i menuen og tilbage igen. Fanen **Log** ved siden af **Info** viser, hvor lang tid søgningen tog i hvert lag.
 
-<figure class="centered-figure">
-  <img 
-    src={konfliktsoegningMedAdresseMatrikelImg.src} 
-    alt="Konfliksøgning med adresse eller matrikel" 
-    style={{ width: '750px', maxWidth: '100%' }} 
-  />
-  <figcaption>Konfliksøgning med adresse eller matrikel</figcaption>
-</figure>
+## Rapport og regneark
 
-:::tip[Buffer]
-Så snart der er foretaget en søgning på adresse eller matrikel, starter konfliktsøgningen automatisk med den angivne buffer. Standard er ofte 40 m, men afhænger af opsætningen. Hvis du vil ændre buffer inden konfliktsøgningen, skal det gøres før adresse- eller matrikelsøgningen foretages.
+### Lav en rapport
 
-Det er muligt at aktivere andre søgninger end adresse- og matrikelsøgning. Øvrige søgninger kan styres af en administrator af løsningen.
+1. Klik på <UiIcon set="bi" name="fullscreen" title="Vis printområdet" />, hvis du vil se eller flytte det udsnit af kortet, der kommer med i rapporten.
+2. Vælg en rapporttype.
+3. Klik på **Print rapport**.
+4. Klik på **Åben PDF**, når knappen bliver aktiv. Pilen ved siden af har **Download**.
+
+| Rapporttype | Indhold |
+|---|---|
+| **Kompakt** | Ét kort, og derefter konflikterne i tabeller lag for lag. Lag uden konflikter står til sidst. Typen er valgt fra start. |
+| **Lang, kun hits** | Et kort og en tabel for hvert lag med konflikter. |
+| **Lang, alle** | Et kort for hvert lag, der er søgt i, også dem uden konflikter. Brug den, når du også vil se, hvad der ligger tæt på området. |
+
+De lange rapporter tager længere tid, fordi Vidi laver et print for hvert lag. Nederst til højre kan du se, hvor mange der er færdige.
+
+I rapporten **Kompakt** står de lag, der gav fejl, i en rød boks. **Lang, kun hits** har dem ikke med, og Vidi advarer om det, når du klikker på **Print rapport**.
+
+:::caution[Kendt fejl: rapporten bliver aldrig færdig]
+{/* Kendt fejl i Vidi 2026.12.1, endnu ikke oprettet som issue: 1) layerTree.getState() giver ingen order, før en laggruppe er flyttet, og så venter printet, til det stopper efter 60 sekunder (state.js kræver order). 2) conflictSearch/browser/controller.js læser config.puppeteerProcesses.max uden at tjekke, om puppeteerProcesses findes. */}
+I Vidi 2026.12.1 kan **Print rapport** blive ved med at arbejde, uden at der kommer en PDF. Flyt en laggruppe op eller ned i [lagstyringen](/vidi/vidi-menuen/lagstyring#omrokering-af-lag), og klik på **Print rapport** igen.
+
+De lange rapporter kræver desuden, at `puppeteerProcesses` er sat i Vidis `config.js`. Se [Print giver ingen PDF](/gc2/admin-drift-og-fejlsoegning#print-giver-ingen-pdf).
 :::
 
-### Konfliksøgning med indtegnet objekt
-Ved brug af [Tegneværktøjet](/vidi/vidi-menuen/tegnevaerktoj/) vises der ved aktivering af konfliktsøgningsværktøjet to ekstra funktionsknapper til brug for konfliktsøgning. Det giver mulighed for at indtegne geografiske afgrænsninger til brug for analysen.
+### Hent som regneark
 
-Illustrationen herunder viser de ekstra knapper, der kommer til syne i tegneværktøjet: <MenuPath items="Konflikt med valgte" /> og <MenuPath items="Konflikt med alle" />. Det gør det muligt at foretage konfliktsøgning med ét markeret objekt i tegneværktøjet eller med alle tegnede objekter. Der er mulighed for konfliktsøgning med tegneobjekterne linje, flade, rektangel, cirkel og markør.
+Klik på **Excel**. Regnearket har et ark for hvert lag med konflikter og de samme felter som fanen **Data fra konflikter**. Der er ingen kort med. Filen er i formatet `.xlsb`, som åbnes i Excel.
 
-<figure class="centered-figure">
-  <img 
-    src={konfliktsoegningMedIndtegnetImg.src} 
-    alt="Konfliktsøgning med et eller flere indtegnede objekter" 
-    style={{ width: '750px', maxWidth: '100%' }} 
-  />
-  <figcaption>Konfliktsøgning med et eller flere indtegnede objekter</figcaption>
-</figure>
+## Opsætning
 
-:::tip[Buffer]
-Den angivne buffer ved konfliktsøgningen anvendes også som buffer omkring de tegnede objekter.
-:::
+Konfliktsøgning sættes op i GC2:
 
-### Konfliksøgning med udpeget objekt
-I konfliktsøgningsmodulet er der under fanen <MenuPath items="Info" /> mulighed for at udpege objekter i aktive lag. I eksemplet herunder er §3-områder tændt, og der er udpeget et objekt, som skal danne udgangspunkt for den videre konfliktsøgning. Efter markering af objektet trykkes på knappen <MenuPath items="Søg med valgte" />.
-<figure class="centered-figure">
-  <img 
-    src={konfliktsoegningMedUdpegetImg.src} 
-    alt="Konfliktsøgning med udpeget objekt" 
-    style={{ width: '750px', maxWidth: '100%' }} 
-  />
-  <figcaption>Konfliktsøgning med udpeget objekt</figcaption>
-</figure>
-:::tip[Godt at vide]
-Der kan kun udpeges ét objekt ad gangen. Vær derfor opmærksom på, at det er det rette objekt, der er udpeget ved overlappende objekter.
-
-Den angivne buffer ved konfliktsøgningen anvendes også som buffer omkring det udpegede objekt.
-:::
-
-## Resultatvisning
-Skærmbilledet herunder viser en typisk resultatvisning efter gennemført konfliktsøgning. Skærmbilledet viser følgende:
-- Markeret med <span style="color: red;">rødt</span>: angiver hvordan den geografiske afgrænsning for konfliktanalysen er dannet, enten via adresse- eller matrikelsøgning, indtegnet objekt eller udpeget objekt.
-- Markeret med <span style="color: blue;">blåt</span>: eksport af rapport til PDF eller Excel samt valg af rapporttype.
-- Markeret med <span style="color: orange;">orange</span>: faneblade til gennemsyn af resultatet i kortet.
-
-<figure class="centered-figure">
-  <img 
-    src={konfliktsoegningResultatImg.src} 
-    alt="Resultat af konfliktsøgning" 
-    style={{ width: '358px', maxWidth: '100%' }} 
-  />
-  <figcaption>Resultat af konfliktsøgning</figcaption>
-</figure>
-
-### Eksport af resultat
-Forud for eksport er der mulighed for at afgrænse kortvisningen og vælge rapporttype, indhold og eksportformat.
-
-<figure class="centered-figure">
-  <img 
-    src={konfliktsoegningResultatEksporterImg.src} 
-    alt="Resultat af konfliktsøgning" 
-    style={{ width: '458px', maxWidth: '100%' }} 
-  />
-  <figcaption>Resultat af konfliktsøgning</figcaption>
-</figure>
-
-Printafgrænsning for kortet i rapporter: klik på ikonet og tilpas kortvisningen.
-
-<figure class="centered-figure">
-  <img 
-    src={konfliktsoegningResultatAfgraensImg.src} 
-    alt="Afgræns kort i rapport" 
-    style={{ width: '39px', maxWidth: '100%' }} 
-  />
-  <figcaption>Afgræns kort i rapport</figcaption>
-</figure>
-
-Det er muligt at eksportere til `Excel`. Der oprettes ét faneblad pr. lag fra konfliktsøgningen. Regnearket udfyldes med feltnavne og data fra konfliktsøgningen. Der inkluderes ikke kortudskrifter i Excel.
-
-Du kan vælge mellem følgende rapporttyper:
-
-1. **Kompakt** (standard): Viser ét kortbillede på side 1. Herefter vises alle konflikter i en samlet tabelvisning grupperet pr. lag. På sidste side fremgår de lag, der er undersøgt uden konflikter.
-2. **Lang, kun hits**: Viser ét kortbillede for hvert lag, hvor der er konflikter, sammen med en tabelvisning af konflikterne. Det gør det lettere at se konfliktens placering i forhold til det fremsøgte objekt.
-3. **Lang, alle**: Viser ét kortbillede pr. lag, der er analyseret. Det er en længere rapport, som også kan give overblik over forhold i umiddelbar nærhed af det fremsøgte objekt, selv om der ikke er et direkte overlap.
-
-Efter justering af printafgrænsning og valg af rapport klikker du på knappen <MenuPath items="Print rapport" />.
-
-:::tip[Rapporttyper]
-Det er en god idé at afprøve de forskellige rapporttyper, så du kender fordelene ved hver type.
-
-Nogle rapporter tager længere tid at danne. Ved rapporttyperne *Lang, kun hits* og *Lang, alle* vises en indikation af fremdriften på rapportgenereringen i nederste højre hjørne.
-:::
-
-:::caution[Opsætning]
-Lag og egenskaber på lag administreres af GC2-administratoren. Det er ikke muligt selv at styre, hvilke lag og felter der medtages i en konfliktsøgning i Vidi.
-
-[Læs mere om konfliktsøgningens opsætning i GC2 →](/gc2/skemaindstillinger/database/meta#konflikt)
-:::
-
-### Gennemsyn af resultat
-Der findes følgende faner til visning af data og information til brugeren:
-- *Med konflikter* angiver en liste af lag, hvor der er fundet konflikter i forhold til den geografiske afgrænsning af søgningen. Listen viser antallet af konflikter og det samlede areal eller den samlede længde af overlappet. Har laget sin egen buffer, vises den også. Den lægges oven i den buffer, du har valgt. Du kan tænde og slukke for hvert lag.
-<figure class="centered-figure">
-  <img 
-    src={konfliktsoegningResultatMedKonflikterImg.src} 
-    alt="Lag med konflikter" 
-    style={{ width: '523px', maxWidth: '100%' }} 
-  />
-  <figcaption>Lag med konflikter</figcaption>
-</figure>
-
-- *Data fra konflikter* angiver en liste af felter, der er inkluderet til visning for hver af de fundne konflikter. Herfra kan du vælge at se konflikten eller gennemgå de oplysninger, der fremgår af analysen. Under lagets navn kan der stå en kort beskrivelse og linket *Lagbeskrivelse - klik her*, der viser en længere beskrivelse af laget.
-<figure class="centered-figure">
-  <img 
-    src={konfliktsoegningResultatMedDataImg.src} 
-    alt="Data fra konflikter" 
-    style={{ width: '484px', maxWidth: '100%' }} 
-  />
-  <figcaption>Data fra konflikter</figcaption>
-</figure>
-
-- *Uden konflikter* angiver en liste af lag, hvor der ikke er fundet konflikter i forhold til den geografiske afgrænsning af søgningen.
-<figure class="centered-figure">
-  <img 
-    src={konfliktsoegningResultatUdenKonflikterImg.src} 
-    alt="Lag uden konflikter" 
-    style={{ width: '504px', maxWidth: '100%' }} 
-  />
-  <figcaption>Lag uden konflikter</figcaption>
-</figure>
-
-- *Fejl* viser fejlbeskeder, hvis der har været forespørgselsfejl i udvalgte analyselag. Det er vigtigt at være opmærksom på disse, så du ved, om konfliktsøgningen er foretaget korrekt på baggrund af de forventede lag.
-- *Analyse* viser en opsummering af konflikterne for de lag, hvor administratoren har sat en analyse op, f.eks. antal og areal pr. naturtype.
-
-:::tip
-Tjek altid fanen *Fejl* for detaljer.
-
-Kontakt systemadministratoren i tilfælde af fejlbeskeder.
-:::
+| Indstilling | Det styrer den |
+|---|---|
+| [`extensionConfig`](/gc2/konfigurationer/alle-indstillinger#extensionconfig) | Bufferen fra start (`startBuffer`), og hvilke skemaer der søges i. Sæt `startBuffer` til mere end 0. Er den ikke sat, starter bufferen på 0. |
+| [Skip conflict](/gc2/skemaindstillinger/database/lagets-grundindstillinger) | Holder et lag ude af søgningen. |
+| [Vis i konflikt](/gc2/skemaindstillinger/database/tabelstruktur-data-og-felter#vis-i-konflikt) | De felter, der vises for hvert objekt. |
+| [Konflikt](/gc2/skemaindstillinger/database/meta#konflikt) under Meta | Lagets beskrivelser, egen buffer og analyse. |
