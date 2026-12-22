@@ -7,6 +7,8 @@ sidebar:
 import embedTabelMetaImg from '../resources/extensions-embed-tabel-meta.svg';
 import embedTabelDisableFeatureInfoImg from '../resources/extensions-embed-tabel-disable feature-info.png';
 
+{/* Afprøvet i Vidi 2026.12.1, hvor embed var bygget med: et klik på et Raster tile-lag med embed.tmpl med og uden udvidelsen, udvidelsen i et almindeligt kort, og useAltLayerTree. Resten af siden er ikke afprøvet i 2026.12.1. */}
+
 **Forfatter:** [Martin Høgh](mailto:mh@mapcentia.com), [Lars Lindenborg Jensen](mailto:llj@geopartner.dk), [Henrik Brændskov Larsen](mailto:hbl@geopartner.dk)
 
 ## Hvad er indlejring?
@@ -105,7 +107,7 @@ Nedenfor er de vigtigste data-attributter til den grundlæggende embed-opsætnin
 - `data-vidi-no-tracking="true"` – undgår tracking-cookie
 
 :::tip[Hvornår bruges `use-config`?]
-Hvis embed skal bruge en særlig konfiguration, f.eks. med tilpasset brandnavn, skjulte funktioner, aktiverede extensions eller særlige baggrundskort, er `data-vidi-use-config="true"` ofte det rigtige valg.
+Hvis embed skal bruge en særlig konfiguration, f.eks. med tilpasset brandnavn, skjulte funktioner, aktiverede udvidelser eller særlige baggrundskort, er `data-vidi-use-config="true"` ofte det rigtige valg.
 :::
 
 ## Konfigurationsfilen i praksis
@@ -152,7 +154,7 @@ De vigtigste felter i eksemplet er typisk:
 - `schemata`: afgør hvilke lag der stilles til rådighed i løsningen
 - `template`: angiver udgangspunktet for visningen
 - `startupModalSupressionTemplates`: bruges til at undgå splash-skærme i embed-visningen
-- `enabledExtensions`: aktiverer de udvidelser embed'et skal bruge
+- `enabledExtensions`: aktiverer de udvidelser embed'et skal bruge, se [Aktivér udvidelsen](#aktivér-udvidelsen)
 - `vectorTable`: styrer placering og størrelse på attributtabellen
 - `baseLayers`: angiver hvilke baggrundskort der skal være tilgængelige
 - `inDrawer: true`: viser baggrundskortet i listen over valgbare baggrundskort
@@ -163,6 +165,26 @@ I praksis bruges `schemata` ofte til at begrænse embed-løsningen til få udval
 `template` sættes ofte til `default.tmpl` i selve konfigurationsfilen, selv om HTML'en senere bruger `data-vidi-tmpl="embed.tmpl"`. Det gør det muligt at genbruge samme konfiguration som udgangspunkt og først skifte til egentlig embed-visning i HTML-koden.
 
 Hvis du vil se en mere komplet konfiguration med flere baggrundskort, søgeopsætning, splash-skærm og øvrige indstillinger, kan du bruge [config-filen på GitHub](https://github.com/gc2vidi/Vejledninger/blob/main/public/embed-demo-config.json).
+
+## Aktivér udvidelsen
+
+Et kort kan indlejres uden udvidelsen **embed**. Men kun med den viser kortet oplysninger om et objekt i et lag vist som **Raster tile**, når brugeren klikker på det. I et almindeligt kort gør den ingen forskel.
+
+Skriv `embed` i `enabledExtensions` i den konfiguration, det indlejrede kort bruger:
+
+```json
+{ "enabledExtensions": ["embed"] }
+```
+
+- **Build:** Udvidelsen er ikke med i Vidis standardopsætning. Serveradministratoren skal først [bygge den med](/vidi/extensions/oversigt#byg-udvidelsen-med).
+- **Skabelon:** Kortet skal vises med `embed.tmpl`, f.eks. med `data-vidi-tmpl="embed.tmpl"`.
+- **Enklere lagliste:** Med `useAltLayerTree` viser menuen lagene med billeder i stedet for det almindelige lagtræ:
+
+```json
+{ "extensionConfig": { "embed": { "useAltLayerTree": true } } }
+```
+
+[Trin for trin: Aktivér en udvidelse →](/vidi/extensions/oversigt#aktivér-en-udvidelse)
 
 ## Lag og opsætning i GC2
 

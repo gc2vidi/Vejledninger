@@ -15,22 +15,13 @@ Udvidelsen **streetView** giver Vidi værktøjet Skrå- og gadefoto. Brugeren v�
 
 [Læs mere om brugen af Skrå- og gadefoto →](/vidi/vidi-menuen/skraa-gadefoto)
 
-## Opsætning
+## Aktivér udvidelsen
 
-Udvidelsen slås til med `streetView` i `enabledExtensions` i Vidi-konfigurationen.
-
-[Læs mere om enabledExtensions i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
-
-Street View, Mapillary, Skråfoto og Maps er der altid. Resten styres under `extensionConfig.streetView`:
-
-| Indstilling | Betydning |
-|---|---|
-| `default` | Den tjeneste, der er valgt fra start: `google` (Street View), `mapillary`, `skraafoto`, `maps` eller `cowi`. Standard er `google`. |
-| `cowi` | Adressen til jeres COWI Gadefoto. Først når den er sat, viser Vidi knappen **COWI Gadefoto**. |
-| `mapillary` | Adressen, Mapillary åbner med. Standard er `https://www.mapillary.com/app/?z=17`. |
+Skriv `streetView` i `enabledExtensions` i Vidi-konfigurationen:
 
 ```json
 {
+  "enabledExtensions": ["streetView"],
   "extensionConfig": {
     "streetView": {
       "default": "skraafoto",
@@ -40,9 +31,21 @@ Street View, Mapillary, Skråfoto og Maps er der altid. Resten styres under `ext
 }
 ```
 
+Street View, Mapillary, Skråfoto og Maps er der altid. Resten styres under `extensionConfig.streetView`:
+
+| Indstilling | Betydning |
+|---|---|
+| `default` | Den tjeneste, der er valgt fra start: `google` (Street View), `mapillary`, `skraafoto`, `maps` eller `cowi`. Standard er `google`. |
+| `cowi` | Adressen til jeres COWI Gadefoto. Først når den er sat, viser Vidi knappen **COWI Gadefoto**. |
+| `mapillary` | Adressen, Mapillary åbner med. Standard er `https://www.mapillary.com/app/?z=17`. |
+
 Vidi sætter selv stedet bag på adressen: `&srid=4326&x=…&y=…` for COWI og `&lat=…&lng=…` for Mapillary. Adressen skal derfor allerede indeholde et `?`.
 
+Udvidelsen er med i Vidis standardopsætning.
+
 [Læs mere om extensionConfig i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#extensionconfig)
+
+[Trin for trin: Aktivér en udvidelse →](/vidi/extensions/oversigt#aktivér-en-udvidelse)
 
 ## I indlejrede kort
 

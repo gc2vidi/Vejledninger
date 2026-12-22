@@ -23,7 +23,7 @@ Med udvidelsen **editor** kan du oprette, rette og slette objekter i et lag dire
 
 Du kan redigere et lag, når:
 
-- laget er sat op til redigering, se [Opsætning](#opsætning).
+- laget er sat op til redigering, se [Aktivér udvidelsen](#aktivér-udvidelsen).
 - du er logget ind med en bruger, der må skrive i laget, se [Login](/vidi/extensions/session).
 
 Et lag, der kan redigeres, har knappen <UiIcon set="bi" name="plus-square" title="Tilføj nyt objekt" /> i lagstyringen, når laget er tændt.
@@ -168,11 +168,15 @@ Er du ikke logget ind, eller må din bruger ikke skrive i laget, afviser GC2 æn
 - **Log ind**, hvis du ikke er logget ind. Så sender Vidi ændringen igen.
 - **Drop ændringerne** med <UiIcon set="bi" name="arrow-counterclockwise" title="Afvis ændringer" />, og svar **OK** til "Afvis ændringer?". Det fjerner alle lagets ændringer i køen.
 
-## Opsætning
+## Aktivér udvidelsen
 
-Udvidelsen slås til med `editor` i `enabledExtensions` i Vidi-konfigurationen.
+Skriv `editor` i `enabledExtensions` i Vidi-konfigurationen. Tag også `session` med, ellers mangler knappen **Log ind**:
 
-[Læs mere om enabledExtensions i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
+```json
+{ "enabledExtensions": ["session", "editor"] }
+```
+
+Begge udvidelser er med i Vidis standardopsætning.
 
 Laget gøres redigerbart i GC2 med **Skrivebar** i lagoversigten og **Editable** i Meta, og brugerne skal have privilegiet **Læse og skrive**.
 
@@ -190,3 +194,5 @@ Udvidelsen har indstillinger under `extensionConfig.editor`. To af dem handler o
 ```
 
 [Læs mere om extensionConfig i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#extensionconfig)
+
+[Trin for trin: Aktivér en udvidelse →](/vidi/extensions/oversigt#aktivér-en-udvidelse)

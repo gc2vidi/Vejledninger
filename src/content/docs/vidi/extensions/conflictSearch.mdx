@@ -1,34 +1,36 @@
 ---
 title: Konfliktsøgning (conflictSearch)
-description: Find overlappende features og generer konflikt-rapporter
+description: Slå Konfliktsøgning til i Vidi, og vælg bufferen fra start
 sidebar:
   order: 3
 ---
 
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: at Konfliktsøgning kommer i menuen, når conflictSearch er slået til, og at bufferen starter på 0 uden startBuffer og på 40 med. Uden resultat med buffer 0: vidi#360, ikke prøvet igen her. De øvrige indstillinger i extensionConfig er ikke afprøvet her. */}
+
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk)
 
-## Hvad er conflictSearch-extension?
+## Hvad er conflictSearch?
 
-conflictSearch-extensionen gør det muligt at finde overlappende features mellem forskellige lag og generere konflikt-rapporter. Dette er nyttigt til byggesagsbehandling, ledningsføring og planlægning.
+Udvidelsen **conflictSearch** giver Vidi værktøjet Konfliktsøgning. Brugeren vælger en adresse, en tegning eller et objekt, og Vidi finder de lag, der overlapper. Resultatet kan hentes som PDF-rapport eller regneark.
 
-## Funktioner
+[Læs mere om brugen af Konfliktsøgning →](/vidi/vidi-menuen/konfliksoegning)
 
-- 🔍 Find overlappende features mellem lag
-- 📐 Tegneværktøjer med buffer-funktionalitet
-- 📊 Resultater i kategorier (med/uden konflikt, analyse)
-- 📄 Eksport til PDF- og Excel-rapporter
-- 📈 Statistik over konflikter
+## Aktivér udvidelsen
 
-## Sådan bruges conflictSearch
+Skriv `conflictSearch` i `enabledExtensions` i Vidi-konfigurationen, og sæt en buffer i meter:
 
-Du finder en detaljeret guide til brug af konfliktsøgning her:
+```json
+{
+  "enabledExtensions": ["conflictSearch"],
+  "extensionConfig": {
+    "conflictSearch": { "startBuffer": 40 }
+  }
+}
+```
 
-[Læs mere om konfliktsøgning →](/vidi/vidi-menuen/konfliksoegning)
+- **Buffer:** Uden `startBuffer` starter bufferen på 0, og så giver en søgning med en adresse eller en linje intet resultat.
+- **Andre indstillinger:** Du kan også styre, hvilke skemaer der søges i, og om der søges med hele ejendommen. Se [extensionConfig](/gc2/konfigurationer/alle-indstillinger#extensionconfig).
+- **Lagene:** Hvilke lag og felter der er med i søgningen, vælges på lagene i GC2. Se [Opsætning af konfliktsøgning](/vidi/vidi-menuen/konfliksoegning#opsætning).
+- **Build:** Udvidelsen er med i Vidis standardopsætning.
 
-## Aktivering af extension
-
-conflictSearch-extensionen skal findes i Vidi-installationen og aktiveres i Vidi-konfigurationen i GC2.
-
-:::note[Til administratorer]
-[Læs mere om funktioner i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledextensions)
-:::
+[Trin for trin: Aktivér en udvidelse →](/vidi/extensions/oversigt#aktivér-en-udvidelse)
