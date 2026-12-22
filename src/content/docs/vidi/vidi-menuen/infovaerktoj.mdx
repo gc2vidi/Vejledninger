@@ -9,7 +9,7 @@ import infoAvanceretGif from '../resources/vidi-info-avanceret.gif?url';
 import infoAvanceretSvg from '../resources/vidi-info-avanceret.svg?url';
 import infoRedigerGif from '../resources/vidi-info-rediger.gif?url';
 
-{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: Info er kun aktivt, mens fanen er åben; klik på ét lag (pop-up og tabel) og på to lag (faner, pop-up ved klik på rækken); klik på et vektorlag; et klik ved siden af rydder resultatet; avanceret forespørgsel med linje og markør, buffer, faner, knapperne over tabellen, Opret virtuelt lag, og at resultatet forsvinder, når forespørgslen slås fra; ret et objekt i et Raster tile-lag fra pop-up'en. Fra Vidis kildekode og ikke afprøvet: at bufferen lægges til cirklens radius, og at rækker uden flueben ikke kommer med i det virtuelle lag. Ikke afprøvet: at tegne flade, rektangel og cirkel (beskrevet som Leaflet.draw virker), kortvisningen (Show card view) og selve filerne fra Hent resultat som MS Excel, GeoJson og Eksporter. */}
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: Info er kun aktivt, mens fanen er åben; klik på ét lag (pop-up og tabel) og på to lag (faner, pop-up ved klik på rækken); klik på et vektorlag; et klik ved siden af rydder resultatet; avanceret forespørgsel med linje og markør, buffer, faner, knapperne over tabellen, Opret virtuelt lag, og at resultatet forsvinder, når forespørgslen slås fra; ret et objekt i et Raster tile-lag fra pop-up'en. Fra Vidis kildekode og ikke afprøvet: at bufferen lægges til cirklens radius, at rækker uden flueben ikke kommer med i det virtuelle lag, at Info også henter fra Vector tile-lag, at flere objekter i samme lag ikke åbner en pop-up, at Vektor-lag springes over i en avanceret forespørgsel, og at Selected style bestemmer markeringens farve. Ikke afprøvet: at tegne flade, rektangel og cirkel (beskrevet som Leaflet.draw virker), kortvisningen (Show card view) og selve filerne fra Hent resultat som MS Excel, GeoJson og Eksporter. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
@@ -17,7 +17,7 @@ import infoRedigerGif from '../resources/vidi-info-rediger.gif?url';
 
 Med **Info** klikker du på et objekt i kortet og ser dets oplysninger. Med en [avanceret forespørgsel](#avanceret-forespørgsel) finder du alle objekter langs en linje, i en flade eller i en afstand fra et punkt.
 
-Info henter oplysninger fra de lag, der er tændt og vises som **Raster tile**. I et lag, der vises som **Vektor**, klikker du direkte på objektet og får dets pop-up, også uden Info. Se [Skift lagtype](/vidi/vidi-menuen/lagstyring#skift-lagtype).
+Info henter oplysninger fra de lag, der er tændt og vises som **Raster tile** eller **Vector tile**. I et lag, der vises som **Vektor**, klikker du direkte på objektet og får dets pop-up, også uden Info. Se [Skift lagtype](/vidi/vidi-menuen/lagstyring#skift-lagtype).
 
 Værktøjet virker kun, mens **Info** er åbent i menuen.
 
@@ -30,13 +30,13 @@ Værktøjet virker kun, mens **Info** er åbent i menuen.
 2. Klik på <UiIcon set="bi" name="info-square" title="Info" /> **Info** i menuen. Musen bliver til et kryds over kortet.
 3. Klik på objektet i kortet.
 
-Objektet bliver markeret med rødt i kortet, og dets oplysninger vises i en tabel i menuen. Rammer klikket kun ét lag, åbner objektets pop-up også i kortet.
+Objektet bliver markeret i kortet, og dets oplysninger vises i en tabel i menuen. Markeringen er rød, medmindre laget har en anden [Selected style](/gc2/skemaindstillinger/database/meta#tile-settings). Rammer klikket kun ét objekt, åbner objektets pop-up også i kortet.
 
 Et klik ved siden af objekterne rydder resultatet. Det gør <UiIcon set="bi" name="slash-circle" title="Ryd kortet" /> [Ryd kortet](/vidi/vaerktojslinjen/kortadministration#ryd-kortet) også.
 
-### Flere lag under klikket
+### Flere objekter under klikket
 
-Rammer klikket objekter i flere lag, får hvert lag sin egen fane over tabellen, og der åbner ingen pop-up.
+Rammer klikket flere objekter, åbner der ingen pop-up. Hvert lag får sin egen fane over tabellen, og hvert objekt får en række.
 
 1. Klik på fanen med lagets navn.
 2. Klik på rækken i tabellen. Objektets pop-up åbner i kortet.
@@ -63,7 +63,7 @@ Med en avanceret forespørgsel tegner du selv det område, Vidi skal søge i.
 3. Skriv en afstand i meter i **Buffer**, eller træk i skyderen. Skyderen går fra 0 til 1000 meter og står på 40 fra start.
 4. Klik på et tegneværktøj, og tegn i kortet.
 
-Vidi finder de objekter i de tændte lag, der rører tegningen eller bufferen omkring den.
+Vidi finder de objekter i de tændte lag, der rører tegningen eller bufferen omkring den. Lag, der vises som **Vektor**, er ikke med i søgningen. [Skift lagtypen](/vidi/vidi-menuen/lagstyring#skift-lagtype) til Raster tile, hvis laget skal med.
 
 | Tegneværktøj | Sådan tegner du |
 |---|---|
@@ -95,7 +95,7 @@ Hvert lag med fundne objekter får en fane med en tabel. På fanen kan du:
 Et virtuelt lag ligger i gruppen **Virtuelle lag** nederst i lagstyringen. Gruppen findes kun, når du har oprettet et virtuelt lag.
 
 <figure class="centered-figure">
-  <img src={infoAvanceretGif} alt="Animation: Aktivér avanceret forespørgsel slås til, og Buffer rettes til 100. Med linjeværktøjet tegnes en linje hen over en mose. De fundne objekter bliver røde, og menuen viser en fane pr. lag. Der klikkes på Opret virtuelt lag, og i lagstyringen ligger nu gruppen Virtuelle lag med ét lag" style={{ width: '100%', maxWidth: '800px' }} />
+  <img src={infoAvanceretGif} alt="Animation: Aktivér avanceret forespørgsel slås til, og Buffer rettes til 100. Med linjeværktøjet tegnes en linje hen over en mose. De fundne objekter bliver markeret, og menuen viser en fane pr. lag. Der klikkes på Opret virtuelt lag, og i lagstyringen ligger nu gruppen Virtuelle lag med ét lag" style={{ width: '100%', maxWidth: '800px' }} />
   <figcaption>En linje med 100 meters buffer finder objekter i to lag, og resultatet gemmes som et virtuelt lag.</figcaption>
 </figure>
 

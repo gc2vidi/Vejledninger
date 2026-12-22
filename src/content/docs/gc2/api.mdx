@@ -150,6 +150,8 @@ Med `lifetime` gemmer GC2 svaret i det antal sekunder, du angiver. Sendes den sa
 
 {/* Afprøvet i GC2 2026.12.1 med SQL API'et (params, srs og format) og med /api/v4/sql (params). */}
 
+{/* Kendt fejl: https://github.com/mapcentia/geocloud2/issues/185 */}
+
 :::caution[Kendt fejl: lifetime giver svaret på en anden forespørgsel]
 GC2 genkender kun et gemt svar på teksten i `q` og på `lifetime`. Værdierne i `params` og valget af `srs` og `format` tæller ikke med. Sender du samme `q` med `gid` 3 og lige efter med `gid` 4, får du objekt 3 begge gange. Det samme gælder `/api/v4/sql`.
 
