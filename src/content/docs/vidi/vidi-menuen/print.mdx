@@ -1,266 +1,120 @@
 ---
 title: Print
-description: Print kort til PDF eller PNG
+description: Print kortet til PDF eller PNG i en bestemt målestok
 sidebar:
   order: 9
 ---
-import printImg from '../resources/vidi-menu-print.gif';
-import printMaalImg from '../resources/vidi-menu-print-maal.gif';
-import printSkabelonerImg from '../resources/vidi-menu-print-skabeloner.gif';
-import printUdskriftImg from '../resources/vidi-menu-print-udskrift.gif';
+import printRammeGif from '../resources/vidi-menu-print-ramme.gif?url';
+import printFilGif from '../resources/vidi-menu-print-fil.gif?url';
+import printIndstillingerSvg from '../resources/vidi-menu-print-indstillinger.svg?url';
 
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 med den indbyggede skabelon: rammen, målestok fra listen og skrevet (også under den laveste), A4 og A3, retning, flere bokse, Husk indstillinger (med og uden, og efter genindlæsning), PDF med én og to sider, PNG med én side og zip med to, HTML-siden, og en tegning og en måling på printet. Kendt fejl: første print hang, og efter flytning af en laggruppe kom næste print efter 9 sekunder. Rækken med skabeloner er kun set i kildekoden. Ikke afprøvet: A2 til A0 som fil og resultater fra Info på printet. Eksemplet er HTML-siden med datoen på én linje; i skabelonen står en lang dato oven i målestokken. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
-## Hvad er print-funktionen?
+## Hvad er Print?
 
-Print-funktionen gør det muligt at eksportere kortet til PDF eller PNG-format. Du kan definere udskriftsområde, vælge papirstørrelse, tilføje titel og kommentar, samt inkludere signaturforklaring.
+Print laver en PDF eller et billede af kortet i en bestemt målestok og papirstørrelse. Titel, kommentar og signaturforklaring kan komme med.
 
 ![Vidi-menuen - print](../resources/vidi-menu-print.svg)
 *Vidi-menuen - print*
 
-## Aktiver print-værktøjet
+Skal du bare bruge et hurtigt billede af kortet, så brug [Screenshot](/vidi/vaerktojslinjen/kortadministration#screenshot).
 
-1. Klik på **print-ikonet** <UiIcon set="bi" name="file-pdf" title="Print" /> i Vidi-menuen
-2. En **rød kasse** vises på kortet - dette er udskriftsområdet
-3. Print-indstillinger vises i menuen
+## Lav et print
 
-<figure class="centered-figure">
-  <img 
-    src={printImg.src}
-    alt="Print-værktøjet aktiveret med rød kasse" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Print-værktøjet aktiveret med rød kasse</figcaption>
-</figure>
-
-
-:::tip[Godt at vide]
-Den røde kasse repræsenterer nøjagtigt det område, der bliver printet.
-:::
-
-## Juster udskriftsområde
-
-Du kan tilpasse udskriftsområdet direkte på kortet:
-
-### Flyt udskriftsområde
-
-1. **Klik og hold** på **punktet i midten** af den røde kasse
-2. **Træk** kassen til den ønskede position
-3. **Slip** for at placere
-
-### Ændre målestoksforhold
-
-1. I print-indstillingerne angives målestoksforholdet i **1:**-feltet
-2. Skriv værdien manuelt (f.eks. **10000** for **1:10000**)
-3. Eller vælg et foruddefineret målestoksforhold fra dropdown-menuen
-4. Når målestoksforholdet ændres, opdateres den røde kasse automatisk
-
+1. Tænd de lag, der skal med, i [lagstyringen](/vidi/vidi-menuen/lagstyring).
+2. Klik på <UiIcon set="bi" name="file-pdf" title="Print" /> **Print** i menuen. En rød ramme i kortet viser, hvad der kommer med.
+3. Træk rammen på plads, og vælg målestok. Se [Rammen og målestokken](#rammen-og-målestokken).
+4. Vælg papirstørrelse, titel og de andre [indstillinger](#indstillinger).
+5. Vælg **PDF** eller **PNG** ved siden af knappen <MenuPath items="Print" />, og klik på <MenuPath items="Print" />.
+6. Klik på <MenuPath items="Åben" />, når knappen kommer frem. Printet åbner i en ny fane.
 
 <figure class="centered-figure">
-  <img 
-    src={printMaalImg.src}
-    alt="Ændring af målestoksforhold i print-indstillingerne" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Ændring af målestoksforhold i print-indstillingerne</figcaption>
+  <img src={printFilGif} alt="Der klikkes på Print. Efter lidt tid kommer knappen Åben frem, og pilen ved siden af viser Download og Åben HTML side" style={{ width: '800px', maxWidth: '100%' }} />
+  <figcaption>Knappen Åben kommer frem, når printet er færdigt.</figcaption>
 </figure>
 
-:::note[Bemærk]
-Print-størrelsen (papirstørrelsen) er konstant; når du ændrer målestoksforholdet i **1:**-feltet, ændres zoom-niveauet i den røde kasse.
+Pilen ved siden af <MenuPath items="Åben" /> har to valg mere:
+
+- **Download** gemmer filen på din computer.
+- **Åben HTML side** åbner printet som en hjemmeside, hvor du kan flytte og zoome i kortet.
+
+:::caution[Kendt fejl: printet bliver aldrig færdigt]
+I Vidi 2026.12.1 kan <MenuPath items="Print" /> blive ved med at arbejde, uden at der kommer en fil. Flyt en laggruppe op eller ned i [lagstyringen](/vidi/vidi-menuen/lagstyring#omrokering-af-lag), og klik på <MenuPath items="Print" /> igen.
+
+Et print, der hænger, kan få andre print til at vente i op til et minut.
 :::
 
-## Print-indstillinger
+:::note[Til administratorer]
+Kommer der stadig ikke noget print, så se [Print giver ingen PDF](/gc2/admin-drift-og-fejlsoegning#print-giver-ingen-pdf).
+:::
+
+## Rammen og målestokken
+
+Tag fat et sted inde i rammen, og træk den derhen, hvor du vil printe. Den starter midt i kortet og kan ligge delvis bag menuen.
+
+Målestokken står i feltet **1:**. Vælg en i listen ved pilen, eller skriv dit eget tal, og tryk på <Key items="Enter" />. Papiret er lige stort hele tiden, så et større tal giver en større ramme og mere af kortet på printet. Skriver du et tal, der er mindre end det laveste i listen, siger Vidi **Ikke en gyldig målestok**.
+
+<figure class="centered-figure">
+  <img src={printRammeGif} alt="Print åbnes, og en rød ramme kommer frem i kortet. Rammen trækkes fri af menuen, og en ny målestok fra listen gør den mindre" style={{ width: '800px', maxWidth: '100%' }} />
+  <figcaption>Rammen trækkes på plads og følger målestokken.</figcaption>
+</figure>
+
+:::caution[Kendt fejl: feltet viser en forkert målestok]
+Når du lige har åbnet Print, kan feltet **1:** vise en anden målestok end den, rammen og printet har. Vælg selv målestokken, så passer de sammen.
+:::
+
+## Indstillinger
+
+<figure class="centered-figure">
+  <img src={printIndstillingerSvg} alt="Panelet Print med knappen Print og feltet PDF, Husk indstillinger, Tilføj ny boks og Fjern seneste boks, målestok 1:25000, papirstørrelserne A4 til A0, Landscape og Portrait, Titel, Kommentar og Vis signatur på print" style={{ width: '484px', maxWidth: '100%' }} />
+  <figcaption>Panelet Print med titel og kommentar udfyldt.</figcaption>
+</figure>
+
+| Indstilling | Det gør den |
+|---|---|
+| **Husk indstillinger** | Husker rammen og valgene, når du går til en anden fane i menuen. Se [Husk indstillinger](#husk-indstillinger). |
+| **Tilføj ny boks** og **Fjern seneste boks** | Giver flere sider. Se [Flere sider](#flere-sider). |
+| **1:** | Målestokken. |
+| **A4** til **A0** | Papirstørrelsen. |
+| **Landscape** og **Portrait** | Liggende og stående papir. Vælg papirstørrelsen først: når du skifter den, bliver papiret liggende igen. |
+| **Titel** og **Kommentar** | Teksten kommer med nederst på printet. |
+| **Vis signatur på print** | Tager [signaturforklaringen](/vidi/vidi-menuen/signaturforklaring) med. |
+
+Papirstørrelserne og målestokkene bestemmes af installationen. Er der slået flere skabeloner til, kan du også vælge skabelon, under målestokken.
+
+:::note[Til administratorer]
+Skabeloner slås til med [`enabledPrints`](/gc2/konfigurationer/alle-indstillinger#enabledprints). Skabeloner, papirstørrelser og målestokke defineres i Vidis `config.js`, se [Serverkonfiguration](/gc2/serverkonfiguration#vidis-configjs).
+:::
+
+### Flere sider
+
+Klik på <MenuPath items="Tilføj ny boks" /> for hver ekstra side. Den nye ramme kommer frem midt i kortet, og du trækker den på plads. Rammerne har numre, og siderne får samme målestok og papirstørrelse.
+
+<MenuPath items="Fjern seneste boks" /> fjerner den nyeste ramme. Den første bliver altid stående.
+
+En PDF får alle siderne samlet i én fil. PNG giver en zip-fil med et billede for hver side.
 
 ### Husk indstillinger
 
-Du kan gemme dine print-indstillinger som standard til fremtidige print.
+Går du til en anden fane i menuen og tilbage til Print, starter rammen forfra midt i kortet på liggende A4. Med **Husk indstillinger** slået til står rammen, målestokken og papiret, som du forlod dem, og rammen er blå.
 
-- ✅ **Til:** Dine valgte indstillinger gemmes og anvendes automatisk, næste gang du åbner print-værktøjet.
-- ❌ **Fra:** Indstillingerne nulstilles til standard, hver gang du åbner print-værktøjet.
+Vidi husker kun indstillingerne, til siden genindlæses.
 
-![Husk indstillinger](../resources/vidi-menu-print-husk-indstillinger.svg)
-*Eksempel på "Husk indstillinger" aktiveret*
+## PDF eller PNG?
 
-### Tilføj flere sider
+- **PDF** har den papirstørrelse, du har valgt. Print filen i 100 % (faktisk størrelse), så passer målestokken på papiret.
+- **PNG** er et billede, du kan sætte ind i f.eks. et dokument. Et print i A4 bliver ca. 1.100 x 800 pixels.
 
-Hvis du ønsker at udskrive flere sider, kan du tilføje flere udskriftsområder:
+## Det kommer med på printet
 
-Klik på <MenuPath items="Tilføj ny boks" /> for at tilføje en ny udskriftskasse. Hver kasse repræsenterer en side i det endelige print.
+- lag, der er tændt, og baggrundskortet
+- [tegninger](/vidi/vidi-menuen/tegnevaerktoj) og [målinger](/vidi/vaerktojslinjen/maalevaerktoj)
+- signaturforklaring, hvis den er slået til
+- titel, kommentar, målestok, dato og nordpil
 
-For hver ny boks, der tilføjes, vises et sidetal i midten af boksen.
+![Print med kort, nordpil og signaturforklaring øverst til venstre og en stribe nederst med titlen Beskyttet natur ved Silkeborg, en kommentar, målestokken 1:25000 og datoen](../resources/vidi-menu-print-eksempel.png)
+*Et print med den indbyggede skabelon.*
 
-For at fjerne en udskriftsboks skal du klikke på <MenuPath items="Fjern seneste boks" />.
-
-![Tilføj sider til print](../resources/vidi-menu-print-tilfoej-sider.svg)
-*Eksempel på tilføjelse af sider til print*
-
-### Skabelon
-
-En print-skabelon definerer layout og design af det endelige print. Det er muligt at definere hvordan følgende elementer skal vises i printet:
-
-- **Titel og kommentar**
-- **Målestoksforhold**
-- **Nordpil**
-- **Koordinatgitter**
-- **Dato**
-- med mere.
-
-Hvis der er defineret flere print-skabeloner i konfigurationen, kan du vælge mellem dem:
-
-<figure class="centered-figure">
-  <img 
-    src={printSkabelonerImg.src}
-    alt="Visning af forskellige print-skabeloner" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Visning af forskellige print-skabeloner</figcaption>
-</figure>
-
-![Eksempel på print skabelon](../resources/vidi-menu-print-skabelon.png)
-*Eksempel på print skabelon*
-
-:::note[Konfiguration]
-Tilgængelige printdefinitioner vælges af systemadministratoren i Vidi-konfigurationen.
-
-[Læs mere om printopsætning for administratorer →](/gc2/konfigurationer/alle-indstillinger#enabledprints)
-:::
-
-### Papirstørrelse
-
-Vælg den ønskede papirstørrelse for printet:
-
-- **A4** (210 × 297 mm)
-- **A3** (297 × 420 mm)
-- **A2** (420 × 594 mm)
-- **A1** (594 × 841 mm)
-- **A0** (841 × 1189 mm)
-- *Eller andre tilgængelige størrelser*
-
-![Valg af papirstørrelse](../resources/vidi-menu-print-papirstoerrelse.svg)
-*Eksempel på valg af papirstørrelse*
-
-:::note[Konfiguration af papirstørrelser]
-Papirstørrelser konfigureres af systemadministratoren
-
-[Læs mere om printopsætning for administratorer →](/gc2/konfigurationer/alle-indstillinger#enabledprints)
-:::
-
-### Orientering
-
-Vælg mellem:
-
-- **Liggende** (landscape) - Bredden er større end højden
-- **Stående** (portrait) - Højden er større end bredden
-
-![Valg af orientering](../resources/vidi-menu-print-orientering.svg)
-*Eksempel på valg af orientering*
-
-
-### Titel og kommentar
-
-Du kan tilføje tekst til printet:
-
-1. **Titel** - Overskrift på printet (f.eks. "Spildevandsledninger - Område 3")
-2. **Kommentar** - Yderligere beskrivelse eller noter
-
-![Tilføj titel og kommentar](../resources/vidi-menu-print-titel-kommentar.svg)
-*Eksempel på tilføjelse af titel og kommentar*
-
-:::note[Korthoved]
-Hvis titel eller kommentar udfyldes, genereres et **korthoved** øverst på printet med denne information.
-:::
-
-### Vis signatur
-
-Slå **signaturforklaring** til eller fra:
-
-- ✅ **Til:** Signaturforklaring inkluderes på printet
-- ❌ **Fra:** Kun kortet printes
-
-![Slå signaturforklaring til eller fra](../resources/vidi-menu-print-signatur.svg)
-*Eksempel på signaturforklaring slået til/fra*
-
-:::tip[Anbefaling]
-Inkluder altid signaturforklaring for at gøre printet selvforklarende.
-
-[Læs mere om signaturforklaring →](/vidi/vidi-menuen/signaturforklaring)
-:::
-
-
-
-## Lav print
-
-Når alle indstillinger er sat, kan du generere printet:
-
-<figure class="centered-figure">
-  <img 
-    src={printUdskriftImg.src}
-    alt="Generering af print i Vidi" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Generering af print i Vidi</figcaption>
-</figure>
-
-### Print til PDF
-
-Formatet vælges i feltet til højre for <MenuPath items="Print" />. Standard er <MenuPath items="PDF" />.
-
-1. Kontrollér, at formatet står til <MenuPath items="PDF" />.
-2. Tjek, at alle indstillinger er korrekte.
-3. Klik på <MenuPath items="Print" />.
-4. Vidi genererer PDF'en (kan tage nogle sekunder).
-
-### Print til PNG
-
-For at printe som PNG skal du først ændre formatet i feltet til højre for <MenuPath items="Print" />.
-
-1. Klik på **dropdown-ikonet** (pil ned) i formatfeltet.
-2. Vælg <MenuPath items="PNG" />.
-3. Kontrollér, at formatet nu står til <MenuPath items="PNG" />.
-4. Klik på <MenuPath items="Print" />.
-5. PNG-billedet genereres (kan tage nogle sekunder).
-
-:::note[Forskel på PDF og PNG]
-- **PDF:** Vektorformat, skalerbar, god til print
-- **PNG:** Rasterformat, fast opløsning, god til web og præsentationer
-:::
-
-## Visning og download af print
-
-Når printet er gennemført, har du følgende muligheder:
-
-### Åben
-
-Klik på <MenuPath items="Åben" /> for at se printet direkte i browseren, der åbnes en ny fane.
-
-### Download
-
-Klik på **dropdown-ikonet** (pil ned) ved <MenuPath items="Åben" /> og vælg <MenuPath items="Download" /> i dropdown-menuen for at gemme filen på din computer.
-
-### HTML-version
-
-HTML-versionen er en interaktiv visning af printet i browseren. Klik på **dropdown-ikonet** (pil ned) ved <MenuPath items="Åben" /> og vælg <MenuPath items="HTML" /> i dropdown-menuen. HTML-versionen åbnes i en ny fane.
-
-:::tip[HTML-version]
-HTML-versionen kan bruges til at:
-- Se en separat Vidi-visning, der følger printskabelonens layout
-- Ændre kortet efter print (f.eks. ved at ændre placeringen af kortet i printet)
-- For systemadministratorer: Bruge browserens udviklerværktøjer til at afprøve justeringer af printskabelonen. For at gøre ændringer permanente skal skabelonen opdateres i konfigurationen og udrulles i driftsmiljøet.
-
-Printskabelonen kan overordnet forstås som en webside med et fast layout og styling.
-:::
-
-## Hvad inkluderes i printet?
-
-Printet inkluderer:
-
-- ✅ **Synlige kortlag** (de lag der er tændt)
-- ✅ **Baggrundskort** (det valgte baggrundskort)
-- ✅ **Tegninger** (fra tegneværktøjet)
-- ✅ **Målinger** (fra måleværktøjet)
-- ✅ **Signaturforklaring** (hvis aktiveret)
-- ✅ **Titel og kommentar** (hvis udfyldt)
-- ✅ **Målestoksforhold**
-- ✅ **Nordpil** (afhænger af skabelon)
-- ✅ **Dato** (afhænger af skabelon)
+Skabelonen bestemmer, hvordan printet ser ud, så hos dig kan logo, nordpil og tekst stå anderledes.
