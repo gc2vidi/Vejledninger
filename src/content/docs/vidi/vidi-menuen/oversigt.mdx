@@ -1,144 +1,46 @@
 ---
 title: Oversigt vidi-menuen
-description: Oversigt over hovedmenuen i Vidi
+description: Funktionerne i Vidi-menuen, og hvor du kan læse mere om dem
 sidebar:
   order: 1
 ---
 
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: funktionerne og deres navne i menuen. Hver funktion er afprøvet på sin egen side. */}
+
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
-Vidi-menuen er hovedmenuen i kortapplikationen og findes typisk i venstre side af skærmen. Her får du adgang til alle de centrale funktioner til administration af lag, søgning, tegning, print og meget mere.
+Vidi-menuen er i venstre side af kortet. Her tænder du lag, søger, tegner og printer. Klik på <MenuPath items="Menu" /> øverst for at åbne og lukke den.
 
-![Vidi-menuen](../resources/vidi-menu-vidi-vidi-menu-oversigt.svg)
-*Vidi-menuen placeret til venstre i kortvinduet*
+![Vidi-menuen med navnet på hver funktion](../resources/vidi-menu-vidi-vidi-menu-oversigt.svg)
+*Vidi-menuen til venstre i kortvinduet*
 
-:::tip[Godt at vide]
-Vidi-menuens indhold kan variere afhængig af den valgte konfiguration og aktiverede udvidelser.
+:::tip[Din menu kan se anderledes ud]
+Administratoren bestemmer, hvilke funktioner dit kort har.
 :::
 
-## Tilgængelige funktioner
+## Funktioner i menuen
 
-### Lagstyring
-Administrer hvilke kortlag der vises på kortet. Du kan:
-- Tænde og slukke for lag og laggrupper
-- Søge i lag-data
-- Justere gennemsigtighed
-- Vise labels (etiketter)
-- Filtrere data med avancerede filtre
-- Downloade data i forskellige formater
-- Omrokere lag og laggrupper
-- Se metadata og information om lag
-
-[Læs mere om lagstyring →](/vidi/vidi-menuen/lagstyring)
-
-### Infoværktøj
-Hent detaljeret information om features på kortet:
-- Klik på features for at se attributter
-- Redigér features (kræver Editor-udvidelse og rettigheder)
-- Avanceret søgning med buffer og tegneværktøjer
-- Se info på features inden for et område
-- Attributtabel med resultater
-
-[Læs mere om infoværktøj →](/vidi/vidi-menuen/infovaerktoj)
-
-### Søgning
-Søg efter adresser, matrikler, ejendomsnumre og brugerdefineret data:
-- Adresser i Danmark
-- Matrikelnumre
-- Ejendomsnumre (ESR)
-- Brugerdefinerede søgninger (f.eks. lednings-ID, knudenavne)
-
-[Læs mere om søgning →](/vidi/vidi-menuen/soegning)
-
-### Baggrundskort
-Vælg og administrer baggrundskort:
-- Vælg mellem forskellige baggrundskort
-- Juster gennemsigtighed
-- Se info om baggrundskort
-- Sammenlign baggrundskort med vertikal slider (split-screen)
-- Blend baggrundskort med horisontal slider (overlay)
-
-[Læs mere om baggrundskort →](/vidi/vidi-menuen/baggrundskort)
-
-### Signaturforklaring
-Vis forklaring af symboler og farver på kortet:
-- Vis signaturforklaring for aktive lag
-- Vis signaturforklaring ovenpå kortet
-- Deaktiver lag fra signaturforklaring
-- Automatisk opdatering ved lagændringer
-
-[Læs mere om signaturforklaring →](/vidi/vidi-menuen/signaturforklaring)
-
-### Tegneværktøj
-Tegn direkte på kortet:
-- Linjer med forskellige stilarter
-- Arealer/polygoner
-- Rektangler og cirkler
-- Punkter/markører
-- Tekst-annotationer
-- Redigér og slet tegninger
-- Vis mål på linjer (valgfrit)
-
-[Læs mere om tegneværktøj →](/vidi/vidi-menuen/tegnevaerktoj)
-
-### Projekter
-Gem og del kortopsætninger:
-- Gem kortets tilstand (lag, zoom, tegninger, m.m.)
-- Indlæs gemte projekter
-- Del projekter via link
-- Lokalt eller bruger-gemt
-- Omdøb og slet projekter
-
-[Læs mere om projekter →](/vidi/vidi-menuen/projekter)
-
-### Print
-Eksportér kort til PDF eller PNG:
-- Vælg papirstørrelse og orientering
-- Tilføj titel og kommentar
-- Inkluder signaturforklaring
-- Download eller vis i browser
-- HTML-version til web-integration
-
-[Læs mere om print →](/vidi/vidi-menuen/print)
+| Funktion | Det kan du | Læs mere |
+|---|---|---|
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="layers" title="Lag" /> <strong>Lag</strong></span> | Tænde og slukke lag, filtrere dem, gøre dem gennemsigtige og hente data | [Lagstyring](/vidi/vidi-menuen/lagstyring) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="info-square" title="Info" /> <strong>Info</strong></span> | Se oplysninger om det, du klikker på, eller om alt i et område | [Infoværktøj](/vidi/vidi-menuen/infovaerktoj) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="search" title="Søg" /> <strong>Søg</strong></span> | Finde en adresse eller en matrikel | [Søgning](/vidi/vidi-menuen/soegning) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="map" title="Baggrund" /> <strong>Baggrund</strong></span> | Skifte baggrundskort og sammenligne to | [Baggrundskort](/vidi/vidi-menuen/baggrundskort) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="card-text" title="Signatur" /> <strong>Signatur</strong></span> | Se, hvad farver og symboler betyder | [Signaturforklaring](/vidi/vidi-menuen/signaturforklaring) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="pencil" title="Tegn" /> <strong>Tegn</strong></span> | Tegne linjer, flader, markører og kommentarer | [Tegneværktøj](/vidi/vidi-menuen/tegnevaerktoj) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="folder" title="Projekter" /> <strong>Projekter</strong></span> | Gemme kortet, som det ser ud nu, og dele det med et link | [Projekter](/vidi/vidi-menuen/projekter) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="file-pdf" title="Print" /> <strong>Print</strong></span> | Lave en PDF eller et billede i en bestemt målestok | [Print](/vidi/vidi-menuen/print) |
 
 ## Udvidelser i menuen
 
-Afhængigt af konfigurationen kan følgende udvidelser (extensions) også være tilgængelige i Vidi-menuen:
+Disse funktioner er [udvidelser](/vidi/extensions/oversigt). De er der kun, når administratoren har slået dem til:
 
-### Konfliktsøgning
-Find overlappende features mellem lag. Generer PDF- og Excel-rapporter.
+| Funktion | Det kan du | Læs mere |
+|---|---|---|
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="check2-square" title="Konfliktsøgning" /> <strong>Konfliktsøgning</strong></span> | Se, hvilke lag der overlapper en adresse, en tegning eller et objekt, og lave en rapport | [Konfliktsøgning](/vidi/vidi-menuen/konfliksoegning) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="camera" title="Skrå- og gadefoto" /> <strong>Skrå- og gadefoto</strong></span> | Åbne skråfoto eller gadefoto af et sted | [Skrå- og gadefoto](/vidi/vidi-menuen/skraa-gadefoto) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="globe" title="Koordinater" /> <strong>Koordinater</strong></span> | Se koordinater og gå til et sted ud fra dem | [Koordinater](/vidi/vidi-menuen/koordinater) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="flower1" title="Symboler" /> <strong>Symboler</strong></span> | Sætte færdige symboler på kortet | [Symboler](/vidi/vidi-menuen/symboler) |
+| <span style={{ whiteSpace: 'nowrap' }}><UiIcon set="bi" name="cloud-arrow-down" title="Offline kort" /> <strong>Offline kort</strong></span> | Gemme et udsnit af baggrundskortet i browseren | [Offline-kort](/vidi/extensions/offlinemap) |
 
-[Læs mere om konfliktsøgning →](/vidi/extensions/conflictsearch)
-
-### Koordinater
-Arbejd med koordinater i forskellige systemer (WGS84, ETRS89 UTM32N). Se og "gå til" koordinater.
-
-[Læs mere om koordinater →](/vidi/extensions/coordinates)
-
-### Skrå- og gadefoto
-Integrer med Google Street View, Mapillary, Skråfoto og andre billedtjenester.
-
-[Læs mere om skrå- og gadefoto →](/vidi/extensions/streetview)
-
-### Symboler
-Placer SVG-symboler på kortet med skalering og rotation.
-
-[Læs mere om symboler →](/vidi/extensions/symbols)
-
-## Andre udvidelser
-
-Se den komplette oversigt over alle tilgængelige udvidelser, inkl. Editor, Embed, Languages og OfflineMap:
-
-[Læs mere om alle udvidelser →](/vidi/extensions/oversigt)
-
-
-
-
-
-
-
-
-
-
-
-
+Er du administrator, så se [Aktivér en udvidelse](/vidi/extensions/oversigt#aktivér-en-udvidelse).

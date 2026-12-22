@@ -1,89 +1,71 @@
 ---
 title: Søgning
-description: Søg efter adresser, matrikler, ejendomme og brugerdefinerede data
+description: Find en adresse, en matrikel eller et objekt i et lag, og zoom til det
 sidebar:
   order: 4
 ---
-import soegningAdresseSoegningImg from '../resources/vidi-menu-soegning-adresse.gif';
-import soegningCustomSoegningImg from '../resources/vidi-menu-soegning-custom.gif';
+import soegningAdresseGif from '../resources/vidi-menu-soegning-adresse.gif?url';
+import soegningLagSvg from '../resources/vidi-menu-soegning-lag.svg?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1 med den danske søgning: adresser, vejnavne, matrikler, ejerlav, SFE-nummer (sfeSearchActive), krydset, at Ryd kortet ikke fjerner resultatet, komkode og advanced. Kendt fejl: listen er tom eller står stille, når man vælger et forslag med vej og by; vej, husnummer og by uden komma virker. Søgning i et lag er afprøvet uden Elasticsearch: testen svarede selv på kaldet til indekset med objekter fra laget Fredede områder. Ikke afprøvet: ESR-nummer (ingen resultater i testen) og Google-søgningen. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
-## Hvad er søgefunktionen?
+## Hvad er søgning?
 
-Søgefunktionen i Vidi gør det muligt at søge efter forskellige typer data og zoome direkte til resultatet på kortet. Standardsøgning omfatter adresser, matrikler og ejendomsnumre, og kan udvides med brugerdefinerede søgninger.
+Med søgning finder du et sted i kortet ud fra en adresse eller en matrikel. Administratoren kan også åbne for at søge på ejendomsnummer og i kortets egne lag.
 
-![Vidi-menuen - søgeværktøj](../resources/vidi-menu-soegning.svg)
-*Vidi-menuen - søgeværktøj*
+![Ikonerne i Vidi-menuen. Søgning er markeret](../resources/vidi-menu-soegning.svg)
+*Vidi-menuen - søgning*
 
-## Grundlæggende søgning
+## Søg
 
-### Sådan søger du
+1. Klik på <UiIcon set="bi" name="search" title="Søg" /> **Søg** i menuen.
+2. Skriv i feltet. Forslagene kommer, mens du skriver, og er samlet efter type.
+3. Klik på et forslag.
 
-1. Tryk på <UiIcon set="bi" name="search" title="Søg" /> knappen
-2. Find **søgefeltet** i toppen af Vidi-menuen
-3. **Indtast søgeord** (f.eks. en adresse)
-4. **Forslag** vises automatisk
-5. **Klik på et forslag** for at zoome til placeringen
+Kortet zoomer til stedet. En adresse får en markør, og en matrikel får en rød kant. Kan du ikke se stedet, ligger det bag menuen. Luk menuen, eller træk kortet til siden.
 
 <figure class="centered-figure">
-  <img 
-    src={soegningAdresseSoegningImg.src} 
-    alt="Søgeværktøj i Vidi-menuen" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på søgning af adresse</figcaption>
+  <img src={soegningAdresseGif} alt="Animation: Der klikkes på Søg i menuen, og Søvej 1, 8600 skrives i feltet. Et forslag vælges i listen, kortet zoomer ind, og kortet trækkes til siden, så markøren kommer frem bag menuen" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Her ligger adressen bag menuen, så kortet trækkes til siden.</figcaption>
 </figure>
 
-## Søgetyper
+Klik på krydset i feltet for at fjerne både teksten og resultatet i kortet. [Ryd kortet](/vidi/vaerktojslinjen/kortadministration#ryd-kortet) fjerner ikke resultatet.
 
-### Adresser
+## Det kan du søge efter
 
-Søg efter adresser i Danmark:
+| Type | Skriv f.eks. | Godt at vide |
+|---|---|---|
+| Adresse | `Søvej 1, 8600` eller `Søvej 1 Silkeborg` | Vælger du kun en vej i listen, står vejen i feltet, og du kan skrive husnummeret. |
+| Matrikel | `1a Silkeborg Markjorder` | Skriv matrikelnummer og ejerlav. Skriver du kun ejerlavet, får du en liste med matriklerne. |
+| Ejendomsnummer | `7400774` | Kun hvis administratoren har slået det til. |
 
-Eksempler:
-- `Rugårdsvej 55`
-- `Vestergade 12, 5000 Odense C`
+Søgningen kan være begrænset til bestemte kommuner. Så får du ingen forslag uden for dem.
 
-### Matrikler
-
-Søg efter matrikelnumre:
-
-**Eksempler:**
-- `195a Åløkkegård Hgd., Odense Jorder`
-- `195a` (hvis ejerlav er kendt)
-
-### Ejendomsnumre
-
-Søg efter ejendomsnumre (BFE-numre):
-
-Eksempel:
-- `5476039`
-
-## Brugerdefinerede søgninger
-
-Din Vidi-installation kan have brugerdefinerede søgninger, der gør det muligt at søge i specifikke lag.
-
-### Eksempel: Spildevandssystem
-
-Hvis din organisation har et lag med spildevandssystemer, kan systemadministratoren opsætte søgning på f.eks.:
-- Knudenavn
-- Lednings-ID
-- Brønd-nummer
-
-<figure class="centered-figure">
-  <img 
-    src={soegningCustomSoegningImg.src} 
-    alt="Eksempel på brugerdefineret søgning" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på brugerdefineret søgning</figcaption>
-</figure>
-
-:::note[Konfiguration]
-Brugerdefinerede søgninger opsættes i Vidi-konfigurationen i GC2.
-
-Dette er forskelligt fra søgning i lagstyring, som konfigureres direkte på laget.
-
-[Læs mere om søgning i Vidi-konfigurationen →](/gc2/konfigurationer/alle-indstillinger#enabledsearch)
+:::caution[Kendt fejl: søgningen stopper ved vej og by]
+Vælger du et forslag med både vej og by, f.eks. **Møllevej, Kjellerup**, kommer der ikke nogen adresser. Skriv i stedet vej, husnummer og by uden komma, f.eks. `Møllevej 16 Kjellerup`.
 :::
+
+## Søg i kortets lag
+
+Administratoren kan lade feltet søge i et eller flere lag, f.eks. på navn eller nummer. Resultaterne har deres egen overskrift i listen. Klik på et af dem for at zoome til objektet.
+
+<figure class="centered-figure">
+  <img src={soegningLagSvg} alt="Søg i Vidi-menuen med teksten sejling k i feltet. Under overskriften Fredede områder, som er markeret, står forslaget Sejling Kirke" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>Søgning efter en fredning i laget Fredede områder.</figcaption>
+</figure>
+
+Vil du i stedet begrænse, hvad et lag viser, så brug [lagets filtre](/vidi/vidi-menuen/lagstyring#filtre).
+
+## Behold flere resultater
+
+Normalt erstatter en ny søgning den gamle. Er der et farvefelt under søgefeltet, bliver resultaterne i stedet til tegninger i den farve. Så kan kortet vise flere på én gang, og du kan rette dem i [Tegn](/vidi/vidi-menuen/tegnevaerktoj).
+
+## Opsætning
+
+Søgningen sættes op i Vidi-konfigurationen i GC2:
+
+- [`enabledSearch`](/gc2/konfigurationer/alle-indstillinger#enabledsearch) vælger den danske søgning eller Google. Siden her beskriver den danske.
+- [`searchConfig`](/gc2/konfigurationer/alle-indstillinger#searchconfig) bestemmer kommuner, teksten i feltet, ejendomsnumre, flere resultater og søgning i lag.
+- Søgning i et lag kræver et søgeindeks. Se [Søg i laget fra Vidi](/gc2/skemaindstillinger/database/soegeindeks#søg-i-laget-fra-vidi).

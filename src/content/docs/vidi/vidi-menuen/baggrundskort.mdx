@@ -1,149 +1,87 @@
 ---
 title: Baggrundskort
-description: Vælg og administrer baggrundskort i Vidi
+description: Vælg baggrundskort, gør det gennemsigtigt, og sammenlign to baggrundskort
 sidebar:
   order: 5
 ---
-import baggrundskortValgImg from '../resources/vidi-menu-baggrundskort-valg.gif';
-import baggrundskortTransparensImg from '../resources/vidi-menu-baggrundskort-transparens.gif';
-import baggrundskortSliderImg from '../resources/vidi-menu-baggrundskort-slider.gif';
-import baggrundskortOverlapImg from '../resources/vidi-menu-baggrundskort-overlap.gif';
+import baggrundskortListeSvg from '../resources/vidi-menu-baggrundskort-liste.svg?url';
+import baggrundskortBeskrivelseSvg from '../resources/vidi-menu-baggrundskort-beskrivelse.svg?url';
+import baggrundskortSliderGif from '../resources/vidi-menu-baggrundskort-slider.gif?url';
+import baggrundskortOverlapGif from '../resources/vidi-menu-baggrundskort-overlap.gif?url';
+
+{/* Afprøvet i GC2 2026.12.1 og Vidi 2026.12.1: skift baggrundskort, gennemsigtighed (også efter skift frem og tilbage), beskrivelse fra abstract (dobbelte anførselstegn ødelægger knappen, enkelte virker), grupper, Slider og Overlap, og at valget er der efter genindlæsning. Kendt fejl: i Overlap dækker det højre kort helt, til skyderen er flyttet, også efter genindlæsning. Figurerne er lavet med en testkonfiguration med tre baggrundskort. Fra Vidis kildekode: at Vidi skifter til det næste kort, når mange kald til kortet fejler. */}
 
 **Forfatter:** [Henrik Larsen](mailto:hbl@geopartner.dk), [Rene Giovanni](mailto:rgb@geopartner.dk)
 
 ## Hvad er baggrundskort?
 
-Baggrundskort er de basiskort, der vises under dine datalag. De giver kontekst og orientering og kan vise forskellige typer information som luftfotos, topografiske kort eller simple basiskort.
+Baggrundskortet ligger under dine lag og viser, hvor du er. Det kan f.eks. være et skærmkort, et luftfoto eller et historisk kort.
 
-![Vidi-menuen - baggrundskort](../resources/vidi-menu-baggrundskort.svg)
+![Ikonerne i Vidi-menuen. Baggrundskort er markeret](../resources/vidi-menu-baggrundskort.svg)
 *Vidi-menuen - baggrundskort*
 
-## Valg af baggrundskort
+## Vælg baggrundskort
 
-### Skift baggrundskort
+1. Klik på <UiIcon set="bi" name="map" title="Baggrund" /> **Baggrund** i menuen.
+2. Vælg et kort i listen.
 
-1. Klik på **baggrundskort-ikonet** <UiIcon set="bi" name="map" title="Baggrundskort" /> i Vidi-menuen
-2. **Vælg et baggrundskort** fra listen
-3. Kortet skifter til det valgte baggrundskort
-
-<figure class="centered-figure">
-  <img 
-    src={baggrundskortValgImg.src} 
-    alt="Eksempel på valg af baggrundskort" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på valg af baggrundskort</figcaption>
-</figure>
-
-
-### Tilgængelige baggrundskort
-
-Hvilke baggrundskort der er tilgængelige, afhænger af din Vidi-konfiguration. Typiske eksempler:
-
-- **Topografisk kort** - Traditionelt kort med veje, bygninger, terræn
-- **Luftfoto** - Satellitbilleder eller flyfoto
-- **Skærmkort** - Simpelt, kontrasterende kort
-- **Historiske kort** - Ældre kort til sammenligning
-- **OpenStreetMap** - Åbent fællesskabskort
-
-:::note[Konfiguration]
-Baggrundskort vælges i den Vidi-konfiguration, som administreres i GC2.
-
-[Læs mere om data, lag og baggrundskort i GC2 →](/gc2/konfigurationer/alle-indstillinger#baselayers)
-:::
-
-## Info om baggrundskort
-
-### Se baggrundskort-info
-
-1. Hold musen over **info-ikonet** <UiIcon set="bi" name="info-square" title="Info" /> ved baggrundskortet for at se tooltip
-2. Klik på **info-ikonet** <UiIcon set="bi" name="info-square" title="Info" /> ved baggrundskortet for at se en detaljeret beskrivelse, f.eks.:
-  - **Beskrivelse** af baggrundskortet
-   - **Kilde** og **copyright**
-   - **Opdateringsdato**
-   - **Links** til mere information
-
-![Vidi-menuen - info om baggrundskort](../resources/vidi-menu-baggrundskort-info.png)
-*Vidi-menuen - info om baggrundskort*
-
-![Vidi-menuen - detaljeret info om baggrundskort](../resources/vidi-menu-baggrundskort-info-detaljeret.png)
-*Vidi-menuen - info om baggrundskort - detaljeret visning*
-
-## Gennemsigtighed
-
-Du kan justere gennemsigtigheden for hvert baggrundskort individuelt.
-
-### Juster gennemsigtighed
-
-1. Find baggrundskortet i listen
-2. Tryk på **dråbe**-ikonet <UiIcon set="bi" name="droplet" title="Gennemsigtighed" />
-3. Træk i **gennemsigtighedsskyderen**
-4. Baggrundskortet bliver mere eller mindre gennemsigtigt
+Kortene kan være samlet i grupper. Klik på en gruppe for at folde den ud.
 
 <figure class="centered-figure">
-  <img 
-    src={baggrundskortTransparensImg.src} 
-    alt="Eksempel på valg af baggrundskort" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på tilføjelse af transparens til baggrundskort</figcaption>
+  <img src={baggrundskortListeSvg} alt="Listen med baggrundskortene Forvaltningskort, Matrikelkort og OpenStreetMap. Dråben og info-knappen ved Forvaltningskort er markeret, og under kortet er skyderen til gennemsigtighed foldet ud" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>Dråben åbner skyderen, og info-knappen viser en beskrivelse.</figcaption>
 </figure>
 
-:::tip[Nyttigt]
-Sæt gennemsigtighed til 50–70 % for at få dine lag til at fremstå tydeligere i kortet.
-:::
+## Gør baggrundskortet gennemsigtigt
 
-## Sammenligning af baggrundskort
+1. Klik på <UiIcon set="bi" name="droplet" title="Gennemsigtighed" /> ved kortet.
+2. Træk skyderen mod venstre. Kortet bliver svagere, så dine egne lag står tydeligere frem.
 
-Vidi har to måder at sammenligne baggrundskort på: **vertikal slider** og **horisontal slider (overlay)**.
+Vidi husker gennemsigtigheden for hvert kort, også når du skifter til et andet kort og tilbage.
 
-For at åbne funktionen skal du trykke på <MenuPath items="Vis to baggrundskort på en gang" />.
+## Læs om baggrundskortet
+
+Nogle kort har en info-knap <UiIcon set="bi" name="info-square" title="Info" />. Klik på den for at læse om kortet, f.eks. hvor det kommer fra.
+
+<figure class="centered-figure">
+  <img src={baggrundskortBeskrivelseSvg} alt="Panelet med beskrivelsen af baggrundskortet Forvaltningskort" style={{ width: '100%', maxWidth: '484px' }} />
+  <figcaption>Beskrivelsen af et baggrundskort.</figcaption>
+</figure>
+
+## Sammenlign to baggrundskort
+
+1. Slå **Vis to baggrundskort på en gang** til øverst i panelet.
+2. Vælg **Slider** eller **Overlap**.
+3. Vælg det ene kort i venstre kolonne og det andet i højre kolonne.
+
+Du kan ikke ændre det enkelte korts gennemsigtighed, mens to kort vises.
 
 ### Slider
 
-Vis to baggrundskort side om side med en vertikal opdeling:
-
-1. Tryk på <MenuPath items="Slider" />
-2. Der vises to kolonner med radioknapper. Vælg ét baggrundskort i venstre kolonne og ét i højre kolonne
-3. En vertikal **slider** vises i midten af kortet
-4. **Træk slideren** for at se mere af det ene eller andet kort
+Kortet er delt af en lodret streg med et kort på hver side. Træk i stregen for at se mere af det ene eller det andet. Stregen starter midt i kortet og kan ligge bag menuen. Luk menuen, hvis du ikke kan se den.
 
 <figure class="centered-figure">
-  <img 
-    src={baggrundskortSliderImg.src} 
-    alt="Eksempel på vertikal slider" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på slider</figcaption>
+  <img src={baggrundskortSliderGif} alt="Animation: Der klikkes på Vis to baggrundskort på en gang, og OpenStreetMap vælges i højre kolonne. Menuen lukkes, og den lodrette streg mellem de to kort trækkes frem og tilbage" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Slider: Træk i stregen mellem de to kort.</figcaption>
 </figure>
-
-**Anvendelse:**
-- Sammenlign historiske kort med moderne
-- Se forskel mellem luftfoto og topografisk kort
-- Kvalitetstjek mellem forskellige datakilder
 
 ### Overlap
 
-Overlæg to baggrundskort med justerbar gennemsigtighed:
-
-1. Tryk på <MenuPath items="Overlap" />
-2. En horisontal **slider** vises
-3. Der vises to kolonner med radioknapper. Vælg ét baggrundskort i venstre kolonne og ét i højre kolonne
-4. **Træk slideren:**
-   - **Midten:** ca. 50% transparens for begge lag
-   - **Venstre:** mere af venstre kort
-   - **Højre:** mere af højre kort
+Det højre kort ligger oven på det venstre. Træk skyderen mod højre for at se mere af det højre kort og mod venstre for at se mere af det venstre.
 
 <figure class="centered-figure">
-  <img 
-    src={baggrundskortOverlapImg.src} 
-    alt="Eksempel på overlap" 
-    style={{ width: '800px', maxWidth: '100%' }} 
-  />
-  <figcaption>Eksempel på overlap</figcaption>
+  <img src={baggrundskortOverlapGif} alt="Animation: To baggrundskort vælges, og der klikkes på Overlap. Længst til venstre på skyderen ses det venstre kort, længst til højre det højre, og i midten ses begge" style={{ width: '100%', maxWidth: '800px' }} />
+  <figcaption>Overlap: Skyderen blander de to kort.</figcaption>
 </figure>
 
-**Anvendelse:**
-- Blande topografisk kort med matrikelkort
-- Se gradvis overgang mellem to tidsperioder
-- Sammenligne forskellige tolkninger af samme område
+:::caution[Kendt fejl: det ene kort dækker det andet]
+Når du har slået **Overlap** til eller genindlæst siden, dækker det højre kort helt, selvom skyderen ikke står yderst. Flyt skyderen lidt, så passer den med kortet igen.
+:::
+
+## Opsætning
+
+Baggrundskortene vælges i Vidi-konfigurationen i GC2:
+
+- [`baseLayers`](/gc2/konfigurationer/alle-indstillinger#baselayers) er listen med kort. Feltet `abstract` giver kortet en info-knap. Skriver du HTML i `abstract`, så brug enkelte anførselstegn, f.eks. `<a href='https://example.dk'>`. Dobbelte ødelægger knappen.
+- [`baseLayerGroups`](/gc2/konfigurationer/alle-indstillinger#baselayergroups) samler kortene i grupper.
+- [`advancedBaseLayerSwitcher`](/gc2/konfigurationer/alle-indstillinger#advancedbaselayerswitcher) styrer visningen af to kort på én gang, og [`dontUseAdvancedBaseLayerSwitcher`](/gc2/konfigurationer/alle-indstillinger#dontuseadvancedbaselayerswitcher) fjerner den.
